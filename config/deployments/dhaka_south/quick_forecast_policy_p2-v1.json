@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "2.0",
+  "policyId": "RUNTIME.QUICK_FORECAST.COMPATIBILITY",
+  "policyVersion": "p2-v1",
+  "policyStatus": "active",
+  "policySha256": "4a6f166d037ab4c69df980549626d993db473bcec325fa2a68dbe5f8485a757e",
+  "deploymentId": "dhaka_south",
+  "candidateRegistrySha256": "74cb3635c5e211874ee5ad23196fc95bfdfbdb5c6438cc3d060f0b9ff49acfa0",
+  "featureOrderSha256": "aeccbe517da452e1132f08c02599418523fb003280b11ff9cda66cfb3aa55a85",
+  "allowedCandidateIds": [
+    "ridge_regression",
+    "poisson_regression",
+    "random_forest",
+    "gradient_boosting",
+    "elastic_net",
+    "negative_binomial_regression",
+    "extra_trees",
+    "hist_gradient_boosting"
+  ],
+  "baselineQuickForecastAllowed": false,
+  "profileFallbackAllowed": false,
+  "requiresActiveAssignment": true
+}
