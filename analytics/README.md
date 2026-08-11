@@ -1,13 +1,20 @@
 # DengueOps AI — Analytics Pipeline
 
-`validation_backtest.py` publishes both `validation_metrics.json` (legacy single holdout) and atomic, schema-validated `rolling_validation.json` (primary evidence). For origin row `i`, rows `0:i-1` train the model, row `i-1` is embargoed, and row `i` is evaluated. Per-fold permutation importance is unavailable; native tree importance is aggregated across the 68 independently fitted estimators.
+## Current governed runtime
 
-`model_candidates.py` reuses the P1.1 GBR and baseline predictions after exact fold/hash checks, evaluates seasonal naive, fold-scaled Ridge and Poisson, and single-process Random Forest, then publishes the P1.2A comparison evidence. P1.2B independently validates that current-run evidence and constructs the frozen Random Forest through `model_factory.py`; no fallback is permitted.
+`runtime_validate.py` validates and canonicalizes uploaded dengue/climate datasets before analytical execution. `runtime_assessment.py` compares the current 11-candidate registry on one common expanding-window plan and commits assessment evidence without changing model authority.
+
+`runtime_quick_forecast.py` resolves the current assignment, constructs that exact governed candidate, and refits it on current validated labelled rows. It does not compare, rerank, or reassign candidates. Candidate-specific rolling-origin OOF residuals produce a 90%-nominal interval when evidence is sufficient; otherwise the run publishes an explicit point-only fallback.
+
+Operational preparedness is a separate downstream job. It binds the exact current forecast, governed-active formula, current hospital inventory, and planning policy; it is not executed inside model ranking or fitting.
+
+## Bundled and historical pipeline reference
+
+The phase-oriented sections below document the bundled synthetic pipeline and historical implementation context. They are not the source of current runtime model authority.
 
 ## Overview
 
-This directory contains the Python analytics pipeline for DengueOps AI.
-Each phase progressively implements the full decision-support pipeline.
+This directory contains the current runtime validators, assessment/forecast workers, evidence committers, monitoring and preparedness modules, plus the bundled synthetic pipeline retained for demonstration and historical compatibility.
 
 ## Directory Structure
 
@@ -81,17 +88,17 @@ Use when forecast/validation/directives files are already up to date.
 | `data/directives.json` | operational_engine | 11 facility directives |
 | `data/dashboard_summary.json` | dashboard_exporter | Headline metrics + model evidence |
 
-## P1.4B uploaded-data validation
+## Runtime uploaded-data validation
 
 `runtime_validate.py` is a validation-only entry point for a persistent Ubuntu VPS. It requires explicit absolute paths for the two original CSVs, two canonical outputs, the workspace root, and `metadata/validation.json`. `runtime_context.py` rejects paths that escape the workspace or enter the source-controlled `data/` bundle.
 
 The validator removes a UTF-8 BOM when present, requires the current exact canonical headers (no aliases are approved in P1.4B), writes deterministic canonical CSVs, validates schema/time/geography/alignment rules, and emits content-bound dataset identity and separate Quick Forecast/Assess Dataset eligibility. User-data invalidity is represented in structured JSON with a zero process exit; nonzero exit is reserved for runtime/system failure. It does not import or invoke `run_pipeline.py`, fit an estimator, or generate any forecast, uncertainty, or preparedness artifact.
 
-## P1.4C-2 isolated Quick Forecast worker
+## Runtime Quick Forecast worker
 
-The long-lived worker is started with `python analytics/runtime_worker.py` using the configured virtual-environment interpreter and `DENGUEOPS_RUNTIME_ROOT`. It atomically claims JSON jobs, permits one active analytics process globally, enforces a ten-minute timeout, and commits only runtime-specific point-forecast, null-bound uncertainty, model-card, chart, and compact dashboard artifacts. It does not call `run_pipeline.py`, candidate comparison, temporal uncertainty calibration, or the operational engine.
+The long-lived worker is launched through `scripts/runtime-worker.mjs` with the absolute `DENGUEOPS_PYTHON_EXECUTABLE` and `DENGUEOPS_RUNTIME_ROOT`. It claims one file-backed job at a time, heartbeats running work, enforces job timeouts, and requires a verified commit before completion.
 
-Uploaded output availability is explicit: the empirical range remains pending until dataset-specific temporal calibration exists, and preparedness remains unavailable until a runtime planning-scenario policy is approved. Bundled benchmark uncertainty and planning scenarios are never copied into uploaded runs.
+Quick Forecast revalidates canonical input hashes and the current assignment snapshot, refits only the assigned candidate, and publishes a candidate-specific interval when compatible calibration evidence is sufficient. Insufficient calibration produces a point-only forecast with a reason code. Operational preparedness is generated separately after forecast publication from current forecast, formula, inventory, and planning authorities.
 | `data/model_comparison.json` | dashboard_exporter | Model table + selection rationale |
 | `data/chart_data.json` | dashboard_exporter | All chart arrays for Next.js dashboard |
 | `data/pipeline_run_summary.json` | run_pipeline | Structured run log |
@@ -564,8 +571,8 @@ The artifact explicitly explains `chronological_holdout_validation_model`. The f
 
 The file-backed worker dispatches `dataset_assessment` jobs with a default 1,800-second timeout configured by `DENGUEOPS_ASSESSMENT_TIMEOUT_SECONDS`. Quick Forecast jobs retain their existing branch and behavior.
 
-### Trusted internal approved forecast
+### One-run qualification forecast (`approved_forecast` job identifier)
 
-`runtime_approved_forecast.py` handles only `approved_forecast` jobs created from a committed, hash-bound decision and a reserved one-run authorization. It resolves the applicable archived Phase 1 or active Phase 2 decision policy from immutable assessment evidence, verifies the decision, authorization, assessment, candidate registry, selected parameter hash, fold plan, and 18-feature contract, then fits the selected governed learned estimator once. Phase 1 retains its exact 173-row/68-fold path; Phase 2 trains on every validated labelled row (157 or more) and records the independently rebuilt row count, full training period, selected evaluation period, and committed planned-fold count separately. It never reruns candidate comparison, uncertainty calibration, or the operational engine.
+`runtime_approved_forecast.py` handles `approved_forecast` jobs created from a committed, hash-bound decision and reserved one-run authorization. Here `approved` is a historical job identifier for internal project selection, not hospital, institutional, regulatory, or clinical approval. The worker verifies content-bound assessment evidence, decision, authorization, registry, selected parameter hash, fold plan, and feature contract, then fits the selected governed learned estimator once. It never reruns candidate comparison or the operational preparedness engine.
 
 `runtime_approved_forecast_commit.py` validates the decision-bound bundle, rejects planning, facility, alert, directive, comparison, or non-null uncertainty artifacts, atomically commits the run, and only then replaces the deployment latest pointer. Authorization consumption is recorded after that commit; if the event write is interrupted, consumption is derived from the committed run. Failed execution is not automatically retried or released.

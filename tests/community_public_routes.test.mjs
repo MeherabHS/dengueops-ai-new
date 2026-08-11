@@ -64,6 +64,8 @@ test("community routes return curated no-store responses and reject unsupported 
   assert.equal(responses[2].body.qualificationPreparedness.selectedScenario, "baseline_availability");
   assert.equal(responses[3].body.preparedness.selectedScenario, null);
   assert.equal(responses[3].body.qualificationPreparedness.selectedScenario, "severe_constraint");
+  assert.equal(responses[3].body.evidence.operationalDhakaValidation, false);
+  assert.equal(responses[3].body.evidence.operationalPreparednessEvidencePublished, true);
   assert.equal(JSON.stringify(responses).includes("\\\\"), false);
   const after = await Promise.all(pointers.map(file => readFile(path.join(runtimeRoot, file), "utf8")));
   assert.deepEqual(after, before);
