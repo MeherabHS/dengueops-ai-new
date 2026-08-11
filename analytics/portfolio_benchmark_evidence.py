@@ -458,7 +458,7 @@ def build_benchmark(
         "benchmarkId": benchmark_id,
         "generatedAt": generated_at,
         "evidenceScope": evidence_scope,
-        "operationalDhakaValidation": evidence_scope in {"historical_dhaka", "real_dhaka"},
+        "operationalDhakaValidation": False,
         "datasetSourceClassification": "synthetic_benchmark" if evidence_scope == "synthetic_qualification" else evidence_scope,
         "policy": dict(policy_identity),
         "sourceAuthority": {

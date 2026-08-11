@@ -1,6 +1,6 @@
 # DengueOps AI
 
-DengueOps AI is a governed dengue forecasting and preparedness research platform for Dhaka South. It combines a Next.js application with a separately supervised Python analytics worker, immutable runtime evidence, model lifecycle controls, Community-facing read APIs, and protected vector-surveillance intake.
+DengueOps AI is a governed dengue forecasting and preparedness research platform for Dhaka South. It combines a Next.js application with a separately supervised Python analytics worker, content-bound committed runtime evidence, model lifecycle controls, Community-facing read APIs, and protected vector-surveillance intake.
 
 > [!CAUTION]
 > DengueOps AI is a research and capability-demonstration system. The bundled Dhaka South profile uses deterministic synthetic data. It is not locally calibrated, epidemiologically validated, hospital-approved, or authorized for clinical care, official public-health action, or automatic resource allocation.
@@ -10,7 +10,7 @@ DengueOps AI is a governed dengue forecasting and preparedness research platform
 - A two-week dengue case forecasting workflow.
 - CSV validation in isolated runtime workspaces.
 - Governed comparison of 11 frozen candidate models.
-- Immutable assessment, decision, authorization, forecast, monitoring, degradation, and lifecycle evidence.
+- Commit-once, hash-bound assessment, decision, authorization, forecast, monitoring, degradation, and lifecycle evidence.
 - Exact-current runtime authority with hash-bound commits and pointers.
 - Operational preparedness and hospital-inventory projections.
 - Super User authentication and protected operational routes.
@@ -34,7 +34,7 @@ Governed policies and schemas
                          Python runtime worker
                                   |
                                   v
-                    immutable commits and latest pointers
+                  hash-bound commits and verified pointers
                                   |
                                   +--> Super User workflows
                                   +--> curated Community read model
@@ -50,7 +50,7 @@ The browser never chooses model parameters, filesystem paths, authority hashes, 
 | UI | Tailwind CSS 4, Recharts 3, Lucide React |
 | Analytics | Python, NumPy, pandas, SciPy, scikit-learn, statsmodels |
 | Validation | JSON Schema Draft 2020-12, Python `unittest`, Node test runner |
-| Runtime storage | File-backed workspaces, queues, immutable evidence, atomic pointers |
+| Runtime storage | File-backed workspaces/queues, content-bound commits, atomic verified pointers |
 | Production supervision | PM2 with separate web and runtime-worker processes |
 
 ## Requirements
@@ -189,11 +189,13 @@ A Super User or explicitly enabled trusted service may record a bounded decision
 
 ### Monitoring, degradation, and lifecycle
 
-Observed outcomes, monitoring summaries, degradation evidence, and lifecycle decisions are stored as separate immutable evidence families. Current pointers are version-aware and fail closed on tampering or stale authority.
+Observed outcomes, monitoring summaries, degradation evidence, and lifecycle decisions are stored as separate content-bound committed evidence families. Current pointers are version-aware and fail closed on tampering or stale authority.
 
 ### Operational preparedness
 
 Preparedness publication binds the current forecast, governed formulas, hospital inventory, and planning policy. Qualification preparedness and current operational preparedness remain distinct.
+
+Repository-local formula status `approved` means internally activated/governed active. It does not mean hospital, institutional, regulatory, or clinical approval; governed identifiers remain unchanged for evidence compatibility.
 
 ### Community and vector surveillance
 
@@ -230,11 +232,15 @@ Versioned integration endpoints:
 | `PATCH /api/vector-surveillance/submissions/:id` | Super User session + same origin | Exclude evidence from analysis |
 | `DELETE /api/vector-surveillance/submissions/:id` | Super User session + same origin | Confirmed permanent deletion with tombstone |
 
+Deprecated temporary compatibility routes remain at `GET /api/community/forecast/current`, `GET /api/community/dashboard`, and `GET /api/community/hospitals`. `/api/community/v1/...` is the preferred integration contract. No compatibility route is removed in this phase; retirement requires dependency verification and client migration, with no fixed date.
+
 Vector image intake uses `multipart/form-data`. The image field is `image`; optional evidence fields are `latitude`, `longitude`, `locationAccuracyM`, `capturedAt`, `note`, and `clientSubmissionId`. Latitude and longitude must be supplied together as finite JSON-format decimal numbers within valid coordinate bounds. `locationAccuracyM`, when supplied, must be finite and nonnegative. `capturedAt`, when supplied, must be an ISO-8601 timestamp with a timezone.
 
 `clientSubmissionId` is a UUID generated once when the mobile app creates its local logical report. The app must persist it with the queued report and reuse it across timeout retries, background synchronization, and app restarts. Repeating the same evidence with that UUID returns the original receipt; reusing it for different evidence returns `409 idempotency_conflict`. It is temporarily optional for compatibility with clients deployed before this contract, but submissions without it are analytically marked `legacy_unverified` and are not retry-deduplicated.
 
-Super Users may exclude a submission from analytical eligibility while retaining its image and immutable intake metadata. Permanent deletion requires an explicit reason and confirmation, removes the active image and metadata, and retains only a minimal private tombstone. A later retry carrying the deleted `clientSubmissionId` receives `410 submission_deleted`; tombstones contain no coordinates, image, or original note.
+Super Users may exclude a submission from analytical eligibility while retaining its image and commit-once intake metadata. Permanent deletion is a governed exception: it requires an explicit reason and confirmation, removes active image and metadata files, and retains only a minimal private tombstone. A later retry carrying the deleted `clientSubmissionId` receives `410 submission_deleted`; tombstones contain no coordinates, image, or original note.
+
+Runtime evidence integrity uses SHA-256 bindings, schemas, commit records, and verified pointers. Some run and assessment bundles also receive read-only filesystem permissions; assignment publication has different permission treatment. These controls are not universal physical WORM storage and do not prevent governed vector deletion.
 
 Runtime mutation routes require a valid Super User session and same-origin request unless an explicitly enabled, distinct trusted-service credential applies.
 

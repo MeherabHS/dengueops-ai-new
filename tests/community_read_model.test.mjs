@@ -72,6 +72,7 @@ test("canonical public model prefers current operational preparedness and separa
     assert.equal(dashboard.preparedness.hospitals.some(h => h.readinessStatus === "critical"), false);
     assert.equal(dashboard.preparedness.evidenceClassification, "current_operational_preparedness");
     assert.equal(dashboard.preparedness.hospitals.every(h => h.currentAvailableBeds === null && h.syntheticAvailableBedUnits === null), true);
+    assert.equal(dashboard.evidence.operationalDhakaValidation, false);
     assert.equal(dashboard.evidence.productionFormulaActivated, true);
     assert.equal(dashboard.evidence.operationalPreparednessEvidencePublished, true);
   }

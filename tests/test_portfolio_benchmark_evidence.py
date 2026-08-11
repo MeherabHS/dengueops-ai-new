@@ -82,11 +82,15 @@ def source_fixture():
     }
 
 
-def benchmark(source=None, benchmark_id="22222222-2222-4222-8222-222222222222"):
+def benchmark(
+    source=None,
+    benchmark_id="22222222-2222-4222-8222-222222222222",
+    evidence_scope="synthetic_qualification",
+):
     return build_benchmark(
         benchmark_id=benchmark_id,
         generated_at="2026-01-01T00:00:00Z",
-        evidence_scope="synthetic_qualification",
+        evidence_scope=evidence_scope,
         policy_identity={
             "policyId": "RUNTIME.PORTFOLIO_BENCHMARK.EVIDENCE",
             "policyVersion": "p1-v1", "policySha256": SHA, "policyRawSha256": SHA,
@@ -102,6 +106,11 @@ def benchmark(source=None, benchmark_id="22222222-2222-4222-8222-222222222222"):
 
 
 class PortfolioBenchmarkEvidenceTests(unittest.TestCase):
+    def test_real_dataset_scope_does_not_imply_operational_validation(self):
+        value = benchmark(evidence_scope="real_dhaka")
+        self.assertEqual(value["evidenceScope"], "real_dhaka")
+        self.assertFalse(value["operationalDhakaValidation"])
+
     def test_common_cohort_and_candidate_specific_label(self):
         value = benchmark()
         self.assertEqual(value["primaryCohort"]["commonSuccessFoldCount"], 5)

@@ -255,7 +255,7 @@ export async function readPublicDashboard(
     freshness: { updatedAt: String(operational.summary.generatedAt), state: "current" },
     evidence: {
       classification: "current_operational_preparedness",
-      operationalDhakaValidation: true,
+      operationalDhakaValidation: false,
       operationalPreparednessEvidencePublished: true,
       productionFormulaActivated: true,
       operationalUseAllowed: true,
