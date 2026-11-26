@@ -9,7 +9,6 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 const activeSources = [
   "lib/types.ts",
   "lib/risk-utils.ts",
-  "lib/surgeScenarios.ts",
   "components/home/PrototypePreviewSection.tsx",
   "components/methodology/OperationalLogicSection.tsx",
   "components/methodology/PipelineOverview.tsx",

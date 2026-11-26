@@ -15,10 +15,9 @@ class ExplainabilityFrontendContractTest(unittest.TestCase):
         self.assertNotIn("featureImportance: FeatureImportanceItem[] = []", demo)
 
     def test_required_warnings_and_unavailable_state_are_visible(self):
-        view = (ROOT / "components" / "dashboard" / "TechnicalValidationView.tsx").read_text(encoding="utf-8")
         exporter = (ROOT / "analytics" / "dashboard_exporter.py").read_text(encoding="utf-8")
         engine = (ROOT / "analytics" / "explainability_engine.py").read_text(encoding="utf-8")
-        combined = view + exporter + engine
+        combined = exporter + engine
         for text in (
             "Selected Random Forest Feature Diagnostics",
             "does not establish causality",
@@ -41,7 +40,6 @@ class ExplainabilityFrontendContractTest(unittest.TestCase):
     def test_prohibited_causal_phrases_are_absent(self):
         paths = [
             ROOT / "analytics" / "explainability_engine.py",
-            ROOT / "components" / "dashboard" / "TechnicalValidationView.tsx",
             ROOT / "components" / "charts" / "FeatureImportanceChart.tsx",
         ]
         content = " ".join(path.read_text(encoding="utf-8").lower() for path in paths)

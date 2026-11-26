@@ -23,7 +23,6 @@ const [
   stepper,
   validation,
   page,
-  quickOption,
   contracts,
   client,
   jobRoute,
@@ -38,7 +37,6 @@ const [
   read("components/forecast/ForecastRunStepper.tsx"),
   read("components/forecast/DatasetValidationSummary.tsx"),
   read("app/forecast/page.tsx"),
-  read("components/forecast/QuickForecastOption.tsx"),
   read("lib/runtime/contracts.ts"),
   read("lib/runtime/client.ts"),
   read("app/api/runtime/jobs/[jobId]/route.ts"),
@@ -378,7 +376,7 @@ test("assessment detail explicitly resolves p2-v2 and p2-v3 through current assi
 });
 
 test("active workflow has no stale fixed-model or obsolete decision copy", () => {
-  const active = [page, workflow, approval, approvedForecast, leaderboard, validation, quickOption].join("\n");
+  const active = [page, workflow, approval, approvedForecast, leaderboard, validation].join("\n");
   for (const stale of [/Random Forest is approved/i, /Current approved model/i, /Keep current Random Forest/i, /seven governed candidates/i, /p2-v1 trusted-internal/i, /keep_current_model/, /reject_assessment/, /\bdefer\b/]) assert.doesNotMatch(active, stale);
 });
 

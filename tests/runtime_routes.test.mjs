@@ -10,7 +10,7 @@ const operationalWorkflow = await read("components/forecast/OperationalForecastW
 const quickPanel = await read("components/forecast/QuickForecastRunPanel.tsx");
 const quickRoute = await read("app/api/runtime/runs/quick/route.ts");
 const contracts = await read("lib/runtime/contracts.ts");
-const assessmentOption = await read("components/forecast/DatasetAssessmentOption.tsx");
+const assessmentWorkflowSource = await read("components/forecast/ForecastRunWorkflow.tsx");
 const forecastPage = await read("app/forecast/page.tsx");
 
 test("validation route remains Node-only, multipart, bounded, and shell-free", () => {
@@ -36,7 +36,8 @@ test("governance and operational forecasting use separate deliberate handoffs", 
   assert.match(operationalWorkflow, /<QuickForecastRunPanel/);
   assert.match(quickPanel, /startQuickForecast\(request\)/);
   assert.doesNotMatch(workflow, /location\.assign|getLatestDashboard/);
-  assert.match(assessmentOption, /current governed temporal assessment/);
+  assert.match(assessmentWorkflowSource, /Governed assessment/);
+  assert.match(assessmentWorkflowSource, /immutable common fold plan/);
   assert.match(forecastPage, /explicit governed expert override/);
 });
 

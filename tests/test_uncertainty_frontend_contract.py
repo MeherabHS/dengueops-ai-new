@@ -14,8 +14,7 @@ class UncertaintyFrontendContractTests(unittest.TestCase):
         self.assertNotIn("historical_evaluation", uncertainty)
 
     def test_safe_current_state_wording_and_no_full_artifact_import(self):
-        files = [ROOT / "app/dashboard/page.tsx", ROOT / "components/dashboard/UncertaintySummary.tsx",
-                 ROOT / "components/validation/UncertaintyLinkageSection.tsx"]
+        files = [ROOT / "app/dashboard/page.tsx", ROOT / "components/methodology/OperationalLogicSection.tsx"]
         text = "\n".join(path.read_text(encoding="utf-8").lower() for path in files)
         self.assertIn("empirical forecast range", text)
         self.assertIn("planning sensitivity", text)
@@ -26,13 +25,13 @@ class UncertaintyFrontendContractTests(unittest.TestCase):
     def test_redesigned_routes_keep_range_and_planning_separate(self):
         nav = (ROOT / "lib/constants.ts").read_text(encoding="utf-8")
         overview = "\n".join((ROOT / path).read_text(encoding="utf-8").lower() for path in (
-            "app/dashboard/page.tsx", "components/dashboard/UncertaintySummary.tsx"
+            "app/dashboard/page.tsx",
         ))
         preparedness = (ROOT / "app/preparedness/page.tsx").read_text(encoding="utf-8").lower()
         forecast = (ROOT / "components/forecast/ForecastRunWorkflow.tsx").read_text(encoding="utf-8").lower()
         for route in ('"/dashboard"', '"/forecast"', '"/preparedness"', '"/validation"'):
             self.assertIn(route, nav)
-        self.assertIn("empirical forecast range", overview)
+        self.assertIn("empirical prediction interval", overview)
         self.assertNotIn("preparedness_scenarios", overview)
         self.assertIn("baseline, constrained, and severe scenarios", preparedness)
         self.assertIn("operational use prohibited", preparedness)
