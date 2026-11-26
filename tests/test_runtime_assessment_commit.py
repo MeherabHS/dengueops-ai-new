@@ -228,13 +228,21 @@ class RuntimeAssessmentCommitTests(unittest.TestCase):
                 for candidate in metrics_parity
                 if candidate["modelId"] != "poisson_gam"
             ]
+            # Golden regenerated 2026-11-27 on the declared reference environment
+            # (CPython 3.12.15 + requirements-lock.txt). The previous value
+            # b1b4f61fc00392c56e7f2c7e4896e4124c0665a9de1847cd8588d7743969da51 was produced on
+            # an undeclared Python 3.13 environment that no longer exists; untouched HEAD
+            # reproduces the new values on the reference environment. Metrics derive from the
+            # predictions, so their digest moved with them (previous value
+            # 65699930ac22340276a92d046e00992b2c840f0e09e8b2a800d523b581ede8f0). The fold-plan
+            # hash, technical winner and runner-up assertions below are unchanged.
             self.assertEqual(
                 digest(existing_prediction_parity),
-                "b1b4f61fc00392c56e7f2c7e4896e4124c0665a9de1847cd8588d7743969da51",
+                "434adbc3efee1b34617893f064a79a73c4ba2326a045d8b25ec116fdcf7f4912",
             )
             self.assertEqual(
                 digest(existing_metrics_parity),
-                "65699930ac22340276a92d046e00992b2c840f0e09e8b2a800d523b581ede8f0",
+                "4c4271e6b739fded10d5285e9e4e6e9f2d5e3f00803f86aa9f892ab14c9efeed",
             )
             gam = next(
                 candidate

@@ -5,6 +5,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { copyRuntimeWithCurrentQualifications } from "./current_qualification_fixture.mjs";
+import { findPython } from "./node_python_runner.mjs";
 
 const cwd = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 
@@ -23,11 +24,8 @@ function run(code, runtimeRoot = path.join(cwd, "runtime")) {
 async function operationalRuntime() {
   const root = await copyRuntimeWithCurrentQualifications(cwd, "dengueops-community-operational-");
   const code = `import json,sys,uuid\nfrom datetime import datetime,timezone\nfrom pathlib import Path\nsys.path.insert(0,'analytics')\nfrom runtime_operational_preparedness import resolve_authorities,build_artifacts,write_staging\nfrom runtime_operational_preparedness_commit import commit_staging\nr=Path(sys.argv[1]);a=resolve_authorities(r);pid=str(uuid.uuid4());jid=str(uuid.uuid4());st=r/'operational-preparedness-staging'/pid;summary,facilities=build_artifacts(a,pid,datetime.now(timezone.utc).isoformat().replace('+00:00','Z'));write_staging(st,summary,facilities);commit_staging(r,st,{'preparednessId':pid,'jobId':jid,'deploymentId':'dhaka_south','authoritySnapshotSha256':a['authoritySnapshotSha256']},a)`;
-  const configured = process.env.DENGUEOPS_PYTHON_EXECUTABLE?.trim();
-  const useLauncher = !configured && process.platform === "win32";
-  const executable = configured || (useLauncher ? "py" : "python");
-  const args = useLauncher ? ["-3.13", "-c", code, root] : ["-c", code, root];
-  execFileSync(executable, args, { cwd, env: { ...process.env, DENGUEOPS_RUNTIME_ROOT: root }, encoding: "utf8" });
+  const python = findPython();
+  execFileSync(python.command, [...python.prefix, "-c", code, root], { cwd, env: { ...process.env, DENGUEOPS_RUNTIME_ROOT: root }, encoding: "utf8" });
   return root;
 }
 

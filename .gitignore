@@ -47,3 +47,6 @@ __pycache__/
 # local runtime state and scratch verification output
 /runtime/
 /tmp/
+
+# local Python virtual environment
+/.venv/
