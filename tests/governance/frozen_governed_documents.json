@@ -7,6 +7,18 @@
   ],
   "documents": [
     {
+      "path": "config/candidate_models.json",
+      "sha256": "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226"
+    },
+    {
+      "path": "config/candidate_models_p1.2a-v1.json",
+      "sha256": "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4"
+    },
+    {
+      "path": "config/candidate_models_p2-v1.json",
+      "sha256": "74cb3635c5e211874ee5ad23196fc95bfdfbdb5c6438cc3d060f0b9ff49acfa0"
+    },
+    {
       "path": "config/deployments/dhaka_south/assessment_policy.json",
       "sha256": "63003fafdbee194dcc028efec1765103d3c0b910b8ba12c9d0601e40dac0a08a"
     },
@@ -24,7 +36,7 @@
     },
     {
       "path": "config/deployments/dhaka_south/assessment_policy_p2-v3.json",
-      "sha256": "e0e93035059855a4a6a2fa72deedc41a0f93d2dd87456bdb319e08a38a04a0a5"
+      "sha256": "3a4b5ab782d760c87aab383d741e7f6a770823194b84ccd2718e14a42f7ce07b"
     },
     {
       "path": "config/deployments/dhaka_south/decision_policy.json",
@@ -43,8 +55,12 @@
       "sha256": "57df74dca473743d6e37a491c952203921381d40e409682102a65b628932804a"
     },
     {
+      "path": "config/deployments/dhaka_south/decision_policy_p2-v4.json",
+      "sha256": "0aed5c2bfdd6709f958a97bca3c7681b663a4448da28daa9cc1c25db7fb5c6ec"
+    },
+    {
       "path": "config/deployments/dhaka_south/dhaka_government_hospital_capacity_reference.json",
-      "sha256": "753b1178713a7302433c4ed0ca48c624fe2b2eac8196c9f1c49fd41951246e3b"
+      "sha256": "4fdb6cb0482e7afe8a944a4c820c296b9d20776c55b94077b5f10ff1ed590a60"
     },
     {
       "path": "config/deployments/dhaka_south/feature_availability_policy.json",
@@ -76,7 +92,7 @@
     },
     {
       "path": "config/deployments/dhaka_south/hospital_inventory.json",
-      "sha256": "b2652a0426785382e93555be1f472e92d25e0a1e55078748eed4f9b57be8379a"
+      "sha256": "31479a3e1eecdadc4edf595bae9c113c14ee3eb69ac0e9f26d4c9fc27ae94a51"
     },
     {
       "path": "config/deployments/dhaka_south/model_degradation_evidence_policy.json",
@@ -120,15 +136,15 @@
     },
     {
       "path": "config/deployments/dhaka_south/qualification/formula_activation_policy.json",
-      "sha256": "ead57c203cea8ccb4826dcba5547453586a69205a58de6ff7d5c33d6829ec40a"
+      "sha256": "cfd0a278246d9c1479208430ad86c48bb1a7d0d502df85419e2a3b5f40409082"
     },
     {
       "path": "config/deployments/dhaka_south/qualification/synthetic_hospital_inventory.json",
-      "sha256": "195d72a2817292987c1d7de74a43af6052dfe43b700e144450760cbf98f1104b"
+      "sha256": "beafedc1c7f1759a362de762c2e4811b3497cf38081781ebe33708a183e8a63c"
     },
     {
       "path": "config/deployments/dhaka_south/qualification/synthetic_inventory_scenario_policy.json",
-      "sha256": "d731658ff2dd19c4374a82581c8dcb6523e0b4b1e92c4baa3c54339556853acb"
+      "sha256": "e72fbc24fb85f3283521b77e8f8084cc01e5eeb67a0c9aea01e011a4b4dca289"
     },
     {
       "path": "config/deployments/dhaka_south/quick_forecast_policy.json",
@@ -143,20 +159,9 @@
       "sha256": "5b8c0411b7775748e659ff57d07448eb690fa0546f48a713ff7c7a9240698cb7"
     },
     {
-      "path": "config/candidate_models.json",
-      "sha256": "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226"
-    },
-    {
-      "path": "config/candidate_models_p1.2a-v1.json",
-      "sha256": "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4"
-    },
-    {
-      "path": "config/candidate_models_p2-v1.json",
-      "sha256": "74cb3635c5e211874ee5ad23196fc95bfdfbdb5c6438cc3d060f0b9ff49acfa0"
-    },
-    {
       "path": "config/portfolio_benchmark_policy.json",
       "sha256": "f0c93debbffd1dd68b14a8a49adfc8424f9af64631f25fd13bfdfac645f8a325"
     }
-  ]
+  ],
+  "hashing": "SHA-256 of file bytes with CRLF normalized to LF (git storage form)."
 }
