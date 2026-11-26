@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local runtime state and scratch verification output.
+    "tmp/**",
+    "runtime/**",
   ]),
 ]);
 
