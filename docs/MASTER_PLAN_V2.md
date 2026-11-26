@@ -39,6 +39,60 @@ after the previous gate is green.
 - Gate: full Python + both Node partitions + typecheck + lint + build. Known environment-dependent
   golden digest (§5 W4) is reported, not silently updated.
 
+### Phase S — Scientific grounding (owner rule 2026-11-27, applies to every phase)
+
+Owner rule: every method must be an established, scientifically validated approach (simple or current
+state of the art) that is sufficient for the task. Nothing is invented without validation and allowance.
+
+Audit of `config/formulas.json` (2026-11-27):
+- Validated or standard (keep): two-week target, cyclic week encoding, naive and moving-average
+  baselines, MAE/RMSE/MAPE.
+- Standard in the dengue literature but with **no evidence recorded** (`evidence_status: missing`):
+  case lags, climate lags, rolling means, growth ratios, seasonal flags. Action: attach peer-reviewed
+  citations for lag structure and climate covariates; until then they stay labelled provisional.
+- Provisional model configuration (`MODEL.GBR.CONFIG`): replaced by declared defaults (Phase 2.5) and
+  governed tuning (Phase 3).
+- **Not scientifically validated** (`missing`/`arithmetic_only`, institutional approval required and
+  not granted): growth factor/category, Experimental Growth Score, exposure composition and anomaly,
+  zone/facility allocation, admission fraction, bed demand/deficit, stock demand, supply-depletion
+  horizon, inventory thresholds, planning-priority score/tiers, directive triggers. Action: keep them
+  out of any scientific claim and the paper; either ground each in published or official parameters
+  (e.g. hospitalization ratios from official surveillance) or keep them visibly labelled as illustrative
+  planning arithmetic. No new formula of this kind is added without a cited basis.
+
+Grounding scan for the planning formulas (2026-11-27; web summaries, verify full text before citing):
+
+| Registry formula | Published basis found | Action |
+|---|---|---|
+| Growth factor / category / Experimental Growth Score / directive triggers | Yes: WHO/EWARS endemic channel; CDC–Puerto Rico weekly negative-binomial alert thresholds; Colombia endemic-channel parametrization (JMIR PH&S); 4w/12w acceleration ratio (medRxiv 2026 preprint, not peer reviewed) | Replace with validated alert thresholds computed on real surveillance history; the preprint ratio only as a labelled comparator |
+| Admission fraction | Partly: DGHS dengue counts are hospitalized cases, so DGHS-based forecasts already forecast admissions | Treat forecast as admissions for DGHS data; drop the invented fraction; record the definition in the dataset contract |
+| Bed demand / deficit | Partly: occupancy = admissions × length of stay (Little's law, standard queueing); Dhaka 2023 hospital studies report mean stay ≈ 4–5 days | Bed-days from forecast admissions × cited LOS distribution, with forecast intervals propagated; deficit stays arithmetic against declared capacity |
+| Zone / facility allocation, planning-priority score / tiers | No validated allocation index found; closest: Philippines transferable dengue risk index (PLOS NTD, WADI-based, validated against incidence) | Not used in scientific claims; candidate MSc/PhD research question |
+| Stock demand / thresholds / supply-depletion horizon | Weak: Brazil/India cost and transfusion studies; WHO transfusion criteria; no per-admission IV-fluid consumption data found | Keep illustrative only; requires local hospital consumption data |
+
+**How the planning formulas get validated (owner request 2026-11-27).** Each formula is validated
+retrospectively on real data with a published method before it may appear in a scientific claim:
+
+- **Alert thresholds** (replacing growth score/categories/triggers): sensitivity, specificity and
+  timeliness against outbreak periods in the DGHS history, plus **cost-loss relative economic value**
+  versus never-act/always-act baselines (PLOS Medicine, Vietnam dengue superensembles).
+- **Bed-days**: forecast admissions × cited length-of-stay distribution, compared against observed
+  hospital occupancy (DGHS daily bulletins report currently hospitalized patients; availability to be
+  confirmed), with forecast intervals propagated. CHIME is the cautionary precedent: unvalidated
+  capacity calculators produced 78–87% peak errors.
+- **Allocation, priority, stock**: no validated method exists; they stay illustrative until local data
+  and a published validation design exist (MSc/PhD research questions).
+
+**Forecast scoring additions (FluSight standard):** score interval forecasts with the Weighted
+Interval Score (WIS), relative WIS against the best baseline, and 50%/95% interval coverage, alongside
+MAE/RMSE. Added to Phase 2.5 (E6).
+
+**Reporting delays:** DGHS figures are revised after first release (W9). InfoDengue's negative-binomial
+nowcasting of reporting delays is the validated approach; candidate for Phase 4.
+
+Every method added in Phases 2.5–5 records its published basis in the registry (`evidence_status`
+plus citation) before it can be selected.
+
 ### Phase 0.5 — Guardrail invariant tests
 - One test per guardrail, executing real code paths:
   - no module other than the lifecycle commit writes the model-assignment pointer;

@@ -106,3 +106,50 @@ real DGHS data). Contrast explicitly with autonomous search (2605.16238), tamper
 The public GitHub repository `MeherabHS/dengueops-ai` is indexed with an older description
 ("simulation-based prototype ... synthetic data"). Update the repository description when the
 checkpoint is pushed.
+
+## 8. Wider product scan (2026-11-27, second pass)
+
+**Comparable operational platforms**
+- InfoDengue (Brazil): weekly pipeline over SINAN notifications, climate and social signals; Bayesian
+  negative-binomial nowcasting of reporting delays; four-level alert scale; operational in Rio since 2015
+  and reported in ~790 cities. https://www.biorxiv.org/content/10.1101/046193.full.pdf —
+  https://journals.plos.org/plosntds/article?id=10.1371%2Fjournal.pntd.0012501
+  Implication: reporting-delay nowcasting is the validated answer to revised/late DGHS counts (W9).
+
+**Forecast evaluation standard**
+- CDC FluSight: quantile forecasts scored with the Weighted Interval Score (WIS), relative WIS against a
+  baseline, and 50%/95% interval coverage. https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html
+- WIS definition (Bracher et al., PLOS Comp Biol). https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1008618
+- Nature Communications FluSight evaluation 2021–23. https://www.nature.com/articles/s41467-024-50601-9
+  Implication: DengueOps publishes intervals, so it must be scored with WIS and coverage, not only MAE/RMSE.
+
+**Hospital capacity calculators (cautionary)**
+- CHIME (Penn, COVID-19): widely used; developer guide states it lacks a validation routine; later
+  comparison found peak errors of ~78–87% and peak-date errors of 9–19 days.
+  https://www.acpjournals.org/doi/10.7326/M20-1260 — https://pmc.ncbi.nlm.nih.gov/articles/PMC7925989/
+  Implication: bed-demand arithmetic must be validated retrospectively against observed occupancy, with
+  uncertainty, before any claim.
+
+**Value of forecasts for decisions**
+- Probabilistic seasonal dengue forecasting in Vietnam (PLOS Medicine): cost-loss decision analysis and
+  relative economic value versus never-act/always-act baselines across outbreak thresholds.
+  https://journals.plos.org/plosmedicine/article?id=10.1371%2Fjournal.pmed.1003542
+- Economic burden of dengue in urban Bangladesh (cost inputs). https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10723663/
+  Implication: the published way to validate alert thresholds and planning outputs is decision value,
+  not intuition.
+
+**Mosquito image AI (vector extension)**
+- AIMA (Artificial Intelligence Mosquito Alert) operational evaluation 2023–24: Ae. albopictus and Culex
+  classified reliably; Ae. aegypti remains difficult. https://pubmed.ncbi.nlm.nih.gov/41429727/
+- Curated-dataset accuracies of ~94–96% overstate real-world performance; a 2026 preprint reports
+  31–68% on noisy citizen images. https://www.biorxiv.org/content/10.64898/2026.05.24.727056v1
+  Implication: Dhaka's main vector is Ae. aegypti, the hard case; expert-labelled local data is mandatory (guardrail 4).
+
+**AI governance guidance**
+- WHO Ethics and governance of AI for health (2021) and LMM guidance (2024).
+  https://iris.who.int/server/api/core/bitstreams/f780d926-4ae3-42ce-a6d6-e898a5562621/content
+- WHO/Europe (Sept 2026): progress on AI in health should be judged by governance strength.
+  https://www.who.int/europe/news/item/01-09-2026-progress-on-ai-in-health-should-be-determined-by-strength-of-governance--who-forum-urges
+- WHO discussion paper (June 2026): algorithmic impact assessments before deployment.
+  https://www.who.int/news/item/02-06-2026-new-who-discussion-paper-sets-out-opportunities-and-risks-of-ai-in-evidence-informed-health-policy
+  Implication: supports the paper's framing that enforceable governance is the contribution.
