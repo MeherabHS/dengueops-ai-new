@@ -17,6 +17,7 @@ from prediction_interval import (
     load_and_validate_uncertainty_policy,
     verify_assessment_calibration,
 )
+from runtime_assessment_evidence import prediction_evidence
 
 
 def scientific(status="passed"):
@@ -38,8 +39,8 @@ def folds():
             "foldId": f"fold-{index}", "forecastOrigin": f"2024-W{index + 1:02d}", "targetPeriod": f"2024-W{index + 3:02d}",
             "actualTarget": actual,
             "predictions": [
-                {"modelId": "candidate_a", "foldStatus": "success", "rawPrediction": actual - index, "absoluteError": float(index)},
-                {"modelId": "candidate_b", "foldStatus": "success", "rawPrediction": actual - 50, "absoluteError": 50.0},
+                prediction_evidence("candidate_a", actual, actual - index, 0.0, []),
+                prediction_evidence("candidate_b", actual, actual - 50, 0.0, []),
             ],
         })
     return result

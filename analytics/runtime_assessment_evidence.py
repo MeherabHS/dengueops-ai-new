@@ -428,6 +428,10 @@ def validate_prediction_record(
     )
     if status != expected["foldStatus"]:
         raise AssessmentEvidenceError("warning_status_mismatch")
+    if not math.isclose(float(record["publishedPrediction"]), max(0.0, float(record["rawPrediction"])),
+                        rel_tol=1e-12, abs_tol=1e-12):
+        raise AssessmentEvidenceError("prediction_evidence_mismatch:publishedPrediction")
+    # Keep exact canonical evidence reconciliation below as well.
     for key in (
         "publishedPrediction", "clippingApplied", "signedError", "absoluteError",
         "squaredError", "failureReasonCode",
