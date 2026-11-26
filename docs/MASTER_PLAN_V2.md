@@ -1,0 +1,222 @@
+# DengueOps AI — Master Plan v2 (Governed AutoML on Real Surveillance)
+
+- Created: 2026-11-27
+- Base: assessment policy `p2-v4` (real retrospective DGHS, Dhaka Division, assessment only)
+- Status: approved direction; phases land one at a time as tested commits
+
+## 1. Core goal and novelty (what must never drift)
+
+DengueOps AI is a **governed** dengue forecasting platform. Many systems forecast dengue; the
+contribution here is that every model choice, forecast and decision is:
+
+1. **Evidence-bound** — committed once, content-hashed, and re-verified before use.
+2. **Fail-closed** — missing, stale or tampered evidence stops the system; nothing silently falls back.
+3. **Human-authorized** — the system proposes; a person approves; nothing is adopted automatically.
+4. **Leakage-safe** — models are compared on one precommitted rolling-origin plan, never on future data.
+5. **Policy-as-data** — rules are versioned, hashed configuration, transferable to other deployments.
+
+Every new capability (AutoML, real-data decisions, vector classification) is admitted only as a new
+producer of evidence inside this chain. A feature that needs a shortcut around the chain is out of scope.
+
+## 2. Approved guardrails (owner approval 2026-11-27)
+
+1. Nothing gets adopted automatically. AutoML proposes, a person approves.
+2. Every tuning attempt, classification and decision is saved once and fingerprinted.
+3. The synthetic workflow stays byte-identical. Real-data features get new policy versions, never edits to existing ones.
+4. No feature uses data it doesn't have. The vector AI waits for real labelled images.
+
+Each guardrail is to be enforced by an executable invariant test (Phase 0.5), not only by convention.
+
+## 3. Phases
+
+Each phase is one or a few focused commits with an explicit acceptance gate. A phase starts only
+after the previous gate is green.
+
+### Phase 0 — Stabilization checkpoint
+- Commit the p2-v4 assessment work, label-eligibility fix and OOF residual fix.
+- README reflects the real-data assessment scope; tests honour `DENGUEOPS_PYTHON_EXECUTABLE`;
+  `tmp/` and `runtime/` excluded from git, TypeScript and ESLint; `npm run typecheck` added.
+- Gate: full Python + both Node partitions + typecheck + lint + build. Known environment-dependent
+  golden digest (§5 W4) is reported, not silently updated.
+
+### Phase 0.5 — Guardrail invariant tests
+- One test per guardrail, executing real code paths:
+  - no module other than the lifecycle commit writes the model-assignment pointer;
+  - every committed evidence directory has a commit record whose hashes recompute;
+  - synthetic policy files and synthetic golden outputs are byte-identical to a frozen manifest;
+  - vector classification endpoints are absent/refuse until a labelled dataset snapshot is committed.
+- Gate: invariants pass on current code and fail on a deliberately broken fixture.
+
+### Phase 1 — Real-data decisions (decision policy `p2-v4`)
+- New `decision_policy_p2-v4.json`; the existing `p2-v3` decision policy is untouched.
+- A p2-v4 decision may approve the technical winner or an eligible non-winner under the existing
+  acknowledgement rules. It creates **no forecast authorization** (`forecastAuthorized: false`).
+- Scope record quoting the owner authorization; schema enums; loader; decision store; assessment
+  detail route; approval panel.
+- Gate: decide on a real p2-v4 assessment; approved-forecast, quick-forecast and monitoring still refuse it.
+
+### Phase 2 — Policy manifest (remove hardcoding)
+- Today: ~354 hardcoded `"p2-vN"` literals and pinned hash constants across Python and TypeScript;
+  a new policy version touches ~36 files.
+- Target: one `config/policy_manifest.json` listing every governed document by family and version,
+  with its file, canonical SHA-256, schema, and allowed upstream/downstream bindings. Python and
+  TypeScript read the manifest through one small resolver each, with a shared parity fixture.
+- Hashes are **not** removed; they move from code into the manifest, which is itself hashed.
+- Migrate one subsystem per commit: assessment → decision → approved forecast → quick forecast →
+  lifecycle → monitoring/degradation → preparedness.
+- Gate per subsystem: behaviour and committed outputs byte-identical; the version-literal count for
+  that subsystem drops to the manifest resolver only.
+
+### Phase 2.5 — Forecasting engine: dataset-agnostic model registry (owner-approved 2026-11-27)
+
+The goal is an **engine**, not a Dhaka model: any relevant surveillance dataset that satisfies a
+declared contract can be assessed, and no modelling choice is tuned to one dataset.
+
+Diagnosis on the real p2-v4 replay (242 weeks, 68 folds): gradient boosting MAE 381, random forest 394,
+Poisson 398 (best RMSE 601, R² 0.81); negative binomial failed 24/68 folds yet beat the winner in 25 of
+44 completed folds; Ridge/Elastic Net clipped 10/13 negative predictions; settings frozen on synthetic data.
+
+**E1 — Dataset contract (what makes it an engine).** A versioned, hashed dataset contract declares
+target column, time column, frequency (weekly/monthly), forecast horizon in periods, geography level/ID,
+covariates and their allowed lags, and the seasonal period (52 weekly / 12 monthly). Feature lags,
+rolling windows, seasonal terms, baselines and fold sizes are derived from the contract, not hardcoded
+to "weekly, 2 weeks ahead, Dhaka". The current Dhaka layout becomes the first contract instance.
+
+**E2 — Count-appropriate losses.** Learned models declare their target treatment in the registry:
+native count likelihood (Poisson, negative binomial, Poisson GAM, HistGB `loss="poisson"`), or
+`log1p` target with back-transform for squared-error learners (Ridge, Elastic Net, RF, ET, GB).
+No learner predicts negative counts by construction; clipping becomes a reported anomaly, not routine.
+
+**E3 — Negative binomial convergence.** Standardize features inside the per-fold pipeline (fitted on
+training rows only), warm-start from the Poisson fit, bounded dispersion, and a declared optimizer
+fallback sequence. Convergence failure remains disqualifying and is recorded; no silent substitution.
+
+**E4 — Baselines.** Add `previous_period_naive` (last observed value; the hardest short-horizon
+baseline) alongside the 4-period moving average and seasonal naive, with windows derived from the
+contract frequency. A learned model is reported as useful only where it beats every baseline.
+
+**E5 — Classical time-series reference.** Add SARIMAX (statsmodels) with seasonal period from the
+contract and declared exogenous covariates; fitted per fold on training rows only, with recorded
+order and convergence status. Order selection, if any, happens inside the training window.
+
+**E6 — Ranking significance.** The comparison reports Diebold–Mariano tests (horizon-adjusted, with
+small-sample correction) between the technical winner and every other eligible candidate and
+baseline, plus fold win/tie/loss counts. Because DM is pairwise and the registry compares many
+models, p-values are Holm-adjusted across the comparison family, and the set of models not
+significantly worse than the winner is reported (a model-confidence-set style summary). When the
+winner is not significantly better than the runner-up, the recommendation says so explicitly; the
+human decision step shows it.
+
+**E7 — Generalization evidence.** Every registry change is validated on at least two real datasets
+with different shape: Dhaka Division weekly DGHS (p2-v4) and OpenDengue V1.3 Bangladesh national
+monthly (`data/opendengue_bangladesh_raw.csv`, CC-BY 4.0). A change that helps one dataset and
+breaks the other is rejected. Results on both are committed evidence.
+
+Governance: these changes form a **new candidate registry version and a new assessment policy
+version** used only by real-data assessments; the synthetic `p2-v3` registry, policies and golden
+outputs stay byte-identical (guardrail 3). Hyperparameters remain fixed defaults here; tuning is Phase 3.
+
+Gate: both real datasets assess end to end; no negative published predictions without a recorded
+anomaly; NB completes all folds or fails with a recorded reason; DM results present in comparison and UI;
+synthetic suite unchanged.
+
+### Phase 3 — Governed AutoML
+- Hyperparameter search per registered model family, executed **inside** the precommitted fold plan.
+- Every configuration tried is committed evidence (parameters, hash, fold metrics, runtime, seed).
+- Search budget, search space and seed are policy-declared and hashed before the search starts.
+- Selection-bias control: search on inner folds; report the selected configuration on outer folds
+  it never saw (nested rolling-origin). Leaderboard shows the inner/outer gap.
+- Output is a *proposal* that enters the existing decision workflow; a person approves.
+- Gate: reproducible search (same seed → same evidence hashes), no outer-fold leakage, no automatic adoption.
+
+### Phase 4 — Real-data forecasting and monitoring
+- Approved forecast, quick forecast and outcome monitoring extended to p2-v4 under new policy versions.
+- Real-data drift monitoring (feature and residual drift) on incoming DGHS weeks.
+- Requires separate owner authorization, as p2-v4 did.
+
+### Phase 5 — Vector classification (extension)
+- Follows `docs/VECTOR_CLASSIFICATION_AND_HEATMAP_PLAN.md`: expert annotation workflow and dataset
+  snapshots first; pretrained fine-tuning baseline; outputs are confidence-scored evidence for
+  analyst review, never autonomous labels.
+- Blocked until a labelled, reviewed image dataset exists (guardrail 4).
+
+### Phase U — UI focus (runs alongside Phases 1–2)
+- Cut list driven by a reachability audit (dead components, duplicate legacy views, showcase-only
+  pages). One primary workflow: Upload → Assess → Decide → (Forecast) → Monitor, plus Preparedness,
+  Community and Vector as clearly separate areas.
+- Every page states its data mode (synthetic benchmark vs real retrospective) once, consistently.
+
+Reachability audit (2026-11-27), walking imports from every `app/**` page, layout and route:
+
+**U1 — Delete dead code with no test pins (31 files).** Not reachable from any page/route and not read by any test:
+`components/charts/{ActualVsPredictedChart,ForecastTrendChart,ScenarioImpactChart,SeasonalityDriftChart,UncertaintyBandChart,ZonePriorityChart}`;
+`components/dashboard/{AssumptionBanner,CsvUploadPanel,DataModeBanner,DataRefreshStatus,EthicsBanner,ForecastSummary,GisHeatmapPreview,ModelEvaluationPanel,OperationalCommandView,PipelineStatusPanel,PublicAdvisoryPreview,ScenarioExplanationCard,ScenarioImpactPanel,ScenarioSelector,SurgeScenarioSelector,UserRoleTabs,ZoneRiskTable}`;
+`components/forecast/{WorkflowChoice,ForecastResultSummary}`; `components/overview/{AlertList,FacilityAttentionList,PreparednessCountCard}`;
+`components/ui/{DataTable,ErrorState,MetricCard,RiskBadge}`; `lib/runtime/active-model-resolver.ts`; dead exports in `lib/demo-data.ts`.
+
+**U2 — Dead code pinned by source-string tests (7 files).** `DatasetAssessmentOption`, `QuickForecastOption`, `UncertaintySummary`, `UncertaintyLinkageSection`, `ValidationHero`, `TechnicalValidationView`, `lib/surgeScenarios.ts`. The tests check wording in files that users never see, so they prove nothing. Move each asserted wording requirement onto the live component that actually renders that content, then delete the dead file.
+
+**U3 — Separate synthetic history from runtime pages.**
+- `/validation`: keep runtime lifecycle, assessment, monitoring, degradation; move the historical `EvidenceTabs` and "Historical Gradient Boosting" block to a clearly labelled `/validation/benchmark` (synthetic) page.
+- `/preparedness`: keep the runtime table; move the bundled demo section to the same benchmark area.
+- `/dashboard`: remove the unreachable "Bundled benchmark" branch and the synthetic fallback text.
+- Navbar/Footer: replace the always-on "Synthetic Capability Demonstration / Benchmark Only" badges with a per-page data-mode label (synthetic benchmark / real retrospective assessment / runtime upload).
+
+**U4 — Fix navigation dead-ends.** Link assessments to `/validation?assessmentId=` from the assessment workflow; the uploaded-assessment view is otherwise reachable only by typing the URL.
+
+**U5 — Trim presentation-only surface.** Landing page `/` and `components/home/*`: either make `/` the product entry (logo currently skips it) or remove it. `/about`: remove stale "Phase 0 — static placeholder data only" and the old roadmap. Remove conference strings from `app/layout.tsx` metadata and the inconsistent "IEEE ICADHI 2025" note in `ValidationLimitations.tsx`. Consolidate the three limitations sections and two `DataEthicsSection` components. Strip internal phase labels ("P1.1", "P1.4", "P1.2B") from user-facing text.
+
+Owner decisions (2026-11-27): rebuild `/` as a short product entry (governed workflow, honest real-data status, no synthetic "live" numbers) and point the logo at it; remove all IEEE ICADHI conference branding (paper venue decided separately); unversioned Community API routes have an external consumer, so keep them, mark them deprecated in the README, and remove them only after that consumer has moved to v1.
+
+**U6 — Placeholders.** Remove the "Vector analysis — Planned" card and the "Datasets — Reserved" section until Phase 5 delivers them.
+
+**U7 — Unused API surface.** Unversioned `api/community/{dashboard,hospitals,forecast/current}` duplicate the token-authenticated v1 API; `hospitals` duplicates `dashboard`. Decide whether to keep or deprecate the unversioned routes before removing them; they are public contracts.
+
+### Phase P — Technical paper
+- Written after Phases 1–3 produce real evidence; outline in §6.
+
+## 4. Drift-weakness register
+
+"Drift" here means three things: the product drifting from its core, the codebase drifting into
+inconsistency, and the data/model drifting away from reality.
+
+| # | Weakness | Drift it causes | Fix | Phase |
+|---|---|---|---|---|
+| W1 | Version strings and hashes hardcoded in ~36 files per policy version | Every change is expensive, so shortcuts and partial updates creep in; Python and TypeScript disagree | Policy manifest | 2 |
+| W2 | Guardrails enforced only by convention | A convenience change (e.g. AutoML auto-adopt) silently erodes the core novelty | Executable invariant tests | 0.5 |
+| W3 | Python environment undeclared (3.13 env gone; pandas 2.2.2 has no 3.13 wheel; only lower bounds on numpy/scipy) | Results differ by machine; golden hashes become unreproducible | Declare one reference interpreter and a fully pinned lock file; CI uses it | 0.5 |
+| W4 | Golden prediction digest `b1b4f6…` reproduces only on the lost environment (now `434adb…`; fold plan still matches) | Real regressions hide behind "known failure" | Regenerate the golden once on the declared reference environment, with a recorded justification, never ad hoc | 0.5 |
+| W5 | Node tests copy the untracked local `runtime/` directory | Tests pass or fail depending on whose machine runs them | Generate the required runtime state from committed fixtures | 0.5 |
+| W6 | Verification logic duplicated in Python and TypeScript | The two implementations diverge (audit D4 history) | Manifest-driven checks plus shared parity fixtures | 2 |
+| W7 | UI surface sprawl and mixed synthetic/real views | Product reads as a demo collection, not one governed workflow | Phase U cut list; one data-mode convention | U |
+| W8 | Monitoring and drift detection exist only for synthetic scope | Real model performance can decay unnoticed | Real-data outcome and drift monitoring | 4 |
+| W9 | Real data is revised retrospective, not reporting vintages; July 2024 gap; single climate point | Backtests look better than live performance would | Dataset snapshots with source/vintage metadata; limitations surfaced in every result | 1, 4 |
+| W10 | AutoML repeatedly searching the same folds | Selection bias: optimistic scores, overfitted "winners" | Nested rolling-origin; declared search budget; inner/outer gap reported | 3 |
+| W11 | Planning and report documents scattered at the repository root | No single source of truth; stale claims (README synthetic-only) | Move to `docs/`, mark superseded reports, keep this plan current | 0, U |
+| W12 | Full Python suite takes ~25–30 minutes | Developers skip it; regressions land | Tiered suites: fast invariant tier per commit, full tier per phase gate | 0.5 |
+| W14 | Model choices tuned to one dataset (Dhaka weekly) | The "engine" silently becomes a single-city model that fails on other data | Dataset contract (E1) and two-dataset generalization gate (E7) | 2.5 |
+| W13 | Operator identity is `trusted_internal_unverified`; no institutional approval | Outputs mistaken for official approval | Keep explicit labels; institutional sign-off is out of software scope and never implied | all |
+
+## 5. Known open items at the time of writing
+
+- Golden digest mismatch in `test_runtime_assessment_commit.py` (W4).
+- `tests/community_read_model.test.mjs` previously hardcoded `py -3.13`; now honours
+  `DENGUEOPS_PYTHON_EXECUTABLE`.
+- `README.md` lost the Experimental Growth Score disclosure in the rewrite; restored.
+
+## 6. Technical paper outline (Phase P)
+
+Working title: *Governed AutoML for Public-Health Forecasting: Evidence-Bound, Human-Authorized
+Model Selection for Dengue in Dhaka*.
+
+1. Introduction — why forecasting accuracy alone is insufficient for public-health adoption.
+2. Related work — dengue forecasting, AutoML, ML governance/model cards, reproducibility.
+3. System design — evidence chain, fail-closed verification, policy-as-data manifest, human authorization.
+4. Governed AutoML — leakage-safe nested rolling-origin search, committed search evidence, selection-bias control.
+5. Case study — real retrospective DGHS surveillance, Dhaka Division 2022–2026; data limitations.
+6. Results — candidate comparison, inner/outer gap, calibration and interval coverage, governance overhead.
+7. Threats to validity — retrospective revisions, reporting gaps, single climate point, no prospective evaluation.
+8. Extensions — vector-surveillance classification as an evidence producer; transfer to other deployments.
+9. Conclusion.
+
+The paper reports only evidence the system has committed; no result is stated that the repository cannot reproduce.
