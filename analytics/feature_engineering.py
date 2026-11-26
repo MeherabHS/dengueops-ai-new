@@ -471,14 +471,14 @@ def build_features(
         3. Add dengue trend features (lags, rolling means, growth rates)
         4. Add seasonality features (sin/cos, monsoon flags)
         5. Add forecast target columns
-        6. Drop rows with NaN values (lag burn-in at start, missing targets at end)
+        6. Require the 18 model features and the governed two-week target
         7. Reset index
         8. Optionally save to output_path
 
     Row count note:
-        Raw rows will be reduced by the maximum lag window (8 weeks at series start)
-        plus the target lookahead (2 weeks at series end). Rows dropped are never
-        usable for training because either their features or targets are undefined.
+        Rows require all FEATURE_COLUMNS and target_cases_next_2w. Optional base
+        values (including deaths) and the auxiliary one-week target do not decide
+        label availability. Rolling-window min_periods determine feature burn-in.
 
     Parameters
     ----------
@@ -504,10 +504,10 @@ def build_features(
     df, raw_rows = _construct_feature_frame(dengue_path, climate_path)
 
     # ── Drop NaN rows ─────────────────────────────────────────────────────────
-    # NaN sources:
-    #   - Leading NaNs: lag features require 4–8 prior rows (series start burn-in)
-    #   - Trailing NaNs: target columns shift forward, last 2 rows have no label
-    df = df.dropna().reset_index(drop=True)
+    # Governed rule: complete_18_feature_row_with_target_cases_next_2w_available.
+    # Deaths are retained as optional metadata, never a model-input or label gate.
+    # The auxiliary one-week target is not part of this two-week label contract.
+    df = df.dropna(subset=FEATURE_COLUMNS + ["target_cases_next_2w"]).reset_index(drop=True)
 
     # ── Round floats for clean CSV output ─────────────────────────────────────
     df = _round_feature_frame(df)
@@ -532,7 +532,7 @@ def build_inference_features(
     Build target-independent rows suitable for final forecast inference.
 
     Unlike build_features, this path does not require future target values.
-    Rows are retained when all base fields and model-input features are complete,
+    Rows are retained when all model-input features are complete,
     allowing the latest observed week to be used as the forecast origin.
     """
     use_provenance = manifest_path is not None or (
@@ -541,8 +541,7 @@ def build_inference_features(
     )
     provenance = load_compact_provenance(manifest_path or DEFAULT_MANIFEST_PATH) if use_provenance else None
     df, _ = _construct_feature_frame(dengue_path, climate_path)
-    required_columns = BASE_COLUMNS + FEATURE_COLUMNS
-    df = df.dropna(subset=required_columns).reset_index(drop=True)
+    df = df.dropna(subset=FEATURE_COLUMNS).reset_index(drop=True)
     df = _round_feature_frame(df)
     return add_feature_provenance(df, provenance) if provenance is not None else df
 
