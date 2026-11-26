@@ -14,8 +14,12 @@ let selected;
 function candidates() {
   const values = [];
   if (process.env.PYTHON?.trim()) values.push({ command: process.env.PYTHON.trim(), prefix: [] });
+  if (process.env.DENGUEOPS_PYTHON_EXECUTABLE?.trim()) {
+    values.push({ command: process.env.DENGUEOPS_PYTHON_EXECUTABLE.trim(), prefix: [] });
+  }
   if (process.platform === "win32") {
-    values.push({ command: "py", prefix: ["-3.13"] });
+    // Reference interpreter is CPython 3.12 (see .python-version and requirements-lock.txt).
+    values.push({ command: "py", prefix: ["-3.12"] });
     values.push({ command: "py", prefix: ["-3"] });
   }
   values.push({ command: "python3", prefix: [] }, { command: "python", prefix: [] });

@@ -57,7 +57,7 @@ The browser never chooses model parameters, filesystem paths, authority hashes, 
 
 - Node.js 20.9 or newer
 - npm
-- Python 3.13 for the release-tested environment
+- Python 3.12 (reference environment; `.python-version`). The pinned pandas 2.2.2 has no Python 3.13 wheel.
 - A Python virtual environment
 
 Install the dependencies:
@@ -73,15 +73,17 @@ Activate the virtual environment and install Python packages:
 # Linux
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-lock.txt
 ```
 
 ```powershell
 # Windows PowerShell
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-lock.txt
 ```
+
+`requirements-lock.txt` pins the exact versions the full regression passed on. Governed golden hashes are only guaranteed reproducible on that environment; `requirements.txt` lists the direct dependencies.
 
 ## Configuration
 
@@ -263,7 +265,13 @@ Python regression:
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = '1'
-py -3.13 -m unittest discover -s tests -p "test_*.py"
+python -m pytest tests -q -n 4 --dist=loadfile   # from the activated 3.12 reference venv
+```
+
+Fast guardrail tier (under one second; run on every commit). It fails if any module other than the lifecycle commit can write the model-assignment pointer, if a frozen governed document is edited, or if vector classification appears without a labelled dataset:
+
+```bash
+python -m pytest tests/test_guardrail_invariants.py -q
 ```
 
 Focused route tests:
