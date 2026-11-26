@@ -4,7 +4,8 @@
   "oneOf": [
     { "$ref": "#/$defs/phase1" },
     { "$ref": "#/$defs/phase2v1" },
-    { "$ref": "#/$defs/phase2v2" }
+    { "$ref": "#/$defs/phase2v2" },
+    { "$ref": "#/$defs/phase2v4" }
   ],
   "$defs": {
     "sha": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
@@ -146,6 +147,257 @@
         },
         "limitations": { "type": "array", "minItems": 4, "items": { "type": "string", "minLength": 1 } },
         "prohibitedClaims": { "type": "array", "minItems": 4, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "phase2v4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "policyId",
+        "policyVersion",
+        "policyStatus",
+        "policySha256",
+        "deploymentId",
+        "allowedAssessmentSchemaVersion",
+        "allowedAssessmentPolicyId",
+        "allowedAssessmentPolicyVersion",
+        "allowedAssessmentPolicySha256",
+        "candidateRegistrySha256",
+        "featureOrderSha256",
+        "decisionScope",
+        "allowedDecisions",
+        "allowedCandidateStatuses",
+        "allowedCandidateIds",
+        "baselineApprovalAllowed",
+        "diagnosticApprovalAllowed",
+        "arbitraryParametersAllowed",
+        "deploymentWideAdoptionAllowed",
+        "institutionalApproval",
+        "operatorType",
+        "assessmentValiditySeconds",
+        "successfulFoldRequirement",
+        "overrideRequirements",
+        "dataScope",
+        "authorizationPolicy",
+        "limitations",
+        "prohibitedClaims"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "2.0"
+        },
+        "policyId": {
+          "const": "RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION"
+        },
+        "policyVersion": {
+          "const": "p2-v4"
+        },
+        "policyStatus": {
+          "const": "active"
+        },
+        "policySha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "deploymentId": {
+          "const": "dhaka_south"
+        },
+        "allowedAssessmentSchemaVersion": {
+          "const": "2.0"
+        },
+        "allowedAssessmentPolicyId": {
+          "const": "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE"
+        },
+        "allowedAssessmentPolicyVersion": {
+          "const": "p2-v4"
+        },
+        "allowedAssessmentPolicySha256": {
+          "const": "f287f598ef9c60b98bcc68b500c411d7b176c36385981b578791fe749c9ac732"
+        },
+        "candidateRegistrySha256": {
+          "const": "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226"
+        },
+        "featureOrderSha256": {
+          "const": "aeccbe517da452e1132f08c02599418523fb003280b11ff9cda66cfb3aa55a85"
+        },
+        "decisionScope": {
+          "const": "model_selection_record"
+        },
+        "allowedDecisions": {
+          "const": [
+            "approve_technical_winner",
+            "approve_eligible_non_winner"
+          ]
+        },
+        "allowedCandidateStatuses": {
+          "const": [
+            "technical_winner",
+            "eligible_non_winner"
+          ]
+        },
+        "allowedCandidateIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "baselineApprovalAllowed": {
+          "const": false
+        },
+        "diagnosticApprovalAllowed": {
+          "const": false
+        },
+        "arbitraryParametersAllowed": {
+          "const": false
+        },
+        "deploymentWideAdoptionAllowed": {
+          "const": false
+        },
+        "institutionalApproval": {
+          "const": false
+        },
+        "operatorType": {
+          "const": "trusted_internal_unverified"
+        },
+        "assessmentValiditySeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "successfulFoldRequirement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "successfulFolds",
+            "failedFolds",
+            "reconcileAcross"
+          ],
+          "properties": {
+            "source": {
+              "const": "committed_assessment_planned_fold_count"
+            },
+            "successfulFolds": {
+              "const": "all_planned"
+            },
+            "failedFolds": {
+              "const": 0
+            },
+            "reconcileAcross": {
+              "const": [
+                "assessment_summary",
+                "rolling_validation",
+                "candidate_model_comparison",
+                "selected_candidate"
+              ]
+            }
+          }
+        },
+        "overrideRequirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reasonRequired",
+            "technicalWinnerNotSelectedAcknowledged",
+            "uncertaintyLimitationsAcknowledged",
+            "originalTechnicalWinnerPreserved"
+          ],
+          "properties": {
+            "reasonRequired": {
+              "const": true
+            },
+            "technicalWinnerNotSelectedAcknowledged": {
+              "const": true
+            },
+            "uncertaintyLimitationsAcknowledged": {
+              "const": true
+            },
+            "originalTechnicalWinnerPreserved": {
+              "const": true
+            }
+          }
+        },
+        "authorizationPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "forecastAuthorizationCreated",
+            "approvedForecastAllowed",
+            "quickForecastAllowed",
+            "lifecyclePromotionAllowed",
+            "monitoringAllowed"
+          ],
+          "properties": {
+            "scope": {
+              "const": "none"
+            },
+            "forecastAuthorizationCreated": {
+              "const": false
+            },
+            "approvedForecastAllowed": {
+              "const": false
+            },
+            "quickForecastAllowed": {
+              "const": false
+            },
+            "lifecyclePromotionAllowed": {
+              "const": false
+            },
+            "monitoringAllowed": {
+              "const": false
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prohibitedClaims": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dataScope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assessmentDataClass",
+            "geographyId",
+            "acceptedAssessmentDecisionCompatibilityStatus",
+            "scopeRecord",
+            "scopeAuthorization"
+          ],
+          "properties": {
+            "assessmentDataClass": {
+              "const": "real_retrospective_surveillance"
+            },
+            "geographyId": {
+              "const": "BGD-DHAKA-DIVISION"
+            },
+            "acceptedAssessmentDecisionCompatibilityStatus": {
+              "const": "phase2_decision_policy_not_yet_available"
+            },
+            "scopeRecord": {
+              "const": "docs/DECISION_P2_V4_SCOPE.md"
+            },
+            "scopeAuthorization": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
       }
     }
   }

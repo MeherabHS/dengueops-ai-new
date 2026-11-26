@@ -234,7 +234,9 @@ test("governed override is explicit and contains only verified eligible non-winn
   assert.match(approval, /candidate\.candidateClass === "learned_model"/);
   assert.match(approval, /candidate\.completionStatus === "complete"/);
   assert.match(approval, /candidate\.failedFolds === 0/);
-  assert.match(approval, /candidate\.deployableForOneRun/);
+  // Selection eligibility is separate from forecast deployability since decision policy p2-v4.
+  assert.match(approval, /candidate\.selectableForDecision/);
+  assert.doesNotMatch(approval, /candidate\.deployableForOneRun/);
   assert.match(approval, /<select id="governed-override-candidate"/);
   assert.match(approval, /Select eligible alternative/);
   assert.match(approval, /Override justification \*/);

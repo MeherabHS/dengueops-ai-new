@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "2.0",
+  "policyId": "RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION",
+  "policyVersion": "p2-v4",
+  "policyStatus": "active",
+  "policySha256": "b4cb9c92d3f1fd6ef5e7cff7b5a81db24c5ecc3499cd624142bdad4cb13530b0",
+  "deploymentId": "dhaka_south",
+  "allowedAssessmentSchemaVersion": "2.0",
+  "allowedAssessmentPolicyId": "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE",
+  "allowedAssessmentPolicyVersion": "p2-v4",
+  "allowedAssessmentPolicySha256": "f287f598ef9c60b98bcc68b500c411d7b176c36385981b578791fe749c9ac732",
+  "candidateRegistrySha256": "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226",
+  "featureOrderSha256": "aeccbe517da452e1132f08c02599418523fb003280b11ff9cda66cfb3aa55a85",
+  "decisionScope": "model_selection_record",
+  "allowedDecisions": [
+    "approve_technical_winner",
+    "approve_eligible_non_winner"
+  ],
+  "allowedCandidateStatuses": [
+    "technical_winner",
+    "eligible_non_winner"
+  ],
+  "allowedCandidateIds": [
+    "ridge_regression",
+    "poisson_regression",
+    "random_forest",
+    "gradient_boosting",
+    "elastic_net",
+    "negative_binomial_regression",
+    "extra_trees",
+    "hist_gradient_boosting",
+    "poisson_gam"
+  ],
+  "baselineApprovalAllowed": false,
+  "diagnosticApprovalAllowed": false,
+  "arbitraryParametersAllowed": false,
+  "deploymentWideAdoptionAllowed": false,
+  "institutionalApproval": false,
+  "operatorType": "trusted_internal_unverified",
+  "assessmentValiditySeconds": 2592000,
+  "successfulFoldRequirement": {
+    "source": "committed_assessment_planned_fold_count",
+    "successfulFolds": "all_planned",
+    "failedFolds": 0,
+    "reconcileAcross": [
+      "assessment_summary",
+      "rolling_validation",
+      "candidate_model_comparison",
+      "selected_candidate"
+    ]
+  },
+  "overrideRequirements": {
+    "reasonRequired": true,
+    "technicalWinnerNotSelectedAcknowledged": true,
+    "uncertaintyLimitationsAcknowledged": true,
+    "originalTechnicalWinnerPreserved": true
+  },
+  "dataScope": {
+    "assessmentDataClass": "real_retrospective_surveillance",
+    "geographyId": "BGD-DHAKA-DIVISION",
+    "acceptedAssessmentDecisionCompatibilityStatus": "phase2_decision_policy_not_yet_available",
+    "scopeRecord": "docs/DECISION_P2_V4_SCOPE.md",
+    "scopeAuthorization": "USER-SCOPE-AUTHORIZATION-2026-11-27-DECISION-P2-V4"
+  },
+  "authorizationPolicy": {
+    "scope": "none",
+    "forecastAuthorizationCreated": false,
+    "approvedForecastAllowed": false,
+    "quickForecastAllowed": false,
+    "lifecyclePromotionAllowed": false,
+    "monitoringAllowed": false
+  },
+  "limitations": [
+    "The decision records a model selection on real retrospective DGHS surveillance only; it authorizes no forecast.",
+    "Observations are revised retrospective values, not historical reporting vintages; the July 2024 reporting gap is not filled.",
+    "An eligible non-winner override preserves the original technical winner and its evidence.",
+    "Ranking differences between candidates may not be statistically significant.",
+    "The decision never changes a persistent deployment assignment."
+  ],
+  "prohibitedClaims": [
+    "The selected model is globally best or validated for operational forecasting.",
+    "A baseline, failed, disqualified, diagnostic, or absent candidate is selectable.",
+    "Browser-supplied model parameters or operator identity are authoritative.",
+    "A model-selection record authorizes a forecast or adopts a deployment model.",
+    "The decision constitutes institutional, clinical or public-health approval."
+  ]
+}

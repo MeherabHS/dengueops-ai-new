@@ -73,7 +73,7 @@ function AuthoritativeResult({ response, currentAssignment }: {
     </div>;
   }
   const compatibility = String(assess.decisionCompatibilityStatus);
-  const decisionAvailability = realAssessment ? "Decisions, approvals and forecasting are not enabled for real retrospective DGHS data"
+  const decisionAvailability = realAssessment ? "Model-selection decision available after immutable assessment commit; forecasting is not enabled for real retrospective DGHS data"
     : compatibility === "phase1_decision_policy_available"
     ? "Compatible governed one-run decision available after immutable assessment commit"
     : compatibility === "phase2_decision_policy_available"
@@ -82,7 +82,7 @@ function AuthoritativeResult({ response, currentAssignment }: {
         ? "Decision policy availability will be resolved from committed assessment evidence"
         : "Decision policy identity unavailable; operator actions fail closed";
   return <div className={`rounded-xl border p-5 ${response.status === "ready" ? "border-success/25 bg-success/10" : "border-destructive/25 bg-destructive/10"}`} role="status">
-    {realAssessment ? <p className="mb-3 text-sm font-semibold text-ink">Real retrospective DGHS data · Dhaka Division · Assessment only. Decisions, approvals and forecasting are not enabled.</p> : null}
+    {realAssessment ? <p className="mb-3 text-sm font-semibold text-ink">Real retrospective DGHS data · Dhaka Division · Model-selection decisions only. Forecasting is not enabled.</p> : null}
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-ink">Authoritative server validation: {response.status === "ready" ? "passed" : "invalid"}</h3><p className="mt-1 text-sm text-ink-muted">{response.counts.overlapWeeks} overlapping weeks · {response.counts.labelledRows} labelled rows</p></div><StatusBadge label={response.status === "ready" ? "Validated" : "Invalid"} variant={response.status === "ready" ? "success" : "destructive"} /></div>
     {response.acceptedPeriod ? <p className="mt-3 text-sm text-ink-muted">Accepted period: {response.acceptedPeriod.start} to {response.acceptedPeriod.end}</p> : null}
     <div className="mt-4 grid gap-3 md:grid-cols-2">

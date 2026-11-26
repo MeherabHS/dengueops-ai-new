@@ -208,7 +208,7 @@ export default function ForecastRunWorkflow({ entryIntent = "resume" }: { entryI
   const decisionAction = useRef(false);
   const recoveryStarted = useRef(false);
   const recordedDecision = state.approval ?? state.assessment?.workflow.decision ?? null;
-  const decisionPolicyAvailable = Boolean(state.assessment && ["phase1_decision_policy_available", "phase2_decision_policy_available"].includes(String(state.assessment.workflow.decisionCompatibilityStatus)));
+  const decisionPolicyAvailable = Boolean(state.assessment && ["phase1_decision_policy_available", "phase2_decision_policy_available", "phase2_model_selection_record_available"].includes(String(state.assessment.workflow.decisionCompatibilityStatus)));
 
   useEffect(() => {
     mounted.current = true;
@@ -253,7 +253,7 @@ export default function ForecastRunWorkflow({ entryIntent = "resume" }: { entryI
         : current.approvedForecast.status === "completed"
           ? "assignment"
           : assessment.workflow.decision
-            ? "qualification_run"
+            ? assessment.workflow.decision.forecastAuthorized ? "qualification_run" : "decision"
             : "ranking",
       error: null,
     }));
@@ -404,7 +404,7 @@ export default function ForecastRunWorkflow({ entryIntent = "resume" }: { entryI
     try {
       const response = await recordAssessmentDecision(state.assessment.assessmentId, request);
       if (!response.ok) throw new Error(response.error.message);
-      update((current) => ({ ...current, approval: response, processingStatus: "completed", step: "qualification_run", error: null }));
+      update((current) => ({ ...current, approval: response, processingStatus: "completed", step: response.forecastAuthorized ? "qualification_run" : "decision", error: null }));
     } catch (reason) {
       update((current) => ({ ...current, processingStatus: "failed", error: reason instanceof Error ? reason.message.slice(0, 500) : "The governed model decision could not be recorded." }));
     } finally {

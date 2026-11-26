@@ -3,7 +3,7 @@
 DengueOps AI is a governed dengue forecasting and preparedness research platform for Dhaka South. It combines a Next.js application with a separately supervised Python analytics worker, content-bound committed runtime evidence, model lifecycle controls, Community-facing read APIs, and protected vector-surveillance intake.
 
 > [!CAUTION]
-> DengueOps AI is a research and capability-demonstration system. The bundled Dhaka South dashboard and all forecasting, monitoring and preparedness workflows use deterministic synthetic data. Since assessment policy `p2-v4`, the **Dataset Assessment workflow only** accepts real retrospective DGHS surveillance for Dhaka Division (2022–2026); this is a software scope extension, not empirical validation. The system is not locally calibrated, epidemiologically validated, hospital-approved, or authorized for clinical care, official public-health action, or automatic resource allocation.
+> DengueOps AI is a research and capability-demonstration system. The bundled Dhaka South dashboard and all forecasting, monitoring and preparedness workflows use deterministic synthetic data. Since assessment policy `p2-v4`, **Dataset Assessment** accepts real retrospective DGHS surveillance for Dhaka Division (2022–2026), and decision policy `p2-v4` lets a Super User record which model they select on that evidence. No forecast is authorized from real data. This is a software scope extension, not empirical validation. The system is not locally calibrated, epidemiologically validated, hospital-approved, or authorized for clinical care, official public-health action, or automatic resource allocation.
 
 ## What is included
 
@@ -194,7 +194,7 @@ The current assessment policy accepts real retrospective DGHS dengue surveillanc
 - Climate uses a single NASA POWER point for the division.
 - The July 2024 reporting gap is not filled; approximated rows remain prohibited and contiguous-history checks still apply.
 
-`p2-v4` assessments are assessment-only: decisions, approvals, approved forecasts and monitoring refuse them. See [the p2-v4 scope record](docs/ASSESSMENT_P2_V4_SCOPE.md) and [implementation report](docs/ASSESSMENT_P2_V4_REPORT.md).
+A `p2-v4` assessment may receive a **model-selection decision** under decision policy `p2-v4` (approve the technical winner or an eligible non-winner, with the usual acknowledgements). That decision creates no forecast authorization: approved forecasts, Quick Forecast, lifecycle promotion and monitoring still refuse real-data evidence. See the [assessment scope record](docs/ASSESSMENT_P2_V4_SCOPE.md), [decision scope record](docs/DECISION_P2_V4_SCOPE.md) and [implementation report](docs/ASSESSMENT_P2_V4_REPORT.md).
 
 ### Decision and approved forecast
 
@@ -378,6 +378,7 @@ docs/                 Technical, methodological, ethics, and planning documents
 - [Assumptions and limitations](docs/ASSUMPTIONS_AND_LIMITATIONS.md)
 - [Ethics statement](docs/ETHICS_STATEMENT.md)
 - [Assessment p2-v4 scope record](docs/ASSESSMENT_P2_V4_SCOPE.md)
+- [Scientific basis registry](config/scientific_basis_registry.json) — which formulas and methods have a validated basis
 - [Analytics pipeline reference](analytics/README.md)
 - [Data reference](data/README.md)
 
