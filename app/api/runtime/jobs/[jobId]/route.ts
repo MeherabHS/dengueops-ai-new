@@ -6,7 +6,7 @@ import type { ApprovedForecastJobRecord, DatasetAssessmentJobRecord, JobStatusRe
 import { readVerifiedDecision } from "@/lib/runtime/decision-store";
 import { errorResponse, RuntimePublicError } from "@/lib/runtime/errors";
 import { assertContained, jobRecordPath, runtimeCollectionPaths } from "@/lib/runtime/paths";
-import { loadDecisionPolicy } from "@/lib/runtime/decision-policy";
+import { loadVerifiedAssessmentPolicy } from "@/lib/runtime/assessment-policy";
 import { validateStrictJsonSchema } from "@/lib/runtime/strict-json-schema";
 
 export const runtime = "nodejs";
@@ -18,7 +18,8 @@ async function verifiedAssessmentCandidateCount(
   job: DatasetAssessmentJobRecord,
 ): Promise<number | undefined> {
   try {
-    const policyPath = assertContained(config.repositoryRoot, path.join(config.repositoryRoot, "config", "deployments", job.deploymentId, "assessment_policy.json"));
+    const policyPath = assertContained(config.repositoryRoot, path.join(config.repositoryRoot, "config", "deployments", job.deploymentId,
+      job.assessmentPolicyVersion === "p2-v3" ? "assessment_policy_p2-v3.json" : "assessment_policy.json"));
     const registryPath = assertContained(config.repositoryRoot, path.join(config.repositoryRoot, "config", "candidate_models.json"));
     const policySchemaPath = assertContained(config.repositoryRoot, path.join(config.repositoryRoot, "config", "runtime_assessment_policy.schema.json"));
     const registrySchemaPath = assertContained(config.repositoryRoot, path.join(config.repositoryRoot, "config", "candidate_models.schema.json"));
@@ -38,16 +39,9 @@ async function verifiedAssessmentCandidateCount(
       || policySha256 !== job.assessmentPolicySha256
       || sha256(registryBytes) !== job.candidateRegistrySha256
     ) return undefined;
-    const decisionPolicy = job.assessmentPolicyVersion === "p1.4d-1-v1"
-      ? await loadDecisionPolicy(config.repositoryRoot, job.deploymentId, {
-          schemaVersion: "1.0", policyId: job.assessmentPolicyId,
-          policyVersion: job.assessmentPolicyVersion, policySha256,
-        })
-      : await loadDecisionPolicy(config.repositoryRoot, job.deploymentId, {
-          schemaVersion: "2.0", policyId: job.assessmentPolicyId,
-          policyVersion: job.assessmentPolicyVersion, policySha256,
-        });
-    if (decisionPolicy.candidateRegistrySha256 !== job.candidateRegistrySha256) return undefined;
+    const verifiedPolicy = await loadVerifiedAssessmentPolicy(config.repositoryRoot, job.deploymentId,
+      job.assessmentPolicyVersion, policySha256);
+    if (verifiedPolicy.candidate_registry.sha256 !== job.candidateRegistrySha256) return undefined;
     const candidates = registry.candidates;
     if (!Array.isArray(candidates) || !Number.isSafeInteger(candidates.length) || candidates.length <= 0) return undefined;
     return candidates.length;

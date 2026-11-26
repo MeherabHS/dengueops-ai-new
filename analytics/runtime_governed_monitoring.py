@@ -101,6 +101,8 @@ def _verified_assessment(root: Path, assessment_id: str, expected_commit_sha: st
     _validate(commit, "runtime_assessment_commit.schema.json")
     if expected_commit_sha not in (None, _sha_bytes(commit_bytes)) or commit.get("assessmentId") != assessment_id or commit.get("status") != "committed":
         raise RuntimeGovernedMonitoringError("Source assessment commit identity mismatch.")
+    if commit.get("assessmentPolicyVersion") == "p2-v4":
+        raise RuntimeGovernedMonitoringError("Real-data p2-v4 assessment is outside synthetic monitoring authority.")
     artifacts = commit.get("artifactHashes", {})
     required = {"model_features.csv", "candidate_model_comparison.json", "rolling_validation.json"}
     if not required.issubset(artifacts):

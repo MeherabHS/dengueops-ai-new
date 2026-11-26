@@ -64,6 +64,9 @@ export default function ApprovalPanel({
   const overrideReasonValid = boundedOverrideReason.length >= MIN_REASON_LENGTH && boundedOverrideReason.length <= MAX_REASON_LENGTH;
 
   const recorded = decision ?? workflowDecision;
+  if (assessment.workflow.assessmentPolicy.policyVersion === "p2-v4") {
+    return <section className="rounded-xl border border-warning/25 bg-warning/10 p-5" role="status"><h2 className="font-semibold text-ink">Assessment only</h2><p className="mt-2 text-sm text-ink-muted">Real retrospective DGHS data for Dhaka Division. Decisions, approvals and forecasting are not enabled in this phase.</p></section>;
+  }
   if (recorded) {
     const outcome = "decision" in recorded ? recorded.decision : recorded.outcome;
     const selectedLabel = recorded.selectedModelId ? modelLabel(recorded.selectedModelId) : null;

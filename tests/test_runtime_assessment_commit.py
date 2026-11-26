@@ -25,7 +25,9 @@ def iso_now():
 def build_ready_assessment_runtime(
     base: Path,
     source_rows: int | None = None,
-    assessment_policy_version: str | None = None,
+    assessment_policy_version: str | None = "p2-v3",
+    dengue_bytes: bytes | None = None,
+    climate_bytes: bytes | None = None,
 ):
     runtime = (base / "runtime").resolve()
     workspace_id, job_id, assessment_id = (str(uuid.uuid4()) for _ in range(3))
@@ -43,10 +45,15 @@ def build_ready_assessment_runtime(
         dengue.write_bytes(b"".join((ROOT / "data/dengue_cases.csv").read_bytes().splitlines(keepends=True)[:source_rows + 1]))
         climate.write_bytes(b"".join((ROOT / "data/climate_data.csv").read_bytes().splitlines(keepends=True)[:source_rows + 1]))
     created = iso_now()
+    if dengue_bytes is not None:
+        dengue.write_bytes(dengue_bytes)
+    if climate_bytes is not None:
+        climate.write_bytes(climate_bytes)
     result = validate(SimpleNamespace(workspace_root=str(workspace), workspace_id=workspace_id, created_at=created,
         dengue_input=str(dengue), climate_input=str(climate), canonical_dengue_output=str(workspace / "inputs/canonical/dengue_cases.csv"),
         canonical_climate_output=str(workspace / "inputs/canonical/climate_data.csv"), validation_output=str(workspace / "metadata/validation.json"),
-        deployment_id="dhaka_south", workflow_mode="assess_dataset"))
+        deployment_id="dhaka_south", workflow_mode="assess_dataset",
+        assessment_policy_version=assessment_policy_version if assessment_policy_version in {None, "p2-v3", "p2-v4"} else "p2-v3"))
     assert result["eligibility"]["assessDataset"]["assessmentStatus"] == "full_assessment_eligible"
     metadata = {"schemaVersion":"1.0","workspaceId":workspace_id,"correlationId":str(uuid.uuid4()),"deploymentId":"dhaka_south",
         "workflowMode":"assess_dataset","status":"ready","createdAt":created,"updatedAt":iso_now(),"originalFiles":{},"datasetId":result["datasetId"]}
@@ -54,7 +61,7 @@ def build_ready_assessment_runtime(
     validation_hash = hashlib.sha256((workspace / "metadata/validation.json").read_bytes()).hexdigest()
     policy, policy_hash = load_and_validate_assessment_policy("dhaka_south", assessment_policy_version)
     registry_name = (
-        "candidate_models.json" if policy["policy_version"] == "p2-v3"
+        "candidate_models.json" if policy["policy_version"] in {"p2-v3", "p2-v4"}
         else "candidate_models_p2-v1.json" if policy["policy_version"] == "p2-v2"
         else "candidate_models_p1.2a-v1.json"
     )
@@ -65,7 +72,7 @@ def build_ready_assessment_runtime(
         "candidateRegistrySha256":registry_hash,"status":"queued","progress":"queued","createdAt":created,"claimedAt":None,"startedAt":None,
         "updatedAt":created,"completedAt":None,"heartbeatAt":None,"workerId":None,"processId":None,"timeoutSeconds":1800,"retryCount":0,
         "error":None,"committedAssessmentId":None}
-    if policy["policy_version"] == "p2-v3":
+    if policy["policy_version"] in {"p2-v3", "p2-v4"}:
         temporal = result["temporalValidation"]
         job.update({
             "temporalValidationPolicyId": temporal["policyId"],

@@ -273,7 +273,7 @@ def _contains_approximated_values(frame: pd.DataFrame) -> bool | None:
 def validate(args: argparse.Namespace) -> dict[str, Any]:
     runtime_root=getattr(args,"runtime_root",None)
     active_model_authority: dict[str, Any] | None = None
-    if runtime_root:
+    if runtime_root and args.workflow_mode == "quick_forecast":
         from runtime_active_model import resolve_active_model
         active_model_authority = resolve_active_model(
             ROOT,
@@ -301,7 +301,9 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         )
     else:
         quick_policy, quick_policy_sha256 = load_and_validate_quick_forecast_policy(args.deployment_id)
-    assessment_policy, assessment_policy_sha256 = load_and_validate_assessment_policy(args.deployment_id)
+    assessment_policy, assessment_policy_sha256 = load_and_validate_assessment_policy(
+        args.deployment_id, getattr(args, "assessment_policy_version", None)
+    )
     temporal_policy, temporal_policy_sha256 = load_and_validate_feature_availability_policy(args.deployment_id)
     audit_feature_availability(temporal_policy, FEATURE_COLUMNS)
     feature_hash = str(profile.get("forecast_uncertainty", {}).get("feature_order_sha256", ""))
@@ -361,6 +363,16 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
             "contains_approximated_values": _contains_approximated_values(climate_frame),
         },
     }
+    # Every row must have a permitted source, including mixed primary/secondary
+    # surveillance years. Retain the singular fields for quick-forecast policy.
+    assessment_source_metadata = {
+        domain: {**metadata, "source_types": sorted(set(frame["source_type"].astype(str).str.strip()))
+                 if "source_type" in frame else []}
+        for domain, frame, metadata in (
+            ("cases", case_frame, source_metadata["cases"]),
+            ("climate", climate_frame, source_metadata["climate"]),
+        )
+    }
     temporal_context = {
         "chronological_order_valid": not any(value["code"] in {"case_not_chronological", "climate_not_chronological"} for value in issues),
         "duplicate_periods_absent": not any(value["code"] in {"case_duplicate_period", "climate_duplicate_period"} for value in issues),
@@ -411,7 +423,7 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         "constructible_feature_count": constructible_feature_count,
         "target": TARGET,
         "horizon_weeks": HORIZON_WEEKS,
-        "source_metadata": source_metadata,
+        "source_metadata": assessment_source_metadata,
         "labelled_rows": labelled_rows,
         "available_history_weeks": len(overlap),
         "candidate_registry": registry,
@@ -524,6 +536,7 @@ def main() -> int:
     parser.add_argument("--canonical-climate-output", required=True)
     parser.add_argument("--validation-output", required=True)
     parser.add_argument("--deployment-id", required=True)
+    parser.add_argument("--assessment-policy-version", help="Explicit archived assessment policy; defaults to current.")
     parser.add_argument("--workflow-mode", choices=("quick_forecast", "assess_dataset"), required=True)
     args = parser.parse_args()
     try:

@@ -18,7 +18,7 @@ SPEC.loader.exec_module(module)
 class RuntimeDynamicFoldPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.policy, _ = module.load_and_validate_assessment_policy("dhaka_south")
+        cls.policy, _ = module.load_and_validate_assessment_policy("dhaka_south", "p2-v3")
         cls.phase_one_policy, _ = module.load_and_validate_assessment_policy("dhaka_south", "p1.4d-1-v1")
         cls.fold = cls.policy["fold_policy"]
 

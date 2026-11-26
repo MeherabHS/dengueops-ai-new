@@ -22,7 +22,7 @@ SPEC.loader.exec_module(runtime_assessment_policy)
 class RuntimeAssessmentPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.policy, cls.policy_sha = runtime_assessment_policy.load_and_validate_assessment_policy("dhaka_south")
+        cls.policy, cls.policy_sha = runtime_assessment_policy.load_and_validate_assessment_policy("dhaka_south", "p2-v3")
         cls.phase_one_policy, cls.phase_one_policy_sha = runtime_assessment_policy.load_and_validate_assessment_policy(
             "dhaka_south", "p1.4d-1-v1"
         )

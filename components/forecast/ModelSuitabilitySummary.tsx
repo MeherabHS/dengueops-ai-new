@@ -1,4 +1,5 @@
 import EmptyState from "@/components/ui/EmptyState";
+import StatusBadge from "@/components/ui/StatusBadge";
 import { modelLabel, statusLabel } from "@/lib/status-labels";
 import type { ModelSuitabilityAssessment } from "@/lib/forecast-workflow-types";
 import ModelLeaderboard from "./ModelLeaderboard";
@@ -19,28 +20,30 @@ export function friendlyWinnerSelectionReason(reason: string, technicalWinnerMod
 export default function ModelSuitabilitySummary({ assessment }: { assessment: ModelSuitabilityAssessment | null }) {
   if (!assessment) return <EmptyState title="Assessment not completed" description="Start the governed temporal assessment to produce technical comparison evidence. No winner or forecast has been generated." />;
   const workflow = assessment.workflow;
+  const realAssessment = workflow.assessmentPolicy.policyVersion === "p2-v4";
   const compatibility = String(workflow.decisionCompatibilityStatus);
   const decisionAvailable = compatibility === "phase1_decision_policy_available" || compatibility === "phase2_decision_policy_available";
   return <section className="space-y-5" aria-labelledby="assessment-result-title">
+    {realAssessment ? <p className="rounded-xl border border-informational/25 bg-informational/10 p-4 text-sm text-ink">Real retrospective DGHS data · Dhaka Division. Assessment evidence only; decisions, approvals and forecasting are not enabled.</p> : null}
     <div className="rounded-xl border border-border-subtle bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs uppercase tracking-wide text-ink-muted">Technical winner for this dataset</p><h2 id="assessment-result-title" className="mt-1 text-xl font-semibold text-ink">{assessment.technicalWinnerModelId ? modelLabel(assessment.technicalWinnerModelId) : "No technical winner"}</h2></div>
-        <RecommendationStrengthBadge strength={assessment.recommendationStrength} />
+        {realAssessment ? <StatusBadge label="Assessment only" variant="info" /> : <RecommendationStrengthBadge strength={assessment.recommendationStrength} />}
       </div>
       <p className="mt-3 text-sm text-ink-muted">{friendlyWinnerSelectionReason(assessment.selectionReason, assessment.technicalWinnerModelId)}</p>
       <p className="mt-2 text-xs text-warning">The winner was derived from the uploaded dataset&apos;s verified assessment performance. {decisionAvailable ? "The current governed policy permits a separate Super User decision and qualification-run authorization; automatic adoption remains disabled." : "No governed decision policy matches this committed identity, so decision controls fail closed."}</p>
       {!workflow.technicalWinnerDeployable && assessment.technicalWinnerModelId && decisionAvailable ? <p className="mt-2 text-xs font-medium text-warning">This technical winner is an evaluation-only baseline and cannot authorize a qualification run. No learned candidate is substituted automatically.</p> : null}
     </div>
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <Summary label="Assessment" value="Completed" detail="Current governed assessment and decision policy" />
+      <Summary label="Assessment" value="Completed" detail={realAssessment ? "Retrospective assessment only" : "Current governed assessment and decision policy"} />
       <Summary label="Dataset" value={`${assessment.acceptedPeriod.start} – ${assessment.acceptedPeriod.end}`} detail={`${assessment.labelledRows} labelled rows`} />
       <Summary label="Fold design" value={`${assessment.foldPolicy.plannedFoldCount} common folds`} detail={`${assessment.foldPolicy.initialTrainingRows} initial rows · ${assessment.foldPolicy.embargoRows}-row embargo · ${assessment.foldPolicy.horizonWeeks}-week horizon`} />
-      <Summary label="Current governed model" value={modelLabel(workflow.currentApprovedModelId)} detail="Current governed model assignment remains unchanged" />
+      <Summary label="Current governed model" value={workflow.currentApprovedModelId ? modelLabel(workflow.currentApprovedModelId) : "Not applicable to this assessment"} detail={realAssessment ? "Real-data forecasting is not enabled" : "Current governed model assignment remains unchanged"} />
     </div>
     <div className="grid gap-4 md:grid-cols-3">
       <Summary label="Candidate coverage" value={assessment.candidateCoverage.status === "complete_candidate_set" ? "Complete candidate set" : "Partial candidate set"} detail={`${assessment.candidateCoverage.returnedCount} of ${assessment.candidateCoverage.expectedCount} registered candidates assessed`} />
-      <Summary label="Decision eligibility" value={`${assessment.candidateEligibility.eligibleCount} eligible, ${assessment.candidateEligibility.ineligibleCount} ineligible`} detail={workflow.technicalWinnerDeployable ? "Technical winner is eligible for a governed decision" : "Technical winner is evaluation only"} />
-      <Summary label={decisionAvailable ? "Current governed policy" : "Decision policy unavailable"} value={workflow.decision ? statusLabel(workflow.decision.decisionStatus) : "Decision pending"} detail={workflow.decision?.selectedModelId ? `${modelLabel(workflow.decision.selectedModelId)} · ${statusLabel(workflow.decision.authorizationStatus)}` : "No governed selected candidate has been authorized"} />
+      <Summary label="Decision eligibility" value={realAssessment ? "Not enabled" : `${assessment.candidateEligibility.eligibleCount} eligible, ${assessment.candidateEligibility.ineligibleCount} ineligible`} detail={workflow.technicalWinnerDeployable ? "Technical winner is eligible for a governed decision" : "Technical winner is evaluation only"} />
+      <Summary label={decisionAvailable ? "Current governed policy" : "Decision policy unavailable"} value={realAssessment ? "Assessment only" : workflow.decision ? statusLabel(workflow.decision.decisionStatus) : "Decision pending"} detail={workflow.decision?.selectedModelId ? `${modelLabel(workflow.decision.selectedModelId)} · ${statusLabel(workflow.decision.authorizationStatus)}` : "No governed selected candidate has been authorized"} />
     </div>
     <details className="rounded-xl border border-border-subtle bg-surface p-4">
       <summary className="cursor-pointer text-sm font-semibold text-accent outline-none focus-visible:ring-2 focus-visible:ring-focus">Technical assessment evidence</summary>
@@ -49,7 +52,7 @@ export default function ModelSuitabilitySummary({ assessment }: { assessment: Mo
         <div><dt className="font-medium text-ink">Dataset ID</dt><dd className="break-all font-mono">{assessment.datasetId}</dd></div>
         <div><dt className="font-medium text-ink">Policy ID</dt><dd>{workflow.assessmentPolicy.policyId}</dd></div>
         <div><dt className="font-medium text-ink">Policy version</dt><dd>{workflow.assessmentPolicy.policyVersion}</dd></div>
-        <div><dt className="font-medium text-ink">Current estimator family</dt><dd>{workflow.currentApprovedModelFamily}</dd></div>
+        <div><dt className="font-medium text-ink">Current estimator family</dt><dd>{workflow.currentApprovedModelFamily ?? "Not applicable to this assessment"}</dd></div>
       </dl>
     </details>
     <ModelLeaderboard assessment={assessment} />

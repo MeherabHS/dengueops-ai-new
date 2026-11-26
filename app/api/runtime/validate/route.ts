@@ -147,8 +147,12 @@ async function verifiedValidationResponse(input: {
   if (verifiedWorkflowMode !== input.requestedWorkflowMode) {
     throw new RuntimePublicError("invalid_validation_output", "validation", "Authoritative validation did not match the requested workflow mode.", 500, true);
   }
-  const currentAuthority = await resolveActiveModel(input.config.repositoryRoot, input.config.runtimeRoot, validation.deploymentId);
+  const currentAuthority = verifiedWorkflowMode === "quick_forecast"
+    ? await resolveActiveModel(input.config.repositoryRoot, input.config.runtimeRoot, validation.deploymentId)
+    : null;
   if (verifiedWorkflowMode === "quick_forecast" && (
+    !currentAuthority
+    ||
     !validation.activeModelAuthority
     || !validationAuthorityMatches(validation.activeModelAuthority, currentAuthority)
     || validation.eligibility.quickForecast.assignedCandidateId !== currentAuthority.modelId
@@ -172,7 +176,7 @@ async function verifiedValidationResponse(input: {
     counts: validation.counts,
     issues: validation.issues,
     eligibility: validation.eligibility,
-    activeModelAuthority: currentAuthority,
+    ...(currentAuthority ? { activeModelAuthority: currentAuthority } : {}),
   };
 }
 

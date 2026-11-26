@@ -1,0 +1,41 @@
+{
+  "evidence_registry_schema_version": "1.0",
+  "evidence_registry_version": "assessment-p2-v4-scope-v1",
+  "evidence": [
+    {
+      "evidence_id": "EV.ASSESSMENT.P2-V4.SCOPE",
+      "record_version": "1.0",
+      "record_status": "active",
+      "title": "Assessment-only real DGHS surveillance scope extension",
+      "source_type": "software_documentation",
+      "issuing_organization_or_journal": "DengueOps repository scope authorization",
+      "publication_year": 2026,
+      "geography": "Dhaka Division, Bangladesh (BGD-DHAKA-DIVISION)",
+      "population": "Division-level aggregated DGHS surveillance, 2022-2026",
+      "study_design": "Software governance scope record; no empirical performance findings",
+      "variables": [
+        "cases",
+        "rainfall_mm",
+        "avg_temp_c",
+        "humidity_pct"
+      ],
+      "findings_summary": "Extend assessment scope from synthetic benchmark to real DGHS surveillance (Dhaka Division, 2022-2026); fold, candidate and comparison policies unchanged; approximated values remain prohibited; decisions/forecasting not enabled. Implementation correction: labelled-row filtering now follows the existing complete-18-features plus two-week-target rule; missing deaths are retained as missing metadata, not a label condition. Workspace 4e5d99dd diagnosis was 143 versus 242 labelled rows; see docs/ASSESSMENT_P2_V4_REPORT.md. No policy text, rule value or policy hash changed.",
+      "formula_ids_supported": [],
+      "applicability": "deployment_specific",
+      "limitations": [
+        "Scope authorization only; no institutional approval or forecast authorization.",
+        "Revised retrospective data, not historical vintages.",
+        "Single NASA POWER point; 2022-2023 public compilation of DGHS reports; July 2024 reporting gap.",
+        "Unchanged history requirements apply; approximated values remain prohibited."
+      ],
+      "local_transferability": "Assessment only for Dhaka Division; no operational or clinical validation established.",
+      "verification_status": "unverified",
+      "reviewed_by": null,
+      "review_date": null,
+      "document_location": "docs/ASSESSMENT_P2_V4_SCOPE.md",
+      "citation_identifier": "USER-SCOPE-AUTHORIZATION-2026-10-17-P2-V4",
+      "supersedes_evidence_id": null,
+      "content_sha256": "5722027520ef3a177eaba4ac8e76bbdac00b64ad7e1bf8540d6c9586e4e425bb"
+    }
+  ]
+}

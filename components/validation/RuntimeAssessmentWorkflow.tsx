@@ -110,9 +110,11 @@ export default function RuntimeAssessmentWorkflow({ assessmentId }: { assessment
   if (status === "loading") return <section className="rounded-xl border border-border-subtle bg-surface p-5"><p className="text-sm text-ink-muted">Loading and verifying committed uploaded assessment evidence…</p></section>;
   if (!assessment) return <EmptyState title="Uploaded assessment unavailable" description={error ?? "The assessment is missing, invalid, incomplete, or failed integrity validation."} />;
   const compatibility = String(assessment.workflow.decisionCompatibilityStatus);
+  const realAssessment = assessment.workflow.assessmentPolicy.policyVersion === "p2-v4";
   const decisionPolicyAvailable = compatibility === "phase1_decision_policy_available" || compatibility === "phase2_decision_policy_available";
   const decisionPolicyVersion = compatibility === "phase1_decision_policy_available" ? "p1.4d-3-e-v1" : compatibility === "phase2_decision_policy_available" ? "p2-v1" : "unavailable";
   return <section className="space-y-5" aria-labelledby="uploaded-assessment-heading">
+    {realAssessment ? <p className="text-sm font-semibold text-primary">Real retrospective DGHS data · Dhaka Division. Assessment only; decisions, approvals and forecasting are not enabled.</p> : null}
     <div><p className="text-xs font-semibold uppercase tracking-wider text-accent">Uploaded Dataset Assessment</p><h2 id="uploaded-assessment-heading" className="mt-1 text-2xl font-bold text-primary">Governed multi-model assessment</h2><p className="mt-2 max-w-4xl text-sm text-secondary">This evidence belongs only to assessment {assessmentId}. It is separate from the bundled benchmark, empirical-range calibration, outcome monitoring, and preparedness evidence.</p></div>
     {error ? <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{error}</div> : null}
     <ModelSuitabilitySummary assessment={assessment} />

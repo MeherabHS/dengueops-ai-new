@@ -9,8 +9,8 @@ import { assertContained, jobRecordPath, runtimeCollectionPaths, workspacePaths 
 import { createPendingJob, createWorkspaceStartMarker, initializeRuntimeRoot } from "@/lib/runtime/store";
 import { requireSuperUserMutation } from "@/lib/auth/authorization";
 import { validateStrictJsonSchema } from "@/lib/runtime/strict-json-schema";
-import { loadDecisionPolicy } from "@/lib/runtime/decision-policy";
 import { readBoundedJson } from "@/lib/http/request-body";
+import { loadVerifiedAssessmentPolicy } from "@/lib/runtime/assessment-policy";
 
 export const runtime = "nodejs";
 
@@ -105,12 +105,7 @@ export async function POST(request: Request): Promise<Response> {
     const policyHash = String(policy.policy_sha256 ?? "");
     const temporalWithoutHash = { ...temporalPolicy }; delete temporalWithoutHash.policy_sha256;
     const temporalPolicyHash = createHash("sha256").update(canonical(temporalWithoutHash), "utf8").digest("hex");
-    const decisionPolicy = await loadDecisionPolicy(config.repositoryRoot, String(body.deploymentId), {
-      schemaVersion: "2.0",
-      policyId: "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE",
-      policyVersion: policy.policy_version,
-      policySha256: policyHash,
-    });
+    await loadVerifiedAssessmentPolicy(config.repositoryRoot, String(body.deploymentId), policy.policy_version, policyHash);
     const assess = validation.eligibility?.assessDataset;
     const governedCandidates = policy.candidate_eligibility_policy?.candidates as Array<Record<string, unknown>>;
     const registryCandidates = registry.candidates as Array<Record<string, unknown>>;
@@ -152,9 +147,6 @@ export async function POST(request: Request): Promise<Response> {
       || temporalPolicy.policy_sha256 !== temporalPolicyHash || temporalPolicy.deployment_id !== body.deploymentId
       || validation.temporalValidation?.policySha256 !== temporalPolicyHash
       || validation.temporalValidation?.purgeGapWeeks !== effectivePurgeRows
-      || decisionPolicy.allowedAssessmentPolicyVersion !== policy.policy_version
-      || decisionPolicy.allowedAssessmentPolicySha256 !== policyHash
-      || decisionPolicy.candidateRegistrySha256 !== sha256(registryBytes)
       || policy.candidate_registry?.path !== "config/candidate_models.json"
       || foldPolicy.policy_id !== "RUNTIME.ASSESSMENT.DYNAMIC_EXPANDING_FOLDS"
       || !Number.isSafeInteger(initialTrainingRows) || !Number.isSafeInteger(embargoRows)

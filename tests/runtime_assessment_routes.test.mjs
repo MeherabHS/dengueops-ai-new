@@ -112,7 +112,10 @@ test("current assessment authority binds every current registry candidate and it
   const policyIds = policy.candidate_eligibility_policy.candidates.map(candidate => candidate.model_id);
   const registryIds = registry.candidates.map(candidate => candidate.model_id);
   assert.equal(policy.policy_id, "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE");
-  assert.equal(policy.policy_version, "p2-v3");
+  assert.equal(policy.policy_version, "p2-v4");
+  const archived = JSON.parse(await read("config/deployments/dhaka_south/assessment_policy_p2-v3.json"));
+  assert.equal(archived.policy_version, "p2-v3");
+  assert.deepEqual(policy.candidate_eligibility_policy, archived.candidate_eligibility_policy);
   assert.equal(registry.candidate_registry_version, "p2-v2");
   assert.equal(registryIds.length, 11);
   assert.deepEqual(policyIds, registryIds);
@@ -133,7 +136,7 @@ test("assessment request candidate injection remains prohibited before durable e
   assert.match(source, /assess\.policyVersion !== policy\.policy_version/);
 });
 
-test("current p2-v3 assessment request queues against the registry-derived eleven-candidate fixture", { timeout: 120_000 }, async () => {
+for (const version of ["p2-v3", "p2-v4"]) test(`${version} assessment ingress ${version === "p2-v4" ? "queues current real-data scope" : "refuses archived synthetic scope under current policy"}`, { timeout: 120_000 }, async () => {
   const base = await mkdtemp(path.join(tmpdir(), "dengueops-b94a-assessment-route-"));
   try {
     const fixtureScript = String.raw`
@@ -142,12 +145,15 @@ from pathlib import Path
 root=Path(sys.argv[1]); base=Path(sys.argv[2])
 sys.path.insert(0,str(root)); sys.path.insert(0,str(root/"analytics"))
 from tests.test_runtime_assessment_commit import build_ready_assessment_runtime
+from tests.assessment_scope_fixtures import division_upload
 from runtime_commit import sha256_file
-runtime,workspace,pending,job=build_ready_assessment_runtime(base,assessment_policy_version="p2-v3")
+version=sys.argv[3]
+kwargs=dict(zip(("dengue_bytes","climate_bytes"),division_upload())) if version=="p2-v4" else {}
+runtime,workspace,pending,job=build_ready_assessment_runtime(base,assessment_policy_version=version,**kwargs)
 pending.unlink()
 print(json.dumps({"runtime":str(runtime),"workspaceId":job["workspaceId"],"datasetId":job["datasetId"],"validationRecordSha256":job["validationRecordSha256"]}))
 `;
-    const fixtureResult = await runFile(python, ["-c", fixtureScript, root, base], {
+    const fixtureResult = await runFile(python, ["-c", fixtureScript, root, base, version], {
       cwd: root, timeout: 90_000, encoding: "utf8", windowsHide: true,
     });
     const fixture = JSON.parse(fixtureResult.stdout.trim().split(/\r?\n/).at(-1));
@@ -184,13 +190,19 @@ console.log(JSON.stringify({status:response.status,body:await response.json()}))
       windowsHide: true,
     });
     const response = JSON.parse(routeResult.stdout.trim().split(/\r?\n/).at(-1));
+    if (version === "p2-v3") {
+      assert.equal(response.status, 409, JSON.stringify(response.body));
+      assert.equal(response.body.error.code, "assessment_policy_ineligible");
+      assert.deepEqual(await readdir(path.join(fixture.runtime, "jobs", "pending")), []);
+      return;
+    }
     assert.equal(response.status, 202, JSON.stringify(response.body));
     assert.equal(response.body.status, "queued");
     const jobs = await readdir(path.join(fixture.runtime, "jobs", "pending"));
     assert.equal(jobs.length, 1);
     const job = JSON.parse(await readFile(path.join(fixture.runtime, "jobs", "pending", jobs[0]), "utf8"));
     const registry = JSON.parse(await read("config/candidate_models.json"));
-    assert.equal(job.assessmentPolicyVersion, "p2-v3");
+    assert.equal(job.assessmentPolicyVersion, "p2-v4");
     assert.equal(registry.candidates.length, 11);
     assert.ok(registry.candidates.some(candidate => candidate.model_id === "poisson_gam"));
     assert.ok(registry.candidates.some(candidate => candidate.model_id === "extra_trees"));

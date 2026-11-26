@@ -3326,7 +3326,7 @@
         "assessmentPolicyId": {
           "const": "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE"
         },
-        "assessmentPolicyVersion": { "enum": ["p2-v1", "p2-v2", "p2-v3"] },
+        "assessmentPolicyVersion": { "enum": ["p2-v1", "p2-v2", "p2-v3", "p2-v4"] },
         "assessmentPolicySha256": {
           "$ref": "#/$defs/sha"
         },

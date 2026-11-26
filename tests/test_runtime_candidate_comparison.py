@@ -22,7 +22,7 @@ from runtime_assessment_policy import load_and_validate_assessment_policy
 class RuntimeCandidateComparisonTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.policy, _ = load_and_validate_assessment_policy("dhaka_south")
+        cls.policy, _ = load_and_validate_assessment_policy("dhaka_south", "p2-v3")
         cls.frame, _ = build_features(ROOT / "data/dengue_cases.csv", ROOT / "data/climate_data.csv", output_path=None)
 
     def test_common_plan_has_governed_boundaries_and_stable_identity(self):

@@ -273,6 +273,7 @@ def dispatch_downstream(root: Path, job: dict[str, Any]) -> dict[str, str]:
             from runtime_operational_preparedness import enqueue_operational_preparedness_job
             enqueue_operational_preparedness_job(root, str(job["deploymentId"]))
         statuses["preparedness"] = "completed" if run_bounded_downstream(preparedness) else "failed_or_timed_out"
+    # p2-v4 is assessment-only real data, outside synthetic monitoring authority.
     monitoring_required = (
         kind == "dataset_assessment" and job.get("assessmentPolicyVersion") == "p2-v3"
         or kind in {"quick_forecast", "approved_forecast", "forecast_outcome"} and job.get("schemaVersion") == "2.1"
