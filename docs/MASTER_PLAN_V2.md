@@ -251,6 +251,22 @@ inconsistency, and the data/model drifting away from reality.
 | W14 | Model choices tuned to one dataset (Dhaka weekly) | The "engine" silently becomes a single-city model that fails on other data | Dataset contract (E1) and two-dataset generalization gate (E7) | 2.5 |
 | W13 | Operator identity is `trusted_internal_unverified`; no institutional approval | Outputs mistaken for official approval | Keep explicit labels; institutional sign-off is out of software scope and never implied | all |
 
+## 4a. Phase 0.5 status (2026-11-27)
+
+- Done: `tests/test_guardrail_invariants.py` (guardrails 1, 3, 4 plus frozen-document integrity);
+  each test verified to fail on a deliberate violation (rogue pointer writer, one-byte policy edit,
+  vector classifier without data). Frozen manifest: `tests/governance/frozen_governed_documents.json`
+  (38 documents).
+- Done (W3): reference environment declared — CPython 3.12.15, `.python-version`,
+  `requirements-lock.txt` (43 pinned packages); README updated.
+- Done (W4): golden prediction and metrics digests regenerated on the reference environment with the
+  previous values recorded in the test; fold plan, technical winner and runner-up unchanged.
+- Done (W12): fast guardrail tier documented.
+- Open (W5): `tests/current_qualification_fixture.mjs` copies the untracked local `runtime/` directory,
+  so community tests fail on a fresh clone. Needs a committed fixture generator.
+- Open (machine): the `PYTHON` environment variable points to a deleted Python 3.13 folder; the
+  project `.venv` must be created by the owner (sandbox blocks PyPI).
+
 ## 5. Known open items at the time of writing
 
 - Golden digest mismatch in `test_runtime_assessment_commit.py` (W4).
