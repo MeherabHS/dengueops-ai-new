@@ -1,0 +1,3 @@
+# Governed policies, registries and fixtures are pinned by byte SHA-256.
+# Keep LF on every platform so a fresh checkout does not change their bytes.
+* text=auto eol=lf
