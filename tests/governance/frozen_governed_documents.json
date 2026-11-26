@@ -1,0 +1,162 @@
+{
+  "manifestVersion": "1.0",
+  "frozenAt": "2026-11-27",
+  "rule": "Guardrail 3: an existing governed policy, registry or synthetic deployment document is never edited. New versions are added as new files; a frozen document may be archived under a new name only if its bytes are unchanged.",
+  "excluded": [
+    "config/deployments/dhaka_south/assessment_scope_evidence.json"
+  ],
+  "documents": [
+    {
+      "path": "config/deployments/dhaka_south/assessment_policy.json",
+      "sha256": "63003fafdbee194dcc028efec1765103d3c0b910b8ba12c9d0601e40dac0a08a"
+    },
+    {
+      "path": "config/deployments/dhaka_south/assessment_policy_p1.4d-1-v1.json",
+      "sha256": "92804c258940008770464516f01d5e03ead38d63a6b853b3f71b624bfa4355b0"
+    },
+    {
+      "path": "config/deployments/dhaka_south/assessment_policy_p2-v1.json",
+      "sha256": "636aecf3f8482283b384e8a20553c61d7263c688476ddbefd34e99c57db8df6b"
+    },
+    {
+      "path": "config/deployments/dhaka_south/assessment_policy_p2-v2.json",
+      "sha256": "64e9dd20275b8a42d1d2ca240813985813495894aa2305891467e9a11bccf804"
+    },
+    {
+      "path": "config/deployments/dhaka_south/assessment_policy_p2-v3.json",
+      "sha256": "e0e93035059855a4a6a2fa72deedc41a0f93d2dd87456bdb319e08a38a04a0a5"
+    },
+    {
+      "path": "config/deployments/dhaka_south/decision_policy.json",
+      "sha256": "c4d2c2beee9b6609ee88ff27f8881a6a6c87fd71f39452144e52e22c99a6be2c"
+    },
+    {
+      "path": "config/deployments/dhaka_south/decision_policy_p1.4d-3-e-v1.json",
+      "sha256": "b481ca775fd1c1927d87fa2e463bf93d199ffbe5e7977346b665a2363b64f875"
+    },
+    {
+      "path": "config/deployments/dhaka_south/decision_policy_p2-v1.json",
+      "sha256": "6ebde8d161c67ad1a4b31d79363d06093266ff48813c3771dfa3dc7da11723f1"
+    },
+    {
+      "path": "config/deployments/dhaka_south/decision_policy_p2-v2.json",
+      "sha256": "57df74dca473743d6e37a491c952203921381d40e409682102a65b628932804a"
+    },
+    {
+      "path": "config/deployments/dhaka_south/dhaka_government_hospital_capacity_reference.json",
+      "sha256": "753b1178713a7302433c4ed0ca48c624fe2b2eac8196c9f1c49fd41951246e3b"
+    },
+    {
+      "path": "config/deployments/dhaka_south/feature_availability_policy.json",
+      "sha256": "efdb81938c8ba8bdfc08ecde369cd7130f7b09beb49aafcfe74e1a76dcb72770"
+    },
+    {
+      "path": "config/deployments/dhaka_south/forecast_outcome_policy.json",
+      "sha256": "11559ad4e973ae033d609789b227c97eb37cbdf306a7cce32091b647961cc523"
+    },
+    {
+      "path": "config/deployments/dhaka_south/forecast_outcome_policy_p1.4g-v1.json",
+      "sha256": "3c9c1ec14ecefcff0fc6310fd449e9846089593912b5a09885647fe3449660e6"
+    },
+    {
+      "path": "config/deployments/dhaka_south/forecast_outcome_policy_p2-v1.json",
+      "sha256": "5ea1b4c280363566ece446a50657339b55ed865b4550774d677b4291c34c84c0"
+    },
+    {
+      "path": "config/deployments/dhaka_south/forecast_outcome_policy_p2-v2.json",
+      "sha256": "9d0678870becade2d4874537a6711cbd398c9cdf64fbf25f9c18b9eca2a40153"
+    },
+    {
+      "path": "config/deployments/dhaka_south/forecast_uncertainty_policy.json",
+      "sha256": "78153f6c8c140955bbd1f6840f02b385925b97a77fa2547ba3263e2fe0fe3649"
+    },
+    {
+      "path": "config/deployments/dhaka_south/formula_activation_policy.json",
+      "sha256": "bc3f81d987c4f77f08b47dad6a94c4fab20f7494c254762484b6e835f9c199f6"
+    },
+    {
+      "path": "config/deployments/dhaka_south/hospital_inventory.json",
+      "sha256": "b2652a0426785382e93555be1f472e92d25e0a1e55078748eed4f9b57be8379a"
+    },
+    {
+      "path": "config/deployments/dhaka_south/model_degradation_evidence_policy.json",
+      "sha256": "16324edea8060f67f143a16c4312b979b0d14a3dd06860712f748f5cb277dee6"
+    },
+    {
+      "path": "config/deployments/dhaka_south/model_degradation_evidence_policy_p2-v1.json",
+      "sha256": "ffff9421d5475f6b4851949a8c6f4539e2288b51b3b50d5c485533342889404f"
+    },
+    {
+      "path": "config/deployments/dhaka_south/model_degradation_evidence_policy_p2-v2.json",
+      "sha256": "825d7b442b0c92890bb7ea20c3a937c0c2fe035f991751e7267d3931e7513396"
+    },
+    {
+      "path": "config/deployments/dhaka_south/model_lifecycle_policy.json",
+      "sha256": "beec8451c879d676cafbf91ad71e18907337a7155fedf214f19ef36a5f5cbe9c"
+    },
+    {
+      "path": "config/deployments/dhaka_south/model_lifecycle_policy_p2-v1.json",
+      "sha256": "c64a78838146c7e076c8ced359585573cc1422c5f754811ba866d079b51905f5"
+    },
+    {
+      "path": "config/deployments/dhaka_south/model_lifecycle_policy_p2-v2.json",
+      "sha256": "e749f26968f1fb98b84ce55dd75c579f6fd75765a18adc3d909ad98915496473"
+    },
+    {
+      "path": "config/deployments/dhaka_south/model_monitoring_policy.json",
+      "sha256": "0a3e87173ef18fc9dc104817e0379cddbbacb3851a39a7ece9e3e711e532c5a6"
+    },
+    {
+      "path": "config/deployments/dhaka_south/operational_preparedness_policy.json",
+      "sha256": "80269b3c059f62dd5d48b75f512941b51b7e6998ee13a8dace95ffb1d2f961da"
+    },
+    {
+      "path": "config/deployments/dhaka_south/product_scope.json",
+      "sha256": "82e28da9a8bdb52293b79131411194ad1437d303beb0d26ea6bc7868ac498bd3"
+    },
+    {
+      "path": "config/deployments/dhaka_south/profile.json",
+      "sha256": "53fe1fb09aea994c34a5b3d6839b60092c777030445b8ec46c32520675a7233a"
+    },
+    {
+      "path": "config/deployments/dhaka_south/qualification/formula_activation_policy.json",
+      "sha256": "ead57c203cea8ccb4826dcba5547453586a69205a58de6ff7d5c33d6829ec40a"
+    },
+    {
+      "path": "config/deployments/dhaka_south/qualification/synthetic_hospital_inventory.json",
+      "sha256": "195d72a2817292987c1d7de74a43af6052dfe43b700e144450760cbf98f1104b"
+    },
+    {
+      "path": "config/deployments/dhaka_south/qualification/synthetic_inventory_scenario_policy.json",
+      "sha256": "d731658ff2dd19c4374a82581c8dcb6523e0b4b1e92c4baa3c54339556853acb"
+    },
+    {
+      "path": "config/deployments/dhaka_south/quick_forecast_policy.json",
+      "sha256": "9d91a1e43c3695f6c69046ce3ad3ead998077463c82ab62862885f626ad0d5b6"
+    },
+    {
+      "path": "config/deployments/dhaka_south/quick_forecast_policy_p1.4f-v1.json",
+      "sha256": "02e31f11addfb5e59e1b3d276148bface284383dcd404e2a6370e27cd8e7dd45"
+    },
+    {
+      "path": "config/deployments/dhaka_south/quick_forecast_policy_p2-v1.json",
+      "sha256": "5b8c0411b7775748e659ff57d07448eb690fa0546f48a713ff7c7a9240698cb7"
+    },
+    {
+      "path": "config/candidate_models.json",
+      "sha256": "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226"
+    },
+    {
+      "path": "config/candidate_models_p1.2a-v1.json",
+      "sha256": "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4"
+    },
+    {
+      "path": "config/candidate_models_p2-v1.json",
+      "sha256": "74cb3635c5e211874ee5ad23196fc95bfdfbdb5c6438cc3d060f0b9ff49acfa0"
+    },
+    {
+      "path": "config/portfolio_benchmark_policy.json",
+      "sha256": "f0c93debbffd1dd68b14a8a49adfc8424f9af64631f25fd13bfdfac645f8a325"
+    }
+  ]
+}
