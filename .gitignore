@@ -50,3 +50,6 @@ __pycache__/
 
 # local Python virtual environment
 /.venv/
+
+# personal Claude Code settings
+/.claude/settings.local.json
