@@ -249,6 +249,7 @@ inconsistency, and the data/model drifting away from reality.
 | W11 | Planning and report documents scattered at the repository root | No single source of truth; stale claims (README synthetic-only) | Move to `docs/`, mark superseded reports, keep this plan current | 0, U |
 | W12 | Full Python suite takes ~25–30 minutes | Developers skip it; regressions land | Tiered suites: fast invariant tier per commit, full tier per phase gate | 0.5 |
 | W14 | Model choices tuned to one dataset (Dhaka weekly) | The "engine" silently becomes a single-city model that fails on other data | Dataset contract (E1) and two-dataset generalization gate (E7) | 2.5 |
+| W15 | Bundled `data/` artifacts record SHA-256 of `data/input_manifest.json` and `data/model_explainability.json` as CRLF bytes (written on Windows) while git stores LF | Provenance claims in bundled synthetic evidence do not match a clean (Linux) checkout; currently unverified by any test | Regenerate bundled evidence on LF in a declared step, or verify with line-ending-normalized hashes as `lib/runtime/assessment-policy.ts` does; decide under guardrail 3 | 0.5 |
 | W13 | Operator identity is `trusted_internal_unverified`; no institutional approval | Outputs mistaken for official approval | Keep explicit labels; institutional sign-off is out of software scope and never implied | all |
 
 ## 4a. Phase 0.5 status (2026-11-27)
@@ -266,6 +267,35 @@ inconsistency, and the data/model drifting away from reality.
   so community tests fail on a fresh clone. Needs a committed fixture generator.
 - Open (machine): the `PYTHON` environment variable points to a deleted Python 3.13 folder; the
   project `.venv` must be created by the owner (sandbox blocks PyPI).
+
+## 4b. Phase 1 status (2026-11-28)
+
+- Decision policy `p2-v4` (`decision_policy_p2-v4.json`, SHA `b4cb9c92…`) with scope record
+  `docs/DECISION_P2_V4_SCOPE.md`; additive `p2-v4` branches in the three decision schemas (existing
+  branches verified unchanged).
+- A p2-v4 decision is a model-selection record: `decisionScope: model_selection_record`,
+  `forecastAuthorized: false`, `authorizationId: null`; no authorization is created. Approved
+  forecasting refuses it (TS `forecast_authorization_unavailable`, Python unsupported policy identity).
+- Fix found on the way: the decision store did not enforce the policy's `allowedDecisions`, so a
+  schema-invalid `defer`/`keep_current_model` record could be written under p2-v2/v3. It now refuses
+  with `decision_not_allowed_by_policy` before writing, for every policy version.
+- UI: candidates expose `selectableForDecision` separately from `deployableForOneRun`; approval panel
+  and workflows show honest selection-only wording and stay on the recorded decision.
+- Fix found on the way: the Phase 0.5 frozen manifest hashed Windows CRLF working copies; it now uses
+  line-ending-normalized hashes and was verified on a pure LF tree.
+
+## 4c. Phase S status (2026-11-28)
+
+- `config/scientific_basis_registry.json` (s-v1) classifies all 37 formulas in `config/formulas.json`
+  and the 13 engine methods planned for Phases 2.5–4 as `standard_method`, `peer_reviewed`,
+  `preprint_comparator_only` or `no_validated_method`, with sources and verification status.
+  `config/formulas.json` is byte-pinned by governed policies and is not edited.
+- `tests/test_scientific_basis_registry.py` enforces: every formula is classified; scientific claims are
+  allowed only for validated classes; `missing` formulas are never upgraded without a source;
+  institutionally gated formulas stay out of claims; web-summary sources are flagged for full-text check.
+- Result: 28 of 50 entries may support scientific claims; 22 are excluded (planning arithmetic,
+  growth score, priority tiers, synthetic-era model config, drift-onset threshold, preprint-only signals).
+- Every source is `web_summary_only` until its full text is read — required before the paper cites it.
 
 ## 5. Known open items at the time of writing
 

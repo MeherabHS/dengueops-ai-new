@@ -733,3 +733,23 @@ The classification pilot is complete only when:
 
 Until these conditions are satisfied, DengueOps should describe the capability as research or a protected feasibility pilot, not a confirmed autonomous Aedes-identification system.
 
+
+## Appendix: candidate public labelled datasets (scan 2026-11-27)
+
+Web-search summaries; licence, class definitions and labelling method must be checked on each source
+page before use. Guardrail 4 is satisfied only by expert-labelled data whose provenance is recorded.
+
+| Dataset | Content | Relevance to Dhaka | Licence / access |
+|---|---|---|---|
+| **AMID – Aedes Mosquito Image Dataset v1.0** (BUET / University of Dhaka; "Exploring Deep Learning Algorithms for Aedes Mosquito Detection from Smartphone Images", TechRxiv 2025 / IEEE) | Smartphone photos of adults, 8 species incl. *Ae. aegypti*, *Ae. albopictus*, *Culex*; trapped at Dhaka sites, expert-annotated, plus open web images | **Highest**: local species, local devices | GitHub `tonmoyshaha/Aedes-Mosquito-Image-Dataset-Version-1.0`; licence to confirm |
+| **Mosquito Alert** (GBIF dataset `1fef1ead-3d02-495e-8ff1-6aeb01123408`; data paper GigaByte doi 10.46471/gigabyte.54) | Citizen photos 2014–2022, each validated by three entomologists; *Ae. albopictus*, *Ae. aegypti*, *Ae. japonicus*, *Ae. koreicus*, *Culex pipiens* | Mostly Europe; useful for pretraining, weak on *Ae. aegypti* | Occurrences CC0; photos CC BY (credit Mosquito Alert) |
+| **AIMA operational evaluation** (PubMed 41429727) | Real-world performance of the Mosquito Alert classifier | Benchmark of field accuracy; *Ae. aegypti* remains hard | Paper |
+| **Dataset of vector mosquito images** (PMC9508436) | Adults: *Ae. aegypti*, *Anopheles stephensi*, *Culex quinquefasciatus* | South-Asian vector species | Data article; check repository licence |
+| **IEEE DataPort – Image Dataset of Aedes and Culex Mosquito Species** (doi 10.21227/m05g-mq78) | 810 *Aedes*, 594 *Culex* (genus level) | Genus-level only | CC BY 4.0 |
+| **MosqVision-3K** (Zenodo doi 10.5281/zenodo.14238701) | 3,000 annotated adults (*Aedes*, *Culex*, *Anopheles*) merged from Mosquito Alert, Mendeley, IEEE DataPort, Dryad | Combined pretraining set; check overlap/duplication | CC BY 4.0 |
+| **MLMI-2024** (PMC12155919; Mendeley `pgby6jmtp4/1`) | Microscopic larva images, *Ae. aegypti* and *Cx. quinquefasciatus*, by body region | Larval-surveillance route | Mendeley Data |
+| **MosquitoLarvae-7400** (Kaggle) | ~7,400 larva images, 4 species incl. both *Aedes* | Larval route; provenance to verify | Kaggle terms |
+
+Recommended path: pretrain on Mosquito Alert / MosqVision-3K, fine-tune and evaluate on AMID (Dhaka),
+then validate on locally collected, expert-reviewed DengueOps submissions before any operational claim.
+Curated-set accuracies (~94–96%) overstate field performance (31–68% reported on noisy citizen images).
