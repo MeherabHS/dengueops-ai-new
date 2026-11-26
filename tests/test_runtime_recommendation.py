@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class RuntimeRecommendationGovernanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.policy = json.loads((ROOT / "config" / "deployments" / "dhaka_south" / "assessment_policy.json").read_text(encoding="utf-8"))
+        cls.policy = json.loads((ROOT / "config" / "deployments" / "dhaka_south" / "assessment_policy_p2-v3.json").read_text(encoding="utf-8"))
 
     def test_comparison_is_mae_first_with_deterministic_unweighted_ties(self):
         comparison = self.policy["comparison_policy"]

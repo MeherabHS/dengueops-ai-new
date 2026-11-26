@@ -13,10 +13,7 @@ import {
   readVerifiedAssessment,
   readVerifiedAssessmentDecisionState,
 } from "@/lib/runtime/decision-store";
-import {
-  loadDecisionPolicy,
-  type CommittedAssessmentPolicyIdentity,
-} from "@/lib/runtime/decision-policy";
+import { loadDecisionPolicy } from "@/lib/runtime/decision-policy";
 import { errorResponse, RuntimePublicError } from "@/lib/runtime/errors";
 import {
   resolveActiveModel,
@@ -59,9 +56,14 @@ export async function GET(
     const isPhaseTwo =
       assessmentPolicy.policyVersion === "p2-v1" ||
       assessmentPolicy.policyVersion === "p2-v2" ||
-      assessmentPolicy.policyVersion === "p2-v3";
+      assessmentPolicy.policyVersion === "p2-v3" ||
+      assessmentPolicy.policyVersion === "p2-v4";
+    const assessmentOnly = assessmentPolicy.policyVersion === "p2-v4";
     let activeModel;
     switch (assessmentPolicy.policyVersion) {
+      case "p2-v4":
+        activeModel = null;
+        break;
       case "p2-v2":
       case "p2-v3":
         activeModel = await resolveActiveModel(
@@ -86,22 +88,17 @@ export async function GET(
           409,
         );
     }
-    const policyIdentity = {
-      schemaVersion: isPhaseTwo ? "2.0" : "1.0",
-      policyId: assessmentPolicy.policyId,
-      policyVersion: assessmentPolicy.policyVersion,
-      policySha256: assessmentPolicy.policySha256,
-    } as CommittedAssessmentPolicyIdentity;
-    const policy = await loadDecisionPolicy(
+    const policyIdentity = evidence.policyIdentity;
+    const policy = policyIdentity.policyVersion === "p2-v4" ? null : await loadDecisionPolicy(
       config.repositoryRoot,
       summary.deploymentId,
       policyIdentity,
     );
     if (
-      policy.allowedAssessmentPolicySha256 !== summary.provenance.assessmentPolicySha256 ||
+      policy && (policy.allowedAssessmentPolicySha256 !== summary.provenance.assessmentPolicySha256 ||
       evidence.rolling.assessmentPolicy?.policyId !== policy.allowedAssessmentPolicyId ||
       evidence.rolling.assessmentPolicy?.policyVersion !== policy.allowedAssessmentPolicyVersion ||
-      assessmentPolicy.policySha256 !== policy.allowedAssessmentPolicySha256
+      assessmentPolicy.policySha256 !== policy.allowedAssessmentPolicySha256)
     )
       throw new RuntimePublicError(
         "assessment_policy_mismatch",
@@ -144,7 +141,7 @@ export async function GET(
         409,
       );
 
-    const decision = await readVerifiedAssessmentDecisionState(config, assessmentId);
+    const decision = assessmentOnly ? null : await readVerifiedAssessmentDecisionState(config, assessmentId);
     const decisionProjection: AssessmentDecisionWorkflowProjection | null = decision
       ? {
           decisionId: decision.decisionId,
@@ -172,8 +169,9 @@ export async function GET(
         displayRank: rank.get(candidate.modelId) ?? null,
         modelFamily: families.get(candidate.modelId) ?? candidate.modelLabel,
         technicalWinner: candidate.modelId === summary.technicalWinnerModelId,
-        currentApprovedModel: candidate.modelId === activeModel.modelId,
+        currentApprovedModel: candidate.modelId === activeModel?.modelId,
         deployableForOneRun:
+          !assessmentOnly &&
           candidate.deployabilityClass === "deployable_learned_model" &&
           candidate.selectionEligible &&
           candidate.completionStatus === "complete" &&
@@ -224,13 +222,13 @@ export async function GET(
         },
         target: "target_cases_next_2w",
         horizonWeeks: 2,
-        currentApprovedModelId: activeModel.modelId,
-        currentApprovedModelFamily: activeModel.modelFamily,
+        currentApprovedModelId: activeModel?.modelId ?? null,
+        currentApprovedModelFamily: activeModel?.modelFamily ?? null,
         candidates: projectedCandidates,
         technicalWinnerModelId: summary.technicalWinnerModelId,
         technicalWinnerDeployable: winner?.deployableForOneRun ?? false,
         recommendationStatus: summary.recommendationStatus,
-        decisionCompatibilityStatus: isPhaseTwo ? "phase2_decision_policy_available" : "phase1_decision_policy_available",
+        decisionCompatibilityStatus: assessmentOnly ? "phase2_decision_policy_not_yet_available" : isPhaseTwo ? "phase2_decision_policy_available" : "phase1_decision_policy_available",
         decision: decisionProjection,
       },
     };

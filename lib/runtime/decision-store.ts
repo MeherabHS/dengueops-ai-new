@@ -12,6 +12,7 @@ import {
 import path from "node:path";
 import {resolveHistoricalActiveModelP2V1} from "./active-model";
 import type { RuntimeConfig } from "./config";
+import { loadVerifiedAssessmentPolicy } from "./assessment-policy";
 import {
   loadDecisionPolicy,
   type CommittedAssessmentPolicyIdentity,
@@ -165,7 +166,10 @@ export async function readVerifiedAssessment(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const assessmentPolicy = rolling.assessmentPolicy as Record<string, any>;
   const isPhaseTwo = summary.schemaVersion === "2.0";
-  const policyIdentity: CommittedAssessmentPolicyIdentity = isPhaseTwo
+  const policyIdentity: CommittedAssessmentPolicyIdentity | {
+    schemaVersion: "2.0"; policyId: "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE";
+    policyVersion: "p2-v4"; policySha256: string;
+  } = isPhaseTwo
     ? {
         schemaVersion: "2.0",
         policyId: assessmentPolicy?.policyId,
@@ -184,7 +188,7 @@ export async function readVerifiedAssessment(
     assessmentPolicy?.policySha256 !== commit.assessmentPolicySha256 ||
     assessmentPolicy?.policySha256 !== summary.provenance.assessmentPolicySha256 ||
     (isPhaseTwo
-      ? !["p2-v1", "p2-v2", "p2-v3"].includes(assessmentPolicy.policyVersion) ||
+      ? !["p2-v1", "p2-v2", "p2-v3", "p2-v4"].includes(assessmentPolicy.policyVersion) ||
         commit.assessmentPolicyId !== assessmentPolicy.policyId ||
         commit.assessmentPolicyVersion !== assessmentPolicy.policyVersion
       : assessmentPolicy.policyVersion !== "p1.4d-1-v1")
@@ -195,6 +199,15 @@ export async function readVerifiedAssessment(
       "The committed assessment policy identity does not reconcile.",
       409,
     );
+
+  if (policyIdentity.policyVersion === "p2-v4") {
+    const policy = await loadVerifiedAssessmentPolicy(config.repositoryRoot, summary.deploymentId,
+      policyIdentity.policyVersion, policyIdentity.policySha256);
+    if (commit.candidateRegistrySha256 !== policy.candidate_registry.sha256
+      || summary.decisionCompatibilityStatus !== "phase2_decision_policy_not_yet_available") {
+      throw new RuntimePublicError("assessment_integrity_error", "storage", "Assessment-only evidence bindings do not reconcile.", 409);
+    }
+  }
 
   let dynamicEvidence: null | {
     labelledRows: number;
@@ -334,6 +347,10 @@ export async function recordDecision(
       assessmentId,
       expectedSummary,
     );
+    if (evidence.policyIdentity.policyVersion === "p2-v4") {
+      throw new RuntimePublicError("assessment_only_decisions_disabled", "validation",
+        "p2-v4 contains real retrospective DGHS data. Decisions, approvals and forecasting are not enabled in this phase.", 409);
+    }
     const policy = await loadDecisionPolicy(
       config.repositoryRoot,
       evidence.summary.deploymentId,

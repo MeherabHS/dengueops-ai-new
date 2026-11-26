@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "analytics" / "runtime_validate.py"
 
 
-def run_validation(root: Path, dengue: bytes, climate: bytes, deployment: str = "dhaka_south"):
+def run_validation(root: Path, dengue: bytes, climate: bytes, deployment: str = "dhaka_south", policy_version: str | None = "p2-v3"):
     workspace = root / "11111111-1111-4111-8111-111111111111"
     original = workspace / "inputs" / "original"
     canonical = workspace / "inputs" / "canonical"
@@ -36,6 +36,7 @@ def run_validation(root: Path, dengue: bytes, climate: bytes, deployment: str = 
         "--validation-output", str(output.resolve()),
         "--deployment-id", deployment,
         "--workflow-mode", "assess_dataset",
+        *(["--assessment-policy-version", policy_version] if policy_version else []),
     ], cwd=ROOT, capture_output=True, text=True, timeout=30)
     return result, json.loads(output.read_text(encoding="utf-8"))
 

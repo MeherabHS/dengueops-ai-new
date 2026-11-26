@@ -479,7 +479,7 @@ export type CurrentRuntimeCandidateId =
 export type HistoricalRuntimeCandidateId = "previous_week_naive";
 export type RuntimeCandidateId = CurrentRuntimeCandidateId | HistoricalRuntimeCandidateId;
 export type CurrentSelectableCandidateId = Exclude<CurrentRuntimeCandidateId, "moving_average_4w" | "seasonal_naive_52w">;
-export type RuntimeAssessmentPolicyVersion = "p1.4d-1-v1" | "p2-v1" | "p2-v2" | "p2-v3";
+export type RuntimeAssessmentPolicyVersion = "p1.4d-1-v1" | "p2-v1" | "p2-v2" | "p2-v3" | "p2-v4";
 
 export interface AssessmentCandidateSummary {
   modelId: RuntimeCandidateId;
@@ -545,8 +545,8 @@ export interface AssessmentWorkflowProjection {
   assessmentPolicy: { policyId: string; policyVersion: string; policySha256: string };
   target: "target_cases_next_2w";
   horizonWeeks: 2;
-  currentApprovedModelId: RuntimeCandidateId;
-  currentApprovedModelFamily: string;
+  currentApprovedModelId: RuntimeCandidateId | null;
+  currentApprovedModelFamily: string | null;
   candidates: AssessmentCandidateProjection[];
   technicalWinnerModelId: RuntimeCandidateId | null;
   technicalWinnerDeployable: boolean;
