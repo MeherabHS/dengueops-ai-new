@@ -1,0 +1,510 @@
+{
+  "registryVersion": "s-v1",
+  "createdAt": "2026-11-28",
+  "purpose": "Records the published scientific basis (or its absence) for every formula in config/formulas.json and every forecasting/evaluation method used by the engine. config/formulas.json is byte-pinned by governed policies and is not edited; this registry complements it.",
+  "verificationNote": "Sources were identified by web search on 2026-11-27. 'web_summary_only' means the full text has not yet been read; such entries must be verified against the full text before being cited in a publication.",
+  "evidenceClasses": {
+    "standard_method": "Textbook or widely established method; citation optional.",
+    "peer_reviewed": "Supported by at least one peer-reviewed publication.",
+    "preprint_comparator_only": "Only preprint support; may be used as a labelled comparator, never as a basis.",
+    "no_validated_method": "No validated method found; excluded from scientific claims and kept labelled illustrative."
+  },
+  "entries": [
+    {
+      "id": "TARGET.HORIZON.2W",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Fixed-horizon direct forecasting target.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "FEATURE.SEASONAL_CYCLIC",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Sine/cosine encoding of epidemiological week.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "MODEL.BASELINE.NAIVE",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Naive (last observation) forecast baseline.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "MODEL.BASELINE.MA4",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Moving-average baseline.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METRIC.MAE",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Mean absolute error.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METRIC.RMSE",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Root mean squared error.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METRIC.MAPE",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Mean absolute percentage error over positive actuals.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "FEATURE.CASE_LAGS",
+      "kind": "formula",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Lagged case counts as autoregressive predictors are standard in dengue forecasting.",
+      "sources": [
+        "https://www.researchgate.net/publication/393737695",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12521351/"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "FEATURE.CLIMATE_LAGS",
+      "kind": "formula",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Lagged rainfall, temperature and humidity are consistently important dengue predictors.",
+      "sources": [
+        "https://www.researchgate.net/publication/393737695",
+        "https://link.springer.com/article/10.1186/s12889-026-29291-z"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "FEATURE.CASE_ROLLING",
+      "kind": "formula",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Rolling means of prior cases as smoothed autoregressive inputs.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12521351/"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "FEATURE.GROWTH_RATIOS",
+      "kind": "formula",
+      "evidenceClass": "preprint_comparator_only",
+      "scientificClaimsAllowed": false,
+      "basis": "Short/long-term incidence ratios as outbreak-acceleration signals; only preprint support found.",
+      "sources": [
+        "https://www.medrxiv.org/content/10.64898/2026.05.15.26353307v1.full"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "FEATURE.SEASON_FLAGS",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Calendar monsoon/post-monsoon flags are a modelling convenience without a validated definition for Dhaka.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "MODEL.GBR.CONFIG",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Hyperparameters chosen on synthetic data; superseded by declared defaults (Phase 2.5) and governed tuning (Phase 3).",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "FORECAST.GROWTH_FACTOR",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Replace with validated alert thresholds (endemic channel; weekly negative-binomial thresholds).",
+      "sources": [
+        "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0196811",
+        "https://doi.org/10.2196/79914"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "FORECAST.GROWTH_CATEGORY",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "As FORECAST.GROWTH_FACTOR.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "FORECAST.GROWTH_SCORE",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Experimental Growth Score; provisional, not a probability or validated risk score.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "FORECAST.RMSE_SENSITIVITY",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Uncalibrated planning sensitivity; superseded by governed prediction intervals.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.EXPOSURE.COMPOSITION",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Prototype composition; closest validated analogue is a transferable dengue risk index (Philippines, PLOS NTD).",
+      "sources": [
+        "https://journals.plos.org/plosntds/article?id=10.1371%2Fjournal.pntd.0009262"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "OPS.EXPOSURE.ANOMALY",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Additive prototype adjustment.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.ALLOCATION.ZONE",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Proportional arithmetic; no validated allocation method for dengue found.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.ALLOCATION.FACILITY",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Prototype facility load allocation.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.ADMISSION_FRACTION",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Not needed for DGHS data: DGHS dengue counts are hospitalized cases. Synthetic prototype only.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154050/"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "OPS.BED.DEMAND",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Groundable as admissions x length of stay (Little's law) with Dhaka length-of-stay studies; requires retrospective validation against observed occupancy (CHIME is the cautionary precedent).",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154050/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10088995/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7925989/"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "OPS.BED.DEFICIT",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Arithmetic against declared capacity; inherits OPS.BED.DEMAND validity.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.STOCK.DYNAMIC_DEMAND",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "No per-admission consumption data found; requires local hospital data.",
+      "sources": [
+        "https://journals.plos.org/plosntds/article?id=10.1371%2Fjournal.pntd.0003104"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "OPS.STOCK.SDH",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Illustrative supply-depletion arithmetic.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.STOCK.THRESHOLDS",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Prototype thresholds.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.PRIORITY.SCORE",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Experimental planning-priority score.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.PRIORITY.CATEGORIES",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Simulated planning tiers.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "OPS.DIRECTIVE.TRIGGERS",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Replace with validated alert thresholds evaluated by sensitivity, timeliness and cost-loss relative value.",
+      "sources": [
+        "https://journals.plos.org/plosmedicine/article?id=10.1371%2Fjournal.pmed.1003542"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "DRIFT.ONSET.THRESHOLD",
+      "kind": "formula",
+      "evidenceClass": "no_validated_method",
+      "scientificClaimsAllowed": false,
+      "basis": "Deprecated provisional drift-onset threshold; no validated definition.",
+      "sources": [],
+      "verification": "not_applicable"
+    },
+    {
+      "id": "EVIDENCE.FEATURE_IMPORTANCE",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Model-native and permutation feature importance as run-specific diagnostics, not causal claims.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "VALIDATION.ROLLING_ORIGIN",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Expanding-window rolling-origin validation; see METHOD.EVAL.ROLLING_ORIGIN.",
+      "sources": [
+        "https://link.springer.com/article/10.1186/s12889-026-29291-z"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "MODEL.CANDIDATE_COMPARISON",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "All candidates compared on one common precommitted fold plan; significance testing added in Phase 2.5 (METHOD.TEST.DIEBOLD_MARIANO_HLN, METHOD.TEST.HOLM).",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "MODEL.SELECTED_MODEL_ADOPTION",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Governance policy (human-authorized adoption), not a statistical method.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "UNCERTAINTY.TEMPORAL_CALIBRATION",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Empirical prediction intervals from out-of-fold residual quantiles (prequential calibration); evaluated by interval coverage and WIS.",
+      "sources": [
+        "https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1008618"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "POLICY.BENCHMARK.ISOLATION",
+      "kind": "formula",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Governance policy isolating synthetic benchmark formulas from real-data claims.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METHOD.EVAL.ROLLING_ORIGIN",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Rolling-origin (expanding window) out-of-sample evaluation.",
+      "sources": [
+        "https://link.springer.com/article/10.1186/s12889-026-29291-z"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.EVAL.NESTED_ROLLING_ORIGIN",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Nested cross-validation (inner selection, outer estimation) adapted to time-ordered folds; established model-selection practice. arXiv source documents the time-series variant.",
+      "sources": [
+        "https://arxiv.org/html/2611.08252"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.TEST.DIEBOLD_MARIANO_HLN",
+      "kind": "method",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Diebold-Mariano test with Harvey-Leybourne-Newbold small-sample correction (Diebold & Mariano 1995; Harvey, Leybourne & Newbold 1997).",
+      "sources": [
+        "https://arxiv.org/pdf/2006.00073"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.TEST.HOLM",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Holm step-down family-wise error control (Holm 1979).",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METHOD.SCORE.WIS",
+      "kind": "method",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Weighted Interval Score and interval coverage (Bracher et al. 2021).",
+      "sources": [
+        "https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1008618"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.MODEL.NB2_GLM",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Negative binomial (NB2) regression for overdispersed counts.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METHOD.MODEL.POISSON_GLM",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Poisson regression for counts.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METHOD.MODEL.SARIMAX",
+      "kind": "method",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Seasonal ARIMA with exogenous regressors as the classical dengue reference.",
+      "sources": [
+        "https://link.springer.com/article/10.1186/s12889-026-29291-z"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.LOSS.POISSON_DEVIANCE",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Poisson deviance loss for count targets in gradient boosting.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METHOD.TARGET.LOG1P",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "log1p target transform for squared-error learners on skewed counts, with back-transform.",
+      "sources": [],
+      "verification": "not_required"
+    },
+    {
+      "id": "METHOD.ALERT.ENDEMIC_CHANNEL",
+      "kind": "method",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Endemic channel (mean + z*SD) alert threshold as used by WHO/EWARS.",
+      "sources": [
+        "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0196811",
+        "https://doi.org/10.2196/79914"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.ALERT.NB_WEEKLY_THRESHOLD",
+      "kind": "method",
+      "evidenceClass": "preprint_comparator_only",
+      "scientificClaimsAllowed": false,
+      "basis": "Weekly negative-binomial intercept-only alert thresholds (CDC / Puerto Rico practice). Only a preprint source found so far; the original publication must be located and verified before this becomes a basis.",
+      "sources": [
+        "https://www.medrxiv.org/content/10.1101/2024.10.22.24315684.full.pdf"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.VALUE.COST_LOSS",
+      "kind": "method",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Cost-loss relative economic value of forecasts versus never-act/always-act.",
+      "sources": [
+        "https://journals.plos.org/plosmedicine/article?id=10.1371%2Fjournal.pmed.1003542"
+      ],
+      "verification": "web_summary_only"
+    }
+  ]
+}
