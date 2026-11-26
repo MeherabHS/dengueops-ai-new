@@ -3,7 +3,7 @@
 DengueOps AI is a governed dengue forecasting and preparedness research platform for Dhaka South. It combines a Next.js application with a separately supervised Python analytics worker, content-bound committed runtime evidence, model lifecycle controls, Community-facing read APIs, and protected vector-surveillance intake.
 
 > [!CAUTION]
-> DengueOps AI is a research and capability-demonstration system. The bundled Dhaka South profile uses deterministic synthetic data. It is not locally calibrated, epidemiologically validated, hospital-approved, or authorized for clinical care, official public-health action, or automatic resource allocation.
+> DengueOps AI is a research and capability-demonstration system. The bundled Dhaka South dashboard and all forecasting, monitoring and preparedness workflows use deterministic synthetic data. Since assessment policy `p2-v4`, the **Dataset Assessment workflow only** accepts real retrospective DGHS surveillance for Dhaka Division (2022–2026); this is a software scope extension, not empirical validation. The system is not locally calibrated, epidemiologically validated, hospital-approved, or authorized for clinical care, official public-health action, or automatic resource allocation.
 
 ## What is included
 
@@ -183,6 +183,17 @@ Validates an uploaded dengue/climate dataset against the current deployment and 
 
 Evaluates every current registry candidate on one precommitted rolling-origin plan. The current registry contains two comparison baselines and nine selectable learned models. Assessment evidence does not change the active model by itself.
 
+#### Real-data assessment (policy `p2-v4`)
+
+The current assessment policy accepts real retrospective DGHS dengue surveillance for Dhaka Division (`BGD-DHAKA-DIVISION`, 2022–2026) with NASA POWER climate covariates. Fold, candidate, comparison and recommendation rules are unchanged from `p2-v3`, which is archived in `config/deployments/dhaka_south/assessment_policy_p2-v3.json`. Known data limitations:
+
+- Observations are revised retrospective values, not historical reporting vintages.
+- 2022–2023 cases come from a public compilation of DGHS reports.
+- Climate uses a single NASA POWER point for the division.
+- The July 2024 reporting gap is not filled; approximated rows remain prohibited and contiguous-history checks still apply.
+
+`p2-v4` assessments are assessment-only: decisions, approvals, approved forecasts and monitoring refuse them. See [the p2-v4 scope record](docs/ASSESSMENT_P2_V4_SCOPE.md) and [implementation report](docs/ASSESSMENT_P2_V4_REPORT.md).
+
 ### Decision and approved forecast
 
 A Super User or explicitly enabled trusted service may record a bounded decision against a committed assessment. An approval reserves a one-run authorization; it does not silently adopt a deployment-wide model.
@@ -194,6 +205,8 @@ Observed outcomes, monitoring summaries, degradation evidence, and lifecycle dec
 ### Operational preparedness
 
 Preparedness publication binds the current forecast, governed formulas, hospital inventory, and planning policy. Qualification preparedness and current operational preparedness remain distinct.
+
+Zone-level planning outputs include an Experimental Growth Score, used only as a provisional analytical indicator. The Experimental Growth Score and related planning-priority outputs are not a probability or validated risk score, and are not institution-approved for clinical or operational decision-making.
 
 Repository-local formula status `approved` means internally activated/governed active. It does not mean hospital, institutional, regulatory, or clinical approval; governed identifiers remain unchanged for evidence compatibility.
 
@@ -262,7 +275,7 @@ npm run test:runtime-routes
 Type, lint, and production build:
 
 ```bash
-npx tsc --noEmit
+npm run typecheck   # generates Next route types, then runs tsc --noEmit
 npm run lint
 npm run build
 ```
@@ -356,6 +369,7 @@ docs/                 Technical, methodological, ethics, and planning documents
 - [Methodology summary](docs/METHODOLOGY_SUMMARY.md)
 - [Assumptions and limitations](docs/ASSUMPTIONS_AND_LIMITATIONS.md)
 - [Ethics statement](docs/ETHICS_STATEMENT.md)
+- [Assessment p2-v4 scope record](docs/ASSESSMENT_P2_V4_SCOPE.md)
 - [Analytics pipeline reference](analytics/README.md)
 - [Data reference](data/README.md)
 

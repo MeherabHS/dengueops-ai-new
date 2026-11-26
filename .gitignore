@@ -43,3 +43,7 @@ next-env.d.ts
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# local runtime state and scratch verification output
+/runtime/
+/tmp/
