@@ -90,10 +90,16 @@ def _candidate_residuals(folds: Sequence[Mapping[str, Any]], candidate_id: str) 
             return []
         actual = float(fold["actualTarget"])
         raw = float(prediction["rawPrediction"])
+        published = float(prediction["publishedPrediction"])
         absolute = abs(actual - raw)
-        if not all(math.isfinite(value) for value in (actual, raw, absolute)) or actual < 0:
+        if not all(math.isfinite(value) for value in (actual, raw, published, absolute)) or actual < 0:
             raise PredictionIntervalError("OOF calibration contains invalid numeric evidence.")
-        if not math.isclose(float(prediction["absoluteError"]), absolute, rel_tol=1e-12, abs_tol=1e-12):
+        if (not math.isclose(published, max(0.0, raw), rel_tol=1e-12, abs_tol=1e-12)
+                or prediction.get("clippingApplied") is not (raw < 0)):
+            raise PredictionIntervalError("OOF published prediction does not reconcile with clipping.")
+        # Comparison errors use published predictions; governed calibration uses
+        # absolute_actual_minus_raw_prediction, including negative raw outputs.
+        if not math.isclose(float(prediction["absoluteError"]), abs(actual - published), rel_tol=1e-12, abs_tol=1e-12):
             raise PredictionIntervalError("OOF residual does not reconcile with actual and prediction.")
         residuals.append({
             "foldId": fold["foldId"], "forecastOrigin": fold["forecastOrigin"],
