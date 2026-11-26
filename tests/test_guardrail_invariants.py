@@ -59,6 +59,12 @@ def _sources() -> list[Path]:
     return sorted(files)
 
 
+def _normalized_sha256(path: Path) -> str:
+    """SHA-256 of the file with CRLF normalized to LF, as git stores it and as
+    lib/runtime/assessment-policy.ts verifies it, so the check is checkout-independent."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def _rel(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
@@ -90,7 +96,7 @@ class GuardrailInvariantTests(unittest.TestCase):
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         present: dict[str, str] = {}
         for path in sorted((ROOT / "config").rglob("*.json")):
-            present.setdefault(hashlib.sha256(path.read_bytes()).hexdigest(), _rel(path))
+            present.setdefault(_normalized_sha256(path), _rel(path))
         missing = [
             f"{document['path']} ({document['sha256'][:12]})"
             for document in manifest["documents"]

@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Local runtime state and scratch verification output.
     "tmp/**",
     "runtime/**",
+    ".venv/**",
   ]),
 ]);
 
