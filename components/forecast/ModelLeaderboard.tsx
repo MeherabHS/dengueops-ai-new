@@ -12,7 +12,7 @@ function candidateStatus(candidate: AssessmentCandidateProjection) {
     && candidate.candidateClass === "learned_model"
     && candidate.completionStatus === "complete"
     && candidate.failedFolds === 0
-    && candidate.deployableForOneRun;
+    && candidate.selectableForDecision;
   const primaryLabel = primaryCandidateStatusLabel(
     candidate.candidateClass,
     candidate.status,

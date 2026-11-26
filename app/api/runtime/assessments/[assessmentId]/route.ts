@@ -58,7 +58,8 @@ export async function GET(
       assessmentPolicy.policyVersion === "p2-v2" ||
       assessmentPolicy.policyVersion === "p2-v3" ||
       assessmentPolicy.policyVersion === "p2-v4";
-    const assessmentOnly = assessmentPolicy.policyVersion === "p2-v4";
+    // p2-v4 (real retrospective DGHS): decisions record a model selection only; no forecast authorization.
+    const selectionRecordOnly = assessmentPolicy.policyVersion === "p2-v4";
     let activeModel;
     switch (assessmentPolicy.policyVersion) {
       case "p2-v4":
@@ -89,16 +90,16 @@ export async function GET(
         );
     }
     const policyIdentity = evidence.policyIdentity;
-    const policy = policyIdentity.policyVersion === "p2-v4" ? null : await loadDecisionPolicy(
+    const policy = await loadDecisionPolicy(
       config.repositoryRoot,
       summary.deploymentId,
       policyIdentity,
     );
     if (
-      policy && (policy.allowedAssessmentPolicySha256 !== summary.provenance.assessmentPolicySha256 ||
+      policy.allowedAssessmentPolicySha256 !== summary.provenance.assessmentPolicySha256 ||
       evidence.rolling.assessmentPolicy?.policyId !== policy.allowedAssessmentPolicyId ||
       evidence.rolling.assessmentPolicy?.policyVersion !== policy.allowedAssessmentPolicyVersion ||
-      assessmentPolicy.policySha256 !== policy.allowedAssessmentPolicySha256)
+      assessmentPolicy.policySha256 !== policy.allowedAssessmentPolicySha256
     )
       throw new RuntimePublicError(
         "assessment_policy_mismatch",
@@ -141,7 +142,7 @@ export async function GET(
         409,
       );
 
-    const decision = assessmentOnly ? null : await readVerifiedAssessmentDecisionState(config, assessmentId);
+    const decision = await readVerifiedAssessmentDecisionState(config, assessmentId);
     const decisionProjection: AssessmentDecisionWorkflowProjection | null = decision
       ? {
           decisionId: decision.decisionId,
@@ -163,6 +164,12 @@ export async function GET(
           createdAt: decision.createdAt,
         }
       : null;
+    const selectableForDecision = (candidate: (typeof summary.candidates)[number]) =>
+      candidate.deployabilityClass === "deployable_learned_model" &&
+      candidate.selectionEligible &&
+      candidate.completionStatus === "complete" &&
+      candidate.successfulFolds === summary.foldPolicy.plannedFoldCount &&
+      candidate.failedFolds === 0;
     const projectedCandidates = summary.candidates
       .map((candidate) => ({
         ...candidate,
@@ -170,13 +177,8 @@ export async function GET(
         modelFamily: families.get(candidate.modelId) ?? candidate.modelLabel,
         technicalWinner: candidate.modelId === summary.technicalWinnerModelId,
         currentApprovedModel: candidate.modelId === activeModel?.modelId,
-        deployableForOneRun:
-          !assessmentOnly &&
-          candidate.deployabilityClass === "deployable_learned_model" &&
-          candidate.selectionEligible &&
-          candidate.completionStatus === "complete" &&
-          candidate.successfulFolds === summary.foldPolicy.plannedFoldCount &&
-          candidate.failedFolds === 0,
+        selectableForDecision: selectableForDecision(candidate),
+        deployableForOneRun: !selectionRecordOnly && selectableForDecision(candidate),
       }))
       .sort((left, right) => order.indexOf(left.modelId) - order.indexOf(right.modelId));
     const winner = projectedCandidates.find((candidate) => candidate.technicalWinner) ?? null;
@@ -228,7 +230,8 @@ export async function GET(
         technicalWinnerModelId: summary.technicalWinnerModelId,
         technicalWinnerDeployable: winner?.deployableForOneRun ?? false,
         recommendationStatus: summary.recommendationStatus,
-        decisionCompatibilityStatus: assessmentOnly ? "phase2_decision_policy_not_yet_available" : isPhaseTwo ? "phase2_decision_policy_available" : "phase1_decision_policy_available",
+        decisionCompatibilityStatus: selectionRecordOnly ? "phase2_model_selection_record_available" : isPhaseTwo ? "phase2_decision_policy_available" : "phase1_decision_policy_available",
+        decisionScope: selectionRecordOnly ? "model_selection_record" : "one_run",
         decision: decisionProjection,
       },
     };

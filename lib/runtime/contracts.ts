@@ -523,7 +523,10 @@ export interface AssessmentCandidateProjection extends AssessmentCandidateSummar
   modelFamily: string;
   technicalWinner: boolean;
   currentApprovedModel: boolean;
+  /** May be used for a one-run approved forecast. Always false for model-selection-only policies. */
   deployableForOneRun: boolean;
+  /** Meets the governed selection rules and may be chosen in a decision. */
+  selectableForDecision: boolean;
 }
 
 export interface AssessmentDecisionWorkflowProjection {
@@ -554,7 +557,10 @@ export interface AssessmentWorkflowProjection {
   decisionCompatibilityStatus:
     | "phase1_decision_policy_available"
     | "phase2_decision_policy_available"
-    | "phase2_decision_policy_not_yet_available";
+    | "phase2_decision_policy_not_yet_available"
+    | "phase2_model_selection_record_available";
+  /** one_run: an approval may authorize one forecast. model_selection_record: selection only, no forecast. */
+  decisionScope: "one_run" | "model_selection_record";
   decision: AssessmentDecisionWorkflowProjection | null;
 }
 
@@ -625,7 +631,7 @@ export interface ApproveTechnicalWinnerRequest {decision:"approve_technical_winn
 export interface ApproveEligibleNonWinnerRequest {decision:"approve_eligible_non_winner";expectedAssessmentSummarySha256:string;selectedModelId:CurrentSelectableCandidateId;reason:string;technicalWinnerNotSelectedAcknowledged:true;uncertaintyLimitationsAcknowledged:true}
 export type GovernedDecisionRequest = ApproveTechnicalWinnerRequest | ApproveEligibleNonWinnerRequest;
 export type RecordDecisionRequest = GovernedDecisionRequest | {decision:Exclude<DecisionChoice,GovernedDecisionChoice>;reason:string;expectedAssessmentSummarySha256:string};
-export interface DecisionResultSuccess { ok:true; decisionId:string; assessmentId:string; decision:DecisionChoice; selectedModelId:RuntimeCandidateId|null; selectedModelLabel:string|null; decisionScope:"one_run"; operatorType:"trusted_internal_unverified"; institutionalApproval:false; reason:string; decisionStatus:string; forecastAuthorized:boolean; authorizationId:string|null; authorizationStatus:"not_authorized"|"authorization_incomplete"|"available"|"reserved"|"consumed"; createdAt:string; limitations:string[]; decisionCommitSha256:string }
+export interface DecisionResultSuccess { ok:true; decisionId:string; assessmentId:string; decision:DecisionChoice; selectedModelId:RuntimeCandidateId|null; selectedModelLabel:string|null; decisionScope:"one_run"|"model_selection_record"; operatorType:"trusted_internal_unverified"; institutionalApproval:false; reason:string; decisionStatus:string; forecastAuthorized:boolean; authorizationId:string|null; authorizationStatus:"not_authorized"|"authorization_incomplete"|"available"|"reserved"|"consumed"; createdAt:string; limitations:string[]; decisionCommitSha256:string }
 export type DecisionResponse = DecisionResultSuccess | RuntimeErrorResponse;
 export interface StartApprovedForecastRequest { expectedDecisionCommitSha256: string }
 export type StartApprovedForecastResponse = {ok:true;jobId:string;runId:string;decisionId:string;authorizationId:string;status:"queued";statusUrl:string}|RuntimeErrorResponse;

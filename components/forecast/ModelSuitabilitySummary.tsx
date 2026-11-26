@@ -22,17 +22,18 @@ export default function ModelSuitabilitySummary({ assessment }: { assessment: Mo
   const workflow = assessment.workflow;
   const realAssessment = workflow.assessmentPolicy.policyVersion === "p2-v4";
   const compatibility = String(workflow.decisionCompatibilityStatus);
-  const decisionAvailable = compatibility === "phase1_decision_policy_available" || compatibility === "phase2_decision_policy_available";
+  const selectionRecordOnly = compatibility === "phase2_model_selection_record_available";
+  const decisionAvailable = compatibility === "phase1_decision_policy_available" || compatibility === "phase2_decision_policy_available" || selectionRecordOnly;
   return <section className="space-y-5" aria-labelledby="assessment-result-title">
-    {realAssessment ? <p className="rounded-xl border border-informational/25 bg-informational/10 p-4 text-sm text-ink">Real retrospective DGHS data · Dhaka Division. Assessment evidence only; decisions, approvals and forecasting are not enabled.</p> : null}
+    {realAssessment ? <p className="rounded-xl border border-informational/25 bg-informational/10 p-4 text-sm text-ink">Real retrospective DGHS data · Dhaka Division. A decision may record a model selection; forecasting from real data is not enabled.</p> : null}
     <div className="rounded-xl border border-border-subtle bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs uppercase tracking-wide text-ink-muted">Technical winner for this dataset</p><h2 id="assessment-result-title" className="mt-1 text-xl font-semibold text-ink">{assessment.technicalWinnerModelId ? modelLabel(assessment.technicalWinnerModelId) : "No technical winner"}</h2></div>
-        {realAssessment ? <StatusBadge label="Assessment only" variant="info" /> : <RecommendationStrengthBadge strength={assessment.recommendationStrength} />}
+        {realAssessment ? <StatusBadge label="Selection record only" variant="info" /> : <RecommendationStrengthBadge strength={assessment.recommendationStrength} />}
       </div>
       <p className="mt-3 text-sm text-ink-muted">{friendlyWinnerSelectionReason(assessment.selectionReason, assessment.technicalWinnerModelId)}</p>
-      <p className="mt-2 text-xs text-warning">The winner was derived from the uploaded dataset&apos;s verified assessment performance. {decisionAvailable ? "The current governed policy permits a separate Super User decision and qualification-run authorization; automatic adoption remains disabled." : "No governed decision policy matches this committed identity, so decision controls fail closed."}</p>
-      {!workflow.technicalWinnerDeployable && assessment.technicalWinnerModelId && decisionAvailable ? <p className="mt-2 text-xs font-medium text-warning">This technical winner is an evaluation-only baseline and cannot authorize a qualification run. No learned candidate is substituted automatically.</p> : null}
+      <p className="mt-2 text-xs text-warning">The winner was derived from the uploaded dataset&apos;s verified assessment performance. {selectionRecordOnly ? "The current governed policy permits a separate Super User model-selection decision. It authorizes no forecast; automatic adoption remains disabled." : decisionAvailable ? "The current governed policy permits a separate Super User decision and qualification-run authorization; automatic adoption remains disabled." : "No governed decision policy matches this committed identity, so decision controls fail closed."}</p>
+      {!workflow.technicalWinnerDeployable && !selectionRecordOnly && assessment.technicalWinnerModelId && decisionAvailable ? <p className="mt-2 text-xs font-medium text-warning">This technical winner is an evaluation-only baseline and cannot authorize a qualification run. No learned candidate is substituted automatically.</p> : null}
     </div>
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <Summary label="Assessment" value="Completed" detail={realAssessment ? "Retrospective assessment only" : "Current governed assessment and decision policy"} />

@@ -10,6 +10,7 @@ const PHASE_ONE_ASSESSMENT_SHA = "dbf9d4cc4713bbb9d114b2dab916d0f20b3004ac14b37c
 const PHASE_TWO_ASSESSMENT_SHA = "04c620ebe42526a74f1fe7054e3281df36bb587b363c027a3a675a86ee70efff";
 const PHASE_TWO_V2_ASSESSMENT_SHA = "569faeca27a4715e72085ac97c78b00f83351bd7783fc156f5bd8f626cab28b8";
 const PHASE_TWO_V3_ASSESSMENT_SHA = "16856b96ea22f378fd619e0485ce3448c7d676250b9025625d2551724f05f1e7";
+const PHASE_TWO_V4_ASSESSMENT_SHA = "f287f598ef9c60b98bcc68b500c411d7b176c36385981b578791fe749c9ac732";
 const CANDIDATE_REGISTRY_SHA = "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4";
 const CANDIDATE_REGISTRY_V2_SHA = "74cb3635c5e211874ee5ad23196fc95bfdfbdb5c6438cc3d060f0b9ff49acfa0";
 const CANDIDATE_REGISTRY_V3_SHA = "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226";
@@ -109,11 +110,48 @@ export interface RuntimeDecisionPolicyPhaseTwoV2 {
   prohibitedClaims: string[];
 }
 
-export type RuntimeDecisionPolicy = RuntimeDecisionPolicyPhaseOne | RuntimeDecisionPolicyPhaseTwo | RuntimeDecisionPolicyPhaseTwoV2;
+/**
+ * Decision policy p2-v4: model-selection record on real retrospective DGHS assessments.
+ * It authorizes no forecast (see docs/DECISION_P2_V4_SCOPE.md).
+ */
+export interface RuntimeDecisionPolicyPhaseTwoV4
+  extends Omit<RuntimeDecisionPolicyPhaseTwoV2, "policyVersion" | "allowedAssessmentPolicyVersion" | "allowedAssessmentPolicySha256" | "candidateRegistrySha256" | "decisionScope" | "selectedModelTrainingPolicy" | "authorizationPolicy"> {
+  policyVersion: "p2-v4";
+  allowedAssessmentPolicyVersion: "p2-v4";
+  allowedAssessmentPolicySha256: typeof PHASE_TWO_V4_ASSESSMENT_SHA;
+  candidateRegistrySha256: typeof CANDIDATE_REGISTRY_V3_SHA;
+  decisionScope: "model_selection_record";
+  dataScope: {
+    assessmentDataClass: "real_retrospective_surveillance";
+    geographyId: "BGD-DHAKA-DIVISION";
+    acceptedAssessmentDecisionCompatibilityStatus: "phase2_decision_policy_not_yet_available";
+    scopeRecord: "docs/DECISION_P2_V4_SCOPE.md";
+    scopeAuthorization: string;
+  };
+  authorizationPolicy: {
+    scope: "none";
+    forecastAuthorizationCreated: false;
+    approvedForecastAllowed: false;
+    quickForecastAllowed: false;
+    lifecyclePromotionAllowed: false;
+    monitoringAllowed: false;
+  };
+}
+
+export type RuntimeDecisionPolicy =
+  | RuntimeDecisionPolicyPhaseOne
+  | RuntimeDecisionPolicyPhaseTwo
+  | RuntimeDecisionPolicyPhaseTwoV2
+  | RuntimeDecisionPolicyPhaseTwoV4;
+
+/** True when a decision under this policy may create a one-run forecast authorization. */
+export function decisionPolicyAuthorizesForecast(policy: RuntimeDecisionPolicy): boolean {
+  return policy.policyVersion !== "p2-v4";
+}
 
 export type CommittedAssessmentPolicyIdentity =
   | { schemaVersion: "1.0"; policyId: typeof ASSESSMENT_POLICY_ID; policyVersion: "p1.4d-1-v1"; policySha256: string }
-  | { schemaVersion: "2.0"; policyId: typeof ASSESSMENT_POLICY_ID; policyVersion: "p2-v1" | "p2-v2" | "p2-v3"; policySha256: string };
+  | { schemaVersion: "2.0"; policyId: typeof ASSESSMENT_POLICY_ID; policyVersion: "p2-v1" | "p2-v2" | "p2-v3" | "p2-v4"; policySha256: string };
 
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
@@ -184,6 +222,65 @@ function assertPhaseTwoV2(policy: RuntimeDecisionPolicyPhaseTwoV2, learned: stri
   ) throw invalid();
 }
 
+async function learnedSelectableCandidates(repositoryRoot: string, registryFile: string, expectedSha256: string): Promise<string[]> {
+  let registryBytes: Buffer;
+  let registry: { candidates?: Array<Record<string, unknown>> };
+  try {
+    registryBytes = await readFile(path.join(repositoryRoot, "config", registryFile));
+    registry = JSON.parse(registryBytes.toString("utf8")) as { candidates?: Array<Record<string, unknown>> };
+  } catch {
+    throw invalid();
+  }
+  if (createHash("sha256").update(registryBytes).digest("hex") !== expectedSha256 || !Array.isArray(registry.candidates)) throw invalid();
+  const learned = registry.candidates
+    .filter((candidate) =>
+      candidate.candidate_class === "learned_model" &&
+      candidate.selection_role === "learned_selectable" &&
+      candidate.selectable === true)
+    .map((candidate) => String(candidate.model_id));
+  if (learned.length === 0 || new Set(learned).size !== learned.length) throw invalid();
+  return learned;
+}
+
+const P2_V4_POLICY_KEYS = [
+  "schemaVersion", "policyId", "policyVersion", "policyStatus", "policySha256", "deploymentId",
+  "allowedAssessmentSchemaVersion", "allowedAssessmentPolicyId", "allowedAssessmentPolicyVersion",
+  "allowedAssessmentPolicySha256", "candidateRegistrySha256", "featureOrderSha256", "decisionScope",
+  "allowedDecisions", "allowedCandidateStatuses", "allowedCandidateIds", "baselineApprovalAllowed",
+  "diagnosticApprovalAllowed", "arbitraryParametersAllowed", "deploymentWideAdoptionAllowed",
+  "institutionalApproval", "operatorType", "assessmentValiditySeconds", "successfulFoldRequirement",
+  "overrideRequirements", "dataScope", "authorizationPolicy", "limitations", "prohibitedClaims",
+] as const;
+
+function assertPhaseTwoV4(policy: RuntimeDecisionPolicyPhaseTwoV4, learned: string[]): void {
+  const authorization = policy.authorizationPolicy;
+  if (
+    !hasExactKeys(policy, P2_V4_POLICY_KEYS) ||
+    policy.schemaVersion !== "2.0" || policy.policyStatus !== "active" || policy.policyId !== POLICY_ID ||
+    policy.deploymentId !== DEPLOYMENT_ID || policy.allowedAssessmentSchemaVersion !== "2.0" ||
+    policy.allowedAssessmentPolicyId !== ASSESSMENT_POLICY_ID ||
+    policy.allowedAssessmentPolicyVersion !== "p2-v4" ||
+    policy.allowedAssessmentPolicySha256 !== PHASE_TWO_V4_ASSESSMENT_SHA ||
+    policy.candidateRegistrySha256 !== CANDIDATE_REGISTRY_V3_SHA || policy.featureOrderSha256 !== FEATURE_ORDER_SHA ||
+    policy.decisionScope !== "model_selection_record" ||
+    JSON.stringify(policy.allowedDecisions) !== JSON.stringify(["approve_technical_winner", "approve_eligible_non_winner"]) ||
+    JSON.stringify(policy.allowedCandidateStatuses) !== JSON.stringify(["technical_winner", "eligible_non_winner"]) ||
+    !Array.isArray(policy.allowedCandidateIds) || policy.allowedCandidateIds.length === 0 ||
+    new Set(policy.allowedCandidateIds).size !== policy.allowedCandidateIds.length ||
+    policy.allowedCandidateIds.some((modelId) => !learned.includes(modelId)) ||
+    policy.baselineApprovalAllowed !== false || policy.diagnosticApprovalAllowed !== false ||
+    policy.arbitraryParametersAllowed !== false || policy.deploymentWideAdoptionAllowed !== false ||
+    policy.institutionalApproval !== false || policy.operatorType !== "trusted_internal_unverified" ||
+    !Number.isSafeInteger(policy.assessmentValiditySeconds) || policy.assessmentValiditySeconds < 1 ||
+    policy.dataScope?.assessmentDataClass !== "real_retrospective_surveillance" ||
+    policy.dataScope?.acceptedAssessmentDecisionCompatibilityStatus !== "phase2_decision_policy_not_yet_available" ||
+    !hasExactKeys(authorization, ["scope", "forecastAuthorizationCreated", "approvedForecastAllowed", "quickForecastAllowed", "lifecyclePromotionAllowed", "monitoringAllowed"]) ||
+    authorization.scope !== "none" || authorization.forecastAuthorizationCreated !== false ||
+    authorization.approvedForecastAllowed !== false || authorization.quickForecastAllowed !== false ||
+    authorization.lifecyclePromotionAllowed !== false || authorization.monitoringAllowed !== false
+  ) throw invalid();
+}
+
 function hasExactKeys(value: unknown, expected: readonly string[]): boolean {
   return Boolean(value) && typeof value === "object" &&
     Object.keys(value as Record<string, unknown>).sort().join("|") === [...expected].sort().join("|");
@@ -217,6 +314,10 @@ export async function loadDecisionPolicy(
     assessment.schemaVersion === "2.0" && assessment.policyVersion === "p2-v3" &&
     assessment.policySha256 === PHASE_TWO_V3_ASSESSMENT_SHA
   ) filename = "decision_policy.json";
+  else if (
+    assessment.schemaVersion === "2.0" && assessment.policyVersion === "p2-v4" &&
+    assessment.policySha256 === PHASE_TWO_V4_ASSESSMENT_SHA
+  ) filename = "decision_policy_p2-v4.json";
   else throw new RuntimePublicError("decision_policy_mismatch", "validation", "The committed assessment is outside the governed decision policies.", 409);
 
   const file = path.join(repositoryRoot, "config", "deployments", deploymentId, filename);
@@ -230,6 +331,12 @@ export async function loadDecisionPolicy(
   delete withoutHash.policySha256;
   const digest = createHash("sha256").update(canonical(withoutHash), "utf8").digest("hex");
   if (policy.policySha256 !== digest) throw invalid();
+  if (policy.policyVersion === "p2-v4") {
+    const learned = await learnedSelectableCandidates(repositoryRoot, "candidate_models.json", policy.candidateRegistrySha256);
+    assertPhaseTwoV4(policy, learned);
+    if (assessment.policyVersion !== "p2-v4" || assessment.policySha256 !== policy.allowedAssessmentPolicySha256) throw invalid();
+    return policy;
+  }
   if (policy.policyVersion === "p2-v2" || policy.policyVersion === "p2-v3") {
     let registryBytes: Buffer;
     let registry: { candidates?: Array<Record<string, unknown>> };

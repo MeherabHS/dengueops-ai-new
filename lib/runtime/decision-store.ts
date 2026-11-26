@@ -14,6 +14,7 @@ import {resolveHistoricalActiveModelP2V1} from "./active-model";
 import type { RuntimeConfig } from "./config";
 import { loadVerifiedAssessmentPolicy } from "./assessment-policy";
 import {
+  decisionPolicyAuthorizesForecast,
   loadDecisionPolicy,
   type CommittedAssessmentPolicyIdentity,
 } from "./decision-policy";
@@ -347,15 +348,19 @@ export async function recordDecision(
       assessmentId,
       expectedSummary,
     );
-    if (evidence.policyIdentity.policyVersion === "p2-v4") {
-      throw new RuntimePublicError("assessment_only_decisions_disabled", "validation",
-        "p2-v4 contains real retrospective DGHS data. Decisions, approvals and forecasting are not enabled in this phase.", 409);
-    }
     const policy = await loadDecisionPolicy(
       config.repositoryRoot,
       evidence.summary.deploymentId,
       evidence.policyIdentity,
     );
+    // Fail closed before anything is written: the policy's own allowedDecisions list is authoritative.
+    if (!(policy.allowedDecisions as readonly string[]).includes(choice))
+      throw new RuntimePublicError(
+        "decision_not_allowed_by_policy",
+        "validation",
+        "The governed decision policy for this assessment does not allow this decision.",
+        409,
+      );
     if (
       evidence.commit.assessmentPolicySha256 !==
         policy.allowedAssessmentPolicySha256 ||
@@ -373,7 +378,7 @@ export async function recordDecision(
     const registrySha256 = sha256(
       await readFile(
         path.join(config.repositoryRoot, "config",
-          policy.policyVersion === "p2-v3" ? "candidate_models.json" :
+          policy.policyVersion === "p2-v3" || policy.policyVersion === "p2-v4" ? "candidate_models.json" :
           policy.policyVersion === "p2-v2" ? "candidate_models_p2-v1.json" :
           "candidate_models_p1.2a-v1.json"),
       ),
@@ -436,7 +441,8 @@ export async function recordDecision(
         "The committed Phase 2 technical-winner evidence does not reconcile.",
         409,
       );
-    const isDecisionV2 = policy.policyVersion === "p2-v2" || policy.policyVersion === "p2-v3";
+    const isDecisionV2 = policy.policyVersion === "p2-v2" || policy.policyVersion === "p2-v3" || policy.policyVersion === "p2-v4";
+    const authorizesForecast = decisionPolicyAuthorizesForecast(policy);
     const current = !isDecisionV2 && "currentModelId" in policy
       ? candidates.find((value) => value.modelId === policy.currentModelId) ?? null
       : null;
@@ -452,7 +458,7 @@ export async function recordDecision(
         selected.parametersSha256 !== selectedComparison.parametersSha256 ||
         selected.successfulFolds !== selectedComparison.successfulFolds ||
         selected.failedFolds !== selectedComparison.failedFolds ||
-        ((policy.policyVersion === "p2-v2" || policy.policyVersion === "p2-v3") &&
+        (isDecisionV2 &&
           (!("allowedCandidateIds" in policy) || !policy.allowedCandidateIds.includes(selected.modelId))) ||
         selected.completionStatus !== "complete" ||
         selected.selectionEligible !== true ||
@@ -512,7 +518,7 @@ export async function recordDecision(
         );
     }
     const decisionId = randomUUID(),
-      authorizationId = selected ? randomUUID() : null,
+      authorizationId = selected && authorizesForecast ? randomUUID() : null,
       createdAt = now();
     const supersedes = existingIndex
       ? String(existingIndex.value.decisionId)
@@ -574,14 +580,14 @@ export async function recordDecision(
         uncertaintyLimitationsAcknowledged: true,
         deploymentModelAdopted: false,
       } : {}),
-      decisionScope: "one_run",
+      decisionScope: policy.decisionScope,
       operatorType: "trusted_internal_unverified",
       operatorIdentifier: config.internalOperatorId,
       institutionalApproval: false,
       reason,
       limitationsAcknowledged: true,
       decisionStatus: status,
-      forecastAuthorized: Boolean(selected),
+      forecastAuthorized: Boolean(selected) && authorizesForecast,
       authorizationId,
       createdAt,
       correlationId,
@@ -766,7 +772,7 @@ export async function readVerifiedDecision(
     decision.deploymentId,
     assessmentIdentity,
   );
-  const policyV2 = policy.policyVersion === "p2-v2" || policy.policyVersion === "p2-v3" ? policy : null;
+  const policyV2 = policy.policyVersion === "p2-v2" || policy.policyVersion === "p2-v3" || policy.policyVersion === "p2-v4" ? policy : null;
   if (
     decision.schemaVersion !== policy.schemaVersion ||
     decision.decisionPolicyId !== policy.policyId ||
@@ -791,7 +797,12 @@ export async function readVerifiedDecision(
         commit.assessmentLabelledRows !== decision.assessmentLabelledRows ||
         commit.assessmentPlannedFoldCount !==
           decision.assessmentPlannedFoldCount)) ||
-    (["p2-v2", "p2-v3"].includes(decision.decisionPolicyVersion) &&
+    (decision.decisionPolicyVersion === "p2-v4" &&
+      (decision.decisionScope !== "model_selection_record" ||
+        decision.forecastAuthorized !== false ||
+        decision.authorizationId !== null)) ||
+    (decision.decisionPolicyVersion !== "p2-v4" && decision.decisionScope !== "one_run") ||
+    (["p2-v2", "p2-v3", "p2-v4"].includes(decision.decisionPolicyVersion) &&
       (!policyV2 ||
         decision.featureOrderSha256 !== policyV2.featureOrderSha256 ||
         decision.deploymentModelAdopted !== false ||

@@ -50,23 +50,21 @@ export default function ApprovalPanel({
     && candidate.status === "technical_winner"
     && candidate.completionStatus === "complete"
     && candidate.failedFolds === 0
-    && candidate.deployableForOneRun,
+    && candidate.selectableForDecision,
   );
   const overrideCandidates = useMemo(() => assessment.workflow.candidates.filter((candidate) =>
     candidate.status === "eligible_non_winner"
     && candidate.candidateClass === "learned_model"
     && candidate.completionStatus === "complete"
     && candidate.failedFolds === 0
-    && candidate.deployableForOneRun,
+    && candidate.selectableForDecision,
   ), [assessment.workflow.candidates]);
+  const selectionRecordOnly = assessment.workflow.decisionScope === "model_selection_record";
   const boundedWinnerNote = winnerNote.trim();
   const boundedOverrideReason = overrideReason.trim();
   const overrideReasonValid = boundedOverrideReason.length >= MIN_REASON_LENGTH && boundedOverrideReason.length <= MAX_REASON_LENGTH;
 
   const recorded = decision ?? workflowDecision;
-  if (assessment.workflow.assessmentPolicy.policyVersion === "p2-v4") {
-    return <section className="rounded-xl border border-warning/25 bg-warning/10 p-5" role="status"><h2 className="font-semibold text-ink">Assessment only</h2><p className="mt-2 text-sm text-ink-muted">Real retrospective DGHS data for Dhaka Division. Decisions, approvals and forecasting are not enabled in this phase.</p></section>;
-  }
   if (recorded) {
     const outcome = "decision" in recorded ? recorded.decision : recorded.outcome;
     const selectedLabel = recorded.selectedModelId ? modelLabel(recorded.selectedModelId) : null;
@@ -79,7 +77,9 @@ export default function ApprovalPanel({
         <div><dt className="font-medium text-ink">Decision ID</dt><dd className="mt-1 break-all text-ink-muted">{recorded.decisionId}</dd></div>
         <div><dt className="font-medium text-ink">Governed selected candidate</dt><dd className="mt-1 text-ink-muted">{selectedLabel ?? "Unavailable"}</dd></div>
       </dl>
-      <p className="mt-3 text-xs text-warning">Qualification-run authorization only. This is not scientific, clinical, institutional, or active-model approval.</p>
+      <p className="mt-3 text-xs text-warning">{selectionRecordOnly
+        ? "Model-selection record only. No forecast was authorized. This is not scientific, clinical, institutional, or active-model approval."
+        : "Qualification-run authorization only. This is not scientific, clinical, institutional, or active-model approval."}</p>
     </section>;
   }
 
@@ -116,10 +116,11 @@ export default function ApprovalPanel({
       {winner ? <StatusBadge label={modelLabel(winner.modelId)} variant="success" /> : <StatusBadge label="No valid technical winner" variant="warning" />}
     </div>
     <p className="mt-3 text-sm text-ink-muted">The technical winner was derived from this dataset&apos;s governed assessment. The browser does not choose or submit a model ID on this path.</p>
+    {selectionRecordOnly ? <p className="mt-3 rounded-lg border border-informational/25 bg-informational/10 p-3 text-sm text-ink" role="note">Real retrospective DGHS data · Dhaka Division. This decision records which model you select. It authorizes no forecast and does not change the current model assignment.</p> : null}
     {!overrideOpen ? <><label className="mt-4 block text-sm font-medium text-ink" htmlFor="winner-audit-note">Optional audit note</label>
     <textarea id="winner-audit-note" value={winnerNote} maxLength={MAX_REASON_LENGTH} disabled={busy} onChange={(event) => setWinnerNote(event.target.value)} className="mt-2 min-h-24 w-full rounded-lg border border-border bg-surface-muted p-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
     <p className="mt-1 text-xs text-ink-muted">{boundedWinnerNote.length}/{MAX_REASON_LENGTH} characters. When blank, the governed assessment-ranking reason is recorded.</p></> : null}
-    <label className="mt-3 flex items-start gap-2 text-sm text-ink-muted"><input type="checkbox" checked={uncertaintyAcknowledged} disabled={busy} onChange={(event) => setUncertaintyAcknowledged(event.target.checked)} className="mt-1" />I acknowledge the selected model&apos;s uncertainty and limitations for this qualification run.</label>
+    <label className="mt-3 flex items-start gap-2 text-sm text-ink-muted"><input type="checkbox" checked={uncertaintyAcknowledged} disabled={busy} onChange={(event) => setUncertaintyAcknowledged(event.target.checked)} className="mt-1" />{selectionRecordOnly ? "I acknowledge the selected model’s uncertainty and the limitations of retrospective DGHS data for this model selection." : "I acknowledge the selected model’s uncertainty and limitations for this qualification run."}</label>
     {error ? <p className="mt-3 rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</p> : null}
     {busy ? <div className="mt-3"><AsyncStatusIndicator label="Recording governed decision" delayedAfterSeconds={10} /></div> : null}
 
