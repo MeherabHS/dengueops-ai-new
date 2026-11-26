@@ -48,6 +48,7 @@ export default function ValidationDesignSection() {
         </p>
       </div>
       <p className="mt-4 text-xs text-slate-600">Benchmark comparison completed. Seven fixed candidates use these same fold descriptors; preprocessing is fitted inside each fold.</p>
+      <p className="mt-2 text-xs font-medium text-warning">These results show repeated performance on deterministic synthetic benchmark data. They demonstrate pipeline capability, not real-world epidemiological validity.</p>
       <details className="mt-4 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600">
         <summary className="cursor-pointer font-semibold text-slate-800">Technical evidence</summary>
         <dl className="mt-2 space-y-1 font-mono">

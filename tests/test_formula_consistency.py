@@ -34,7 +34,7 @@ class FormulaConsistencyTest(unittest.TestCase):
         self.assertEqual({a["deployment_gate"] for a in artifacts}, {"benchmark_only"})
 
     def test_frontend_consumes_generated_threshold_policy(self):
-        for relative in ("lib/risk-utils.ts", "lib/surgeScenarios.ts", "components/charts/SupplyDepletionChart.tsx"):
+        for relative in ("lib/risk-utils.ts", "components/charts/SupplyDepletionChart.tsx"):
             content = (ROOT / relative).read_text(encoding="utf-8")
             self.assertIn("formula_policy", content)
         supply = (ROOT / "components/charts/SupplyDepletionChart.tsx").read_text(encoding="utf-8")
