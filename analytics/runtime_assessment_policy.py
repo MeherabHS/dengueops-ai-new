@@ -8,6 +8,11 @@ from typing import Any, Mapping
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+try:
+    from analytics.policy_manifest import PolicyManifestError, policy_entry, policy_versions
+except ModuleNotFoundError:  # direct script execution from analytics/
+    from policy_manifest import PolicyManifestError, policy_entry, policy_versions
+
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY_SCHEMA_PATH = ROOT / "config" / "runtime_assessment_policy.schema.json"
@@ -15,6 +20,7 @@ CANDIDATE_SCHEMA_PATH = ROOT / "config" / "candidate_models.schema.json"
 CANDIDATE_REGISTRY_PATH = ROOT / "config" / "candidate_models.json"
 PREVIOUS_CANDIDATE_REGISTRY_PATH = ROOT / "config" / "candidate_models_p2-v1.json"
 HISTORICAL_CANDIDATE_REGISTRY_PATH = ROOT / "config" / "candidate_models_p1.2a-v1.json"
+POLICY_FAMILY = "assessment_policy"
 
 REASON_MESSAGES = {
     "assessment_policy_inactive": "The governed dataset-assessment policy is not active.",
@@ -53,18 +59,10 @@ def policy_path(deployment_id: str, policy_version: str | None = None) -> Path:
     if not deployment_id or any(character not in "abcdefghijklmnopqrstuvwxyz0123456789_-" for character in deployment_id):
         raise RuntimeAssessmentPolicyError("Invalid deployment identifier for dataset-assessment policy.")
     parent = (ROOT / "config" / "deployments" / deployment_id).resolve()
-    if policy_version in (None, "p2-v4"):
-        filename = "assessment_policy.json"
-    elif policy_version == "p2-v3":
-        filename = "assessment_policy_p2-v3.json"
-    elif policy_version == "p2-v2":
-        filename = "assessment_policy_p2-v2.json"
-    elif policy_version == "p2-v1":
-        filename = "assessment_policy_p2-v1.json"
-    elif policy_version == "p1.4d-1-v1":
-        filename = "assessment_policy_p1.4d-1-v1.json"
-    else:
-        raise RuntimeAssessmentPolicyError("Unsupported dataset-assessment policy version.")
+    try:
+        filename = Path(policy_entry(POLICY_FAMILY, policy_version)["file"]).name
+    except PolicyManifestError as exc:
+        raise RuntimeAssessmentPolicyError("Unsupported dataset-assessment policy version.") from exc
     path = (parent / filename).resolve()
     if path.parent != parent:
         raise RuntimeAssessmentPolicyError("Dataset-assessment policy path escaped its deployment directory.")
@@ -76,17 +74,14 @@ def load_and_validate_assessment_policy(
     expected_sha256: str | None = None,
 ) -> tuple[dict[str, Any], str]:
     path = policy_path(deployment_id, policy_version)
+    entry = policy_entry(POLICY_FAMILY, policy_version)
+    traits = entry["traits"]
     try:
         policy = json.loads(path.read_text(encoding="utf-8"))
         schema = json.loads(POLICY_SCHEMA_PATH.read_text(encoding="utf-8"))
-        registry_path = (
-            CANDIDATE_REGISTRY_PATH if policy_version in (None, "p2-v3", "p2-v4")
-            else PREVIOUS_CANDIDATE_REGISTRY_PATH if policy_version == "p2-v2"
-            else HISTORICAL_CANDIDATE_REGISTRY_PATH
-        )
-        registry_bytes = registry_path.read_bytes()
+        registry_bytes = (ROOT / entry["candidate_registry_file"]).read_bytes()
         registry = json.loads(registry_bytes.decode("utf-8"))
-        registry_schema = json.loads(CANDIDATE_SCHEMA_PATH.read_text(encoding="utf-8")) if policy_version in (None, "p2-v2", "p2-v3", "p2-v4") else None
+        registry_schema = json.loads(CANDIDATE_SCHEMA_PATH.read_text(encoding="utf-8")) if traits["registry_schema_validated"] else None
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise RuntimeAssessmentPolicyError("Dataset-assessment policy dependencies are not valid UTF-8 JSON.") from exc
 
@@ -112,7 +107,7 @@ def load_and_validate_assessment_policy(
         errors.append("Assessment policy deployment differs from the deployment profile.")
     # p2-v4's division scope is bound by the assessment schema. The operational
     # profile remains city/synthetic-only and supplies no assessment geography.
-    if policy.get("policy_version") != "p2-v4" and (geography.get("level"), geography.get("id"), geography.get("name")) != (
+    if traits["geography_bound_to_deployment_profile"] and (geography.get("level"), geography.get("id"), geography.get("name")) != (
         expected_geography.get("level"), expected_geography.get("id"), expected_geography.get("name")
     ):
         errors.append("Assessment policy geography differs from the deployment profile.")
@@ -138,14 +133,14 @@ def load_and_validate_assessment_policy(
             ("model_family", "model_family"),
             ("parameters_sha256", "parameters_sha256"),
             ("minimum_training_rows", "minimum_training_rows"),
-            ("negative_output_policy", "output_domain_rule" if policy_version in (None, "p2-v2", "p2-v3", "p2-v4") else "negative_prediction_policy"),
+            ("negative_output_policy", traits["registry_output_rule_key"]),
             ("selection_complexity_rank", "selection_complexity_rank"),
         ):
             if governed.get(policy_key) != registered.get(registry_key):
                 errors.append(f"Assessment policy candidate {governed.get('model_id')} {policy_key} mismatch.")
         if governed.get("deterministic_configuration") != registered.get("parameters"):
             errors.append(f"Assessment policy candidate {governed.get('model_id')} parameter configuration mismatch.")
-        if policy_version not in (None, "p2-v2", "p2-v3", "p2-v4") and registered.get("enabled") is not True:
+        if traits["requires_enabled_candidates"] and registered.get("enabled") is not True:
             errors.append(f"Assessment policy candidate {governed.get('model_id')} is disabled in the registry.")
 
     if errors:
@@ -249,7 +244,8 @@ def evaluate_assessment_policy(policy: Mapping[str, Any], context: Mapping[str, 
     labelled_rows = max(0, int(context.get("labelled_rows", 0)))
     purge_rows = effective_purge_rows(fold_policy, context.get("temporal_purge_rows"))
     available = available_fold_count(labelled_rows, {**fold_policy, "embargo_rows": purge_rows})
-    is_phase_two = policy.get("policy_version") in {"p2-v1", "p2-v2", "p2-v3", "p2-v4"}
+    version = policy.get("policy_version")
+    is_phase_two = version in policy_versions(POLICY_FAMILY) and policy_entry(POLICY_FAMILY, version)["traits"]["phase_two"]
     minimum_rows = int(fold_policy.get("minimum_labelled_rows",
         fold_policy.get("recommendation_grade_minimum_labelled_rows", 0)))
     minimum_folds = int(fold_policy.get("minimum_fold_count",
