@@ -2,9 +2,7 @@ import type { NavLink, ScenarioKey } from "./types";
 
 export const PROJECT_TITLE = "DengueOps AI";
 export const PROJECT_SUBTITLE =
-  "Simulation-Based Dengue Surge Preparedness Decision Support for Dhaka";
-export const ICADHI_TRACK = "Track 06: Health Data Analytics & Predictive Systems";
-export const CONFERENCE = "IEEE ICADHI 2026";
+  "Governed, evidence-bound dengue forecasting and preparedness research platform for Dhaka";
 export const TARGET_CITY = "Dhaka";
 
 // ─── Risk level palette ────────────────────────────────────────────────────
@@ -43,6 +41,7 @@ export const SECONDARY_NAV_LINKS: NavLink[] = [
   { href: "/assumptions", label: "Assumptions" },
   { href: "/ethics", label: "Ethics" },
   { href: "/about", label: "About" },
+  { href: "/benchmark", label: "Synthetic benchmark" },
 ];
 
 // ─── Chart / brand palette ─────────────────────────────────────────────────

@@ -5,7 +5,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import AlertCard from "@/components/ui/AlertCard";
 import OperationalWorkflowCard from "@/components/dashboard/OperationalWorkflowCard";
 import AuthorsSection from "@/components/ui/AuthorsSection";
-import { PROJECT_TITLE, PROJECT_SUBTITLE, ICADHI_TRACK, CONFERENCE } from "@/lib/constants";
+import { PROJECT_TITLE, PROJECT_SUBTITLE } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -19,7 +19,7 @@ export default function AboutPage() {
         <h1 className="mt-2 text-3xl font-extrabold text-slate-900">{PROJECT_TITLE}</h1>
         <p className="mt-2 text-slate-500">{PROJECT_SUBTITLE}</p>
         <p className="mt-1 text-xs text-slate-400">
-          {CONFERENCE} &middot; {ICADHI_TRACK}
+          Research prototype &middot; not for clinical use
         </p>
       </div>
 
@@ -95,8 +95,8 @@ export default function AboutPage() {
           {[
             "NOT a universally suitable forecasting algorithm — Random Forest is the current synthetic demonstration model",
             "NOT a clinical decision-support tool — no patient-level data, no diagnosis, no triage",
-            "NOT a real-time surveillance system in Phase 0 — static placeholder data only",
-            "NOT a validated operational system — Phase 0 requires further validation before deployment",
+            "NOT a real-time surveillance system — it analyses uploaded retrospective datasets",
+            "NOT a validated operational system — prospective validation and institutional review are still required",
             "NOT an autonomous system — all outputs are advisory and require human review",
           ].map((item) => (
             <li key={item} className="flex gap-2">
@@ -151,10 +151,10 @@ export default function AboutPage() {
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
         <div className="space-y-3 text-sm text-slate-600">
           {[
-            { phase: "Phase 1", desc: "Integrate DGHS/IEDCR aggregate surveillance feeds; validate on local ground truth; FastAPI backend" },
-            { phase: "Phase 2", desc: "Multi-city deployment; validated spatial model; real-time inventory API integration" },
-            { phase: "Phase 3", desc: "Automated directive generation pipeline; health authority integration; Bangla language interface" },
-            { phase: "Research", desc: "Calibrated probabilistic forecasting; causal climate-dengue modelling; SDH sensitivity analysis" },
+            { phase: "Engine", desc: "Dataset-agnostic forecasting engine with count-appropriate models, a SARIMAX reference and significance-tested comparison" },
+            { phase: "AutoML", desc: "Governed hyperparameter search with nested rolling-origin evaluation and human approval" },
+            { phase: "Real data", desc: "Forecasting and outcome monitoring on real retrospective DGHS surveillance" },
+            { phase: "Research", desc: "Prospective validation, validated planning formulas, and vector image classification on expert-labelled data" },
           ].map((item) => (
             <div key={item.phase} className="flex gap-3">
               <span className="font-mono text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 rounded px-1.5 py-0.5 shrink-0 h-fit">

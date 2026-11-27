@@ -484,6 +484,7 @@ export default function ForecastRunWorkflow({ entryIntent = "resume" }: { entryI
 
       {state.step === "ranking" ? <div className="space-y-5">
         <ModelSuitabilitySummary assessment={state.assessment} />
+        {state.assessment ? <p className="text-sm text-ink-muted">Full committed evidence for this assessment: <Link className="font-semibold text-accent underline" href={`/validation?assessmentId=${state.assessment.assessmentId}`}>open in Evidence</Link>.</p> : null}
         <div className="flex justify-end"><Button disabled={!state.assessment?.technicalWinnerModelId || !decisionPolicyAvailable} onClick={() => update((current) => ({ ...current, step: "decision" }))}>Review governed decision</Button></div>
       </div> : null}
 

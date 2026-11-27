@@ -147,7 +147,7 @@ export default function UserResponsibilities() {
                 responsible simulation over unsupported claims of live deployment.
               </p>
               <p className="text-[11px] text-slate-400">
-                Ethics Summary — DengueOps AI · IEEE ICADHI 2025
+                Ethics Summary — DengueOps AI
               </p>
             </div>
           </div>

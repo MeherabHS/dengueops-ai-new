@@ -134,7 +134,7 @@ export default function ValidationMethodSection() {
           <p className="text-xs font-semibold text-sky-800 mb-1">Model selection rationale</p>
           <p className="text-xs text-sky-700 leading-relaxed">
             Random Forest was selected under the declared MAE-first rule after completing all 68
-            rolling-origin folds without failure, then adopted under P1.2B. The displayed GBR holdout
+            rolling-origin folds without failure, then adopted under the governed adoption policy. The displayed GBR holdout
             remains historical compatibility evidence ({improvementVsNaive}% lower MAE than its naive baseline),
             not active-model performance. No real-world Dhaka superiority is claimed.
           </p>
