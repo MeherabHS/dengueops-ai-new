@@ -11,8 +11,8 @@ How to resume: see [CHECKPOINT.md](CHECKPOINT.md).
 | S | Scientific basis registry: 50 formulas and methods checked, 28 allowed for claims | ✅ Done (`30e520a`) |
 | U | UI cleanup: 40 dead files removed; new `/` entry page; `/benchmark`; data-mode labels; ICADHI branding removed | ✅ Done (`d1c625a`, `264d76a`) |
 | 2 | Policy manifest: move hardcoded policy identities into `config/policy_manifest.json` | ✅ Done (`0631bf0`, `7525ae4`, `2ee41e4`, `b7d0fd3`) |
-| 2.5 | 🔄 **Current.** Engine: dataset contract E1–E7 (count losses, NB fix, previous-period naive, SARIMAX, DM/HLN + Holm, WIS/coverage; Dhaka DGHS + OpenDengue monthly) | ⏳ Next |
-| 3 | Governed AutoML (nested rolling-origin, committed search evidence, human approval) | ⏳ |
+| 2.5 | Engine E1–E7: dataset contract, count losses, NB fix, baselines, SARIMAX, DM/HLN + Holm, WIS/coverage; evidence on Dhaka DGHS weekly + OpenDengue monthly; governed engine_assessment job, routes, UI | ✅ Done (`5bc665d`, `6c19ec6`) |
+| 3 | 🔄 **Current.** Governed AutoML (nested rolling-origin, committed search evidence, human approval) | ⏳ |
 | 4 | Real-data forecasting and monitoring, then **screenshots and final report to the owner** | ⏳ |
 | 5 | Technical paper and wrap-up, then the paper workflow (see memory: paper writing only after Phase 5) | ⏳ |
 | Later | Heavy UI and application redesign (owner-planned; keep UI changes minimal until then) | ⏳ |
@@ -27,6 +27,15 @@ Committed:
 - `b7d0fd3`: quick-forecast, lifecycle, outcome and degradation families plus candidate registries added; hashes replaced in 11 Python and 7 TS modules.
 
 Phase 2 is complete; see MASTER_PLAN_V2 §4e. 14 data-contract hashes stay pinned on purpose. Known flaky test: `test_product_v2_quick_forecast::test_p2_commit_rejects_...` can fail under 6 workers (approved-forecast job timing) but passes in isolation.
+
+## Phase 2.5 results (engine e1, fixed defaults)
+
+- Dhaka Division weekly (134 folds, h=2): extra trees log1p MAE 213, gradient boosting 220, random forest 229, SARIMAX 231, Poisson GLM 237; previous-week naive 327. All 13 candidates complete; winner not significantly better than runner-up (Holm).
+- OpenDengue Bangladesh monthly (78 folds, h=1): NB2 MAE 3,197, SARIMAX 3,601, Ridge 3,737; previous-month naive 4,974. Not significant vs runner-up.
+- Log1p lag features (Fokianos & Tjostheim 2011) were needed: without them log-link models extrapolated exponentially (MAE up to 1e100).
+- Leakage: by construction + tests for features, labels, preprocessing, intervals. Residual: data vintage (lag-0 climate, revised counts), selection bias (Phase 3 nested fixes), post-hoc log1p choice (documented).
+- Evidence: `evidence/engine/*.json`. Dhaka evidence contains actual weekly counts from owner-supplied data; check redistribution before any push.
+- Python test workers: 10 workers were not faster than 6 (21 min); stay at 6.
 
 ## Known open items
 
