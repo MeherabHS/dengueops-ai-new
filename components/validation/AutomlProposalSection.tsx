@@ -124,7 +124,7 @@ export default function AutomlProposalSection({ automl, part = "tuning" }: { aut
       <div>
         <h2 id="automl-heading" className="text-lg font-semibold text-primary">Tuning search and held-out test</h2>
         <p className="mt-1 max-w-3xl text-sm text-secondary">
-          What this shows: whether tuning made the models better, and whether the result holds on weeks the search never saw.{" "}
+          What this shows: whether tuning made the models better, and whether the result holds on weeks the search never saw. Select a model on the Models tab to see its settings, or read <a href="/tuning" className="font-medium text-accent hover:underline">how tuning works</a>.{" "}
           Each model was tuned with {automl.searchPolicy.trialsPerFamily} settings (its default included) and then tested on {automl.nestedPlan.outerFoldCount} later weeks that the search never saw.
           The recommendation is the model with the lowest error on those weeks. {modelName(simplest)} is the simplest model with comparable accuracy.
         </p>

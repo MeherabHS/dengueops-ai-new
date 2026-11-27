@@ -184,7 +184,9 @@ function evidenceChart(evidence: Json) {
     const row = rows.find((r) => r.modelId === id);
     if (id && row?.predictions) series[id] = row.predictions as number[];
   }
-  return { dates: targetDates(evidence, 0, actual.length), actual, series, recommended: winner, baseline };
+  const allSeries: Record<string, number[]> = {};
+  for (const row of rows) if (row.status === "complete" && row.predictions) allSeries[String(row.modelId)] = row.predictions as number[];
+  return { dates: targetDates(evidence, 0, actual.length), actual, series, recommended: winner, baseline, allSeries };
 }
 
 function automlChart(automl: Json, evidence: Json) {
@@ -200,7 +202,9 @@ function automlChart(automl: Json, evidence: Json) {
     const row = rows.find((r) => r.variantId === id);
     if (id && row?.predictions) series[id] = row.predictions as number[];
   }
-  return { dates: targetDates(evidence, Number(plan.firstOuterFold), actual.length), actual, series, recommended: proposal, simplest, baseline };
+  const allSeries: Record<string, number[]> = {};
+  for (const row of rows) if (row.status === "complete" && row.predictions) allSeries[String(row.variantId)] = row.predictions as number[];
+  return { dates: targetDates(evidence, Number(plan.firstOuterFold), actual.length), actual, series, recommended: proposal, simplest, baseline, allSeries };
 }
 
 function summarizeEvidence(evidence: Json) {
@@ -250,4 +254,39 @@ export async function listEngineAssessments(runtimeRoot: string, limit = 20) {
     }
   }
   return summaries.sort((a, b) => b.committedAt.localeCompare(a.committedAt)).slice(0, limit);
+}
+
+// --- tuning specification (view only) ------------------------------------------------------------
+
+export interface TuningSpec {
+  searchPolicyVersion: string;
+  registryVersion: string;
+  seed: number;
+  trialsPerFamily: number;
+  nested: { outer_blocks: number; inner_window_folds: number; inner_step: number };
+  models: Array<{ modelId: string; role: string; estimator: string; defaults: Record<string, unknown>; space: Record<string, { distribution: string; low?: number; high?: number; values?: unknown[] }> | null; complexityClass: number }>;
+}
+
+/** Reads the current search policy and registry, verified against the hashed manifest. Read-only. */
+export async function loadTuningSpec(repositoryRoot: string): Promise<TuningSpec> {
+  const manifest = await loadPolicyManifest(repositoryRoot) as unknown as { engine?: EngineManifest };
+  const engine = manifest.engine;
+  const search = engine?.search_policies?.[engine.current_search_policy];
+  const registry = engine?.registries?.[engine.current_registry];
+  if (!engine || !search || !registry) throw invalidAuthority();
+  const [searchBytes, registryBytes] = await Promise.all([
+    readFile(assertContained(repositoryRoot, path.join(repositoryRoot, search.file))),
+    readFile(assertContained(repositoryRoot, path.join(repositoryRoot, registry.file))),
+  ]);
+  if (normalizedSha(searchBytes) !== search.document_sha256 || normalizedSha(registryBytes) !== registry.document_sha256) throw invalidAuthority();
+  const policy = JSON.parse(searchBytes.toString("utf8")) as Json;
+  const reg = JSON.parse(registryBytes.toString("utf8")) as { candidates: Array<{ model_id: string; role: string; estimator: string; parameters: Record<string, unknown> }> };
+  const spaces = policy.search_spaces as Record<string, TuningSpec["models"][number]["space"]>;
+  const classes = policy.complexity_classes as Record<string, number>;
+  return {
+    searchPolicyVersion: String(policy.search_policy_version), registryVersion: engine.current_registry,
+    seed: Number(policy.seed), trialsPerFamily: Number(policy.trials_per_family), nested: policy.nested as TuningSpec["nested"],
+    models: reg.candidates.map((c) => ({ modelId: c.model_id, role: c.role, estimator: c.estimator, defaults: c.parameters,
+      space: spaces[c.model_id] ?? null, complexityClass: classes[c.model_id] ?? 0 })),
+  };
 }
