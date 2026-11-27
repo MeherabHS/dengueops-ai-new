@@ -30,16 +30,24 @@ def test_every_manifest_entry_matches_its_governed_document():
     for family_name, family in manifest["families"].items():
         assert family["current_version"] in family["versions"], family_name
         assert (ROOT / family["schema"]).is_file(), family_name
+        keys = family["document_keys"]
         for version, entry in family["versions"].items():
             path = ROOT / entry["file"]
             document = json.loads(path.read_text(encoding="utf-8"))
-            assert document["policy_version"] == version, (family_name, version)
-            assert document["policy_sha256"] == entry["canonical_sha256"], (family_name, version)
-            assert canonical_policy_sha256(document) == entry["canonical_sha256"], (family_name, version)
+            assert document[keys["version"]] == version, (family_name, version)
+            assert document[keys["sha256"]] == entry["canonical_sha256"], (family_name, version)
+            unhashed = {key: value for key, value in document.items() if key != keys["sha256"]}
+            assert canonical_policy_sha256(unhashed) == entry["canonical_sha256"], (family_name, version)
             assert _normalized(path) == entry["document_sha256"], (family_name, version)
             registry = entry.get("candidate_registry_file")
             if registry is not None:
                 assert (ROOT / registry).is_file(), (family_name, version)
+                if "candidate_registry_sha256" in entry:
+                    assert hashlib.sha256((ROOT / registry).read_bytes()).hexdigest() == entry["candidate_registry_sha256"]
+            binding = entry.get("assessment_binding")
+            if binding is not None:
+                bound = manifest["families"]["assessment_policy"]["versions"][binding["version"]]
+                assert document["allowedAssessmentPolicySha256"] == bound["canonical_sha256"], (family_name, version)
 
 
 def test_resolver_fails_closed_on_unknown_identity():
