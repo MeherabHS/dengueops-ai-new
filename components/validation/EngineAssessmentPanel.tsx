@@ -114,7 +114,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SegmentedControl label="Assessment sections" idPrefix="assessment" options={TABS} value={tab} onChange={chooseTab} />
+        <div className="min-w-0 max-w-full"><SegmentedControl label="Assessment sections" idPrefix="assessment" options={TABS} value={tab} onChange={chooseTab} /></div>
         <p className="text-sm text-secondary">{evidence.dataset.firstPeriod.slice(0, 7)} to {evidence.dataset.lastPeriod.slice(0, 7)} · {evidence.dataset.rows} weeks</p>
       </div>
 
