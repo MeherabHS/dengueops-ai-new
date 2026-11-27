@@ -194,6 +194,13 @@ The current assessment policy accepts real retrospective DGHS dengue surveillanc
 - Climate uses a single NASA POWER point for the division.
 - The July 2024 reporting gap is not filled; approximated rows remain prohibited and contiguous-history checks still apply.
 
+#### Data sources in this repository
+
+- `evidence/engine/dhaka_division_dghs_weekly_*.json` contain weekly hospitalized dengue counts for Dhaka Division (including Dhaka city), 2022–2026, as used in the committed engine evidence. They are compiled from publicly released DGHS daily dengue reports (Directorate General of Health Services, Bangladesh); 2022–2023 come from a public compilation of those reports (the same figures appear in the public Kaggle DGHS division dataset). Credit DGHS when reusing them; DGHS remains the authoritative source.
+- `evidence/engine/opendengue_bgd_national_monthly_*.json` and `data/opendengue_bangladesh_raw.csv` use OpenDengue V1.3 (Clarke et al., *Scientific Data* 2024), CC BY 4.0.
+- Climate covariates come from NASA POWER.
+- Hospital bed figures used by the preparedness scenario cite their sources in `config/engine/preparedness_policy_pp1.json`; values not publicly reported are labelled synthetic.
+
 A `p2-v4` assessment may receive a **model-selection decision** under decision policy `p2-v4` (approve the technical winner or an eligible non-winner, with the usual acknowledgements). That decision creates no forecast authorization: approved forecasts, Quick Forecast, lifecycle promotion and monitoring still refuse real-data evidence. See the [assessment scope record](docs/ASSESSMENT_P2_V4_SCOPE.md), [decision scope record](docs/DECISION_P2_V4_SCOPE.md) and [implementation report](docs/ASSESSMENT_P2_V4_REPORT.md).
 
 ### Decision and approved forecast
