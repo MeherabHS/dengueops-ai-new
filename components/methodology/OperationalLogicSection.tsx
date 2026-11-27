@@ -307,7 +307,7 @@ export default function OperationalLogicSection() {
               {PRIORITY_CATS.map((cat) => (
                 <div key={cat.label} className="flex items-center justify-between px-4 py-3">
                   <span className="text-sm font-mono text-slate-700">{cat.range}</span>
-                  <span className={`rounded-full px-3 py-0.5 text-xs font-semibold ${cat.color}`}>
+                  <span className={`text-xs font-semibold ${cat.color}`}>
                     {cat.label}
                   </span>
                 </div>
@@ -340,8 +340,8 @@ export default function OperationalLogicSection() {
               <p className="text-xs font-mono font-semibold text-slate-800 mb-2">{rule.cond}</p>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Directive</p>
               <p className="text-xs text-slate-600 mb-2">{rule.action}</p>
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                rule.severity.includes("Critical") ? "bg-red-100 text-red-700" :
+              <span className={`text-xs font-semibold ${
+ rule.severity.includes("Critical") ? "bg-red-100 text-red-700" :
                 rule.severity.includes("Warning")  ? "bg-orange-100 text-orange-700" :
                 "bg-sky-100 text-sky-700"
               }`}>{rule.severity}</span>
@@ -359,7 +359,7 @@ export default function OperationalLogicSection() {
                 <p className="text-sm font-bold text-slate-900 mt-0.5">Kamrangirchar</p>
                 <p className="text-xs text-slate-600">Example public anchor facility</p>
               </div>
-              <span className="rounded-full bg-red-100 text-red-700 border border-red-300 px-2.5 py-0.5 text-[10px] font-semibold">
+              <span className="text-red-700 text-xs font-semibold">
                 CRITICAL
               </span>
             </div>

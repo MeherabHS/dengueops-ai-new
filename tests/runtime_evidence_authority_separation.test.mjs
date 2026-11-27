@@ -55,7 +55,7 @@ test("historical limitations separate operator copy from raw technical evidence"
 
 test("Evidence page declares four non-overlapping evidence families", async () => {
   const [page, tabs] = await Promise.all([
-    read("app/validation/page.tsx"),
+    read("app/archive/evidence/page.tsx"),
     read("components/evidence/EvidenceTabs.tsx"),
   ]);
   for (const heading of [

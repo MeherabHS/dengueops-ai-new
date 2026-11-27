@@ -34,7 +34,7 @@ export default function DataBoundaryTable() {
       {/* Legend */}
       <div className="flex flex-wrap gap-2 mb-6">
         {Object.entries(STATUS_CONFIG).map(([k, v]) => (
-          <span key={k} className={`inline-block rounded-full border px-3 py-0.5 text-[10px] font-semibold ${v.style}`}>
+          <span key={k} className={`inline-block text-xs font-semibold ${v.style}`}>
             {v.label}
           </span>
         ))}
@@ -58,7 +58,7 @@ export default function DataBoundaryTable() {
                 <tr key={row.element} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-medium text-slate-800">{row.element}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold ${cfg.style}`}>
+                    <span className={`inline-block text-xs font-semibold ${cfg.style}`}>
                       {cfg.label}
                     </span>
                   </td>

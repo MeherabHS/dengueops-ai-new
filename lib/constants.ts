@@ -23,17 +23,16 @@ export const SCENARIO_COLORS: Record<ScenarioKey, string> = {
 // ─── Navigation ───────────────────────────────────────────────────────────
 export const NAV_LINKS: NavLink[] = [
   { href: "/dashboard", label: "Overview" },
-  { href: "/forecast", label: "Assess Model" },
-  { href: "/forecast/run", label: "Run Forecast" },
-  { href: "/preparedness", label: "Preparedness" },
+  { href: "/forecast", label: "Forecasting" },
   { href: "/validation", label: "Evidence" },
-  { href: "/vector-surveillance", label: "Vector Surveillance" },
+  { href: "/preparedness", label: "Preparedness" },
+  { href: "/vector-surveillance", label: "Vector surveillance" },
 ];
 
 export const PUBLIC_NAV_LINKS: NavLink[] = [
   { href: "/dashboard", label: "Overview" },
   { href: "/preparedness", label: "Preparedness" },
-  { href: "/sign-in", label: "Sign in" },
+  { href: "/methodology", label: "Methodology" },
 ];
 
 export const SECONDARY_NAV_LINKS: NavLink[] = [
@@ -42,6 +41,7 @@ export const SECONDARY_NAV_LINKS: NavLink[] = [
   { href: "/ethics", label: "Ethics" },
   { href: "/about", label: "About" },
   { href: "/benchmark", label: "Synthetic benchmark" },
+  { href: "/archive", label: "Archive" },
 ];
 
 // ─── Chart / brand palette ─────────────────────────────────────────────────

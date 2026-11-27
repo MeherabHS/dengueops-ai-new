@@ -54,7 +54,7 @@ export default function DataEthicsSection() {
               <tr key={row.item} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-medium text-slate-800">{row.item}</td>
                 <td className="px-4 py-3">
-                  <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_STYLE[row.status]}`}>
+                  <span className={`inline-block text-xs font-semibold ${STATUS_STYLE[row.status]}`}>
                     {STATUS_LABEL[row.status]}
                   </span>
                 </td>

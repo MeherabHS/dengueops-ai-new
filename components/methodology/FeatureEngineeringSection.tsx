@@ -99,7 +99,7 @@ export default function FeatureEngineeringSection() {
                   <p className="text-xs font-semibold text-slate-800">{r.label}</p>
                   <p className="text-xs text-slate-500">{r.detail}</p>
                 </div>
-                <span className="rounded-full bg-sky-50 border border-sky-200 text-sky-700 px-2 py-0.5 text-[10px] font-mono flex-shrink-0">
+                <span className="text-sky-700 text-xs font-mono flex-shrink-0">
                   {r.weeks}
                 </span>
               </div>
@@ -112,7 +112,7 @@ export default function FeatureEngineeringSection() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 mb-6">
         {FEATURE_GROUPS.map((group) => (
           <div key={group.title} className={`rounded-xl border ${group.color} p-4`}>
-            <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold mb-3 ${group.badge}`}>
+            <span className={`inline-block text-xs font-semibold mb-3 ${group.badge}`}>
               {group.title}
             </span>
             <ul className="space-y-2">

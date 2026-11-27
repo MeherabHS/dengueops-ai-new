@@ -52,7 +52,7 @@ export default function EthicsPage() {
             </a>
             <a
               href="/dashboard"
-              className="whitespace-nowrap rounded-full bg-[#0f172a] px-4 py-1 text-[11px] font-semibold text-white hover:bg-slate-700 transition-colors flex-shrink-0"
+              className="whitespace-nowrap rounded-full bg-[#0f172a] px-4 py-1 text-[11px] font-semibold text-primary hover:bg-slate-700 transition-colors flex-shrink-0"
             >
               Dashboard →
             </a>

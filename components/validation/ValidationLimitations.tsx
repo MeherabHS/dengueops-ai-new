@@ -128,7 +128,7 @@ export default function ValidationLimitations() {
         <div className="rounded-xl border border-[#0f172a] bg-[#0f172a] p-6 shadow-md">
           <div className="flex items-start gap-3 mb-3">
             <Quote className="h-5 w-5 text-sky-400 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-white leading-relaxed">
+            <p className="text-sm text-primary leading-relaxed">
               This validation layer is included so technical evaluators can inspect model behaviour.
               Operational users do not need to interpret RMSE or MAE directly; they receive translated
               preparedness outputs such as{" "}

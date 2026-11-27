@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { FileText, Upload, X } from "lucide-react";
 import Button from "@/components/ui/Button";
-import StatusBadge from "@/components/ui/StatusBadge";
 import type { LocalFilePreview } from "@/lib/forecast-workflow-types";
 import AsyncStatusIndicator from "./AsyncStatusIndicator";
 
@@ -33,7 +32,7 @@ export default function DatasetUploadPanel({ kind, preview, onChange, onRemove, 
     }
   };
   return <section className="rounded-xl border border-border-subtle bg-surface p-5 shadow-sm" aria-labelledby={`${kind}-upload-title`}>
-    <div className="mb-4 flex items-start justify-between gap-3"><div><h2 id={`${kind}-upload-title`} className="font-semibold text-ink">{label}</h2><p className="mt-1 text-xs text-ink-muted">Local preview only. Authoritative checks occur only after you submit both files for server validation.</p></div><StatusBadge label="Local preview" variant="info" /></div>
+    <div className="mb-4 flex items-start justify-between gap-3"><div><h2 id={`${kind}-upload-title`} className="font-semibold text-ink">{label}</h2><p className="mt-1 text-xs text-ink-muted">The full check runs on the server when you check both files.</p></div></div>
     <label className={`flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 text-center focus-within:ring-2 focus-within:ring-focus ${dragging ? "border-accent bg-accent/10" : "border-border-subtle bg-surface-muted"}`} onDragOver={e => {e.preventDefault(); setDragging(true)}} onDragLeave={() => setDragging(false)} onDrop={e => {e.preventDefault();setDragging(false);void accept(e.dataTransfer.files[0])}}>
       <Upload className="h-6 w-6 text-accent" aria-hidden="true" /><span className="mt-2 text-sm font-semibold text-ink">Choose a CSV or drop it here</span><span className="mt-1 text-xs text-ink-muted">Header names and approximate row count only</span>
       <input ref={input} className="sr-only" type="file" accept=".csv,text/csv" disabled={reading} aria-label={`Choose ${label} CSV`} onChange={e => void accept(e.target.files?.[0])} />

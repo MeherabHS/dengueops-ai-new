@@ -141,7 +141,7 @@ export default function UserResponsibilities() {
           <div className="flex items-start gap-3">
             <Quote className="h-5 w-5 text-sky-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm text-white leading-relaxed mb-2">
+              <p className="text-sm text-primary leading-relaxed mb-2">
                 DengueOps AI demonstrates a privacy-safe, transparent, and human-in-the-loop
                 approach to AI-enabled public health preparedness. The prototype prioritises
                 responsible simulation over unsupported claims of live deployment.

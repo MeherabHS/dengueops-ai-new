@@ -149,7 +149,58 @@ export async function readEngineAssessment(runtimeRoot: string, engineAssessment
     || commit.evidenceSha256 !== evidence.evidenceSha256 || commit.adoption !== "proposal_only_requires_human_decision") {
     throw new RuntimePublicError("engine_assessment_integrity_failed", "storage", "The engine assessment failed integrity verification.", 409);
   }
-  return { commit, evidence: summarizeEvidence(evidence), automl: summarizeAutoml(automl) };
+  return { commit, evidence: { ...summarizeEvidence(evidence), chart: evidenceChart(evidence) }, automl: { ...summarizeAutoml(automl), chart: automlChart(automl, evidence) } };
+}
+
+// Chart series for the UI: real target dates, actual counts, and a few model series. Weekly contracts step in
+// weeks, monthly contracts in months; fold k of the rolling plan targets period (firstOrigin + k + horizon).
+function targetDates(evidence: Json, firstFold: number, count: number): string[] {
+  const plan = evidence.foldPlan as Json;
+  const start = new Date(`${String((evidence.dataset as Json).firstPeriod)}T00:00:00Z`);
+  const monthly = String((evidence.contract as Json).id).includes("monthly");
+  const offset = Number(plan.firstOrigin) + Number(plan.horizonPeriods);
+  return Array.from({ length: count }, (_, i) => {
+    const date = new Date(start);
+    if (monthly) date.setUTCMonth(date.getUTCMonth() + offset + firstFold + i);
+    else date.setUTCDate(date.getUTCDate() + 7 * (offset + firstFold + i));
+    return date.toISOString().slice(0, 10);
+  });
+}
+
+function bestBaseline(rows: Json[], idKey: string): string | null {
+  const baselines = rows.filter((r) => r.role === "naive_baseline" && r.status === "complete")
+    .sort((a, b) => Number((a.metrics as Json).meanAbsoluteError) - Number((b.metrics as Json).meanAbsoluteError));
+  return baselines.length ? String(baselines[0][idKey]) : null;
+}
+
+function evidenceChart(evidence: Json) {
+  const plan = evidence.foldPlan as Json;
+  const actual = (plan.actuals as number[]) ?? [];
+  const rows = evidence.candidates as Json[];
+  const winner = (evidence.ranking as string[])[0];
+  const baseline = bestBaseline(rows, "modelId");
+  const series: Record<string, number[]> = {};
+  for (const id of [winner, baseline]) {
+    const row = rows.find((r) => r.modelId === id);
+    if (id && row?.predictions) series[id] = row.predictions as number[];
+  }
+  return { dates: targetDates(evidence, 0, actual.length), actual, series, recommended: winner, baseline };
+}
+
+function automlChart(automl: Json, evidence: Json) {
+  if (automl.status === "skipped") return null;
+  const plan = automl.nestedPlan as Json;
+  const actual = (plan.actuals as number[]) ?? [];
+  const rows = automl.variants as Json[];
+  const proposal = String((automl.proposal as Json).proposedVariant);
+  const simplest = String((automl.proposal as Json).simplestAdequateVariant);
+  const baseline = bestBaseline(rows, "variantId");
+  const series: Record<string, number[]> = {};
+  for (const id of [proposal, simplest, baseline]) {
+    const row = rows.find((r) => r.variantId === id);
+    if (id && row?.predictions) series[id] = row.predictions as number[];
+  }
+  return { dates: targetDates(evidence, Number(plan.firstOuterFold), actual.length), actual, series, recommended: proposal, simplest, baseline };
 }
 
 function summarizeEvidence(evidence: Json) {

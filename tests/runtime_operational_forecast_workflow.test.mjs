@@ -38,7 +38,7 @@ test("assignment complete offers a bounded assessed-data handoff and the newer-u
   assert.doesNotMatch(governance, />Use newer datasets<\/Link>/);
   assert.match(governance, /href="\/forecast\/run\?source=new"/);
   assert.match(governance, /Reassess models with updated data/);
-  assert.match(governance, /href="\/forecast\?intent=reassess"/);
+  assert.match(governance, /href="\/archive\/assessment\?intent=reassess"/);
   assert.match(page, /query\.source === "assessed"/);
   assert.match(page, /query\.source === "new"/);
   assert.match(page, /"new_assessed"/);

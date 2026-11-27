@@ -9,30 +9,19 @@ interface StatusPillProps {
   className?: string;
 }
 
-const variantClass: Record<StatusVariant, string> = {
-  ok: "bg-emerald-100 text-emerald-800 border border-emerald-300",
-  warning: "bg-amber-100 text-amber-800 border border-amber-300",
-  critical: "bg-red-100 text-red-800 border border-red-300",
-  neutral: "bg-slate-100 text-slate-600 border border-slate-200",
-  info: "bg-sky-100 text-sky-800 border border-sky-300",
+const dots: Record<StatusVariant, string> = {
+  ok: "bg-success",
+  warning: "bg-warning",
+  critical: "bg-destructive",
+  neutral: "bg-text-muted",
+  info: "bg-accent",
 };
 
-export default function StatusPill({
-  label,
-  variant = "neutral",
-  size = "md",
-  className,
-}: StatusPillProps) {
+/** Status as plain text with a small coloured dot (no capsule). */
+export default function StatusPill({ label, variant = "neutral", size = "md", className }: StatusPillProps) {
   return (
-    <span
-      className={clsx(
-        "inline-flex items-center rounded-full font-semibold",
-        variantClass[variant],
-        size === "sm" && "px-2 py-0.5 text-xs",
-        size === "md" && "px-2.5 py-1 text-sm",
-        className
-      )}
-    >
+    <span className={clsx("inline-flex items-center gap-1.5 font-medium text-primary", size === "sm" ? "text-xs" : "text-sm", className)}>
+      <span className={clsx("shrink-0 rounded-full", size === "sm" ? "h-1.5 w-1.5" : "h-2 w-2", dots[variant])} aria-hidden="true" />
       {label}
     </span>
   );

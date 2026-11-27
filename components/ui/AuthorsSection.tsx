@@ -61,7 +61,7 @@ export default function AuthorsSection({ compact = false }: Props) {
                 shadow-md
               `}
             >
-              <span className="text-lg font-extrabold text-white tracking-tight">
+              <span className="text-lg font-extrabold text-primary tracking-tight">
                 {author.initials}
               </span>
             </div>
@@ -69,7 +69,7 @@ export default function AuthorsSection({ compact = false }: Props) {
             {/* Info */}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-slate-900 leading-snug">{author.name}</p>
-              <span className="inline-block mt-0.5 mb-2 rounded-full bg-sky-100 border border-sky-200 px-2 py-0.5 text-[10px] font-semibold text-sky-700">
+              <span className="inline-block mt-0.5 mb-2 text-xs font-semibold text-sky-700">
                 {author.role}
               </span>
 
