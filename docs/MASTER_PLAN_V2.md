@@ -297,6 +297,29 @@ inconsistency, and the data/model drifting away from reality.
   growth score, priority tiers, synthetic-era model config, drift-onset threshold, preprint-only signals).
 - Every source is `web_summary_only` until its full text is read — required before the paper cites it.
 
+## 4d. Phase U status (2026-11-27)
+
+- Done: 40 unreachable UI files removed (`d1c625a`); `/` rebuilt as product entry, `/benchmark` holds all
+  synthetic evidence, `DataModeLabel` on each page, IEEE ICADHI branding and "Phase 0" text removed
+  (`264d76a`). Unversioned community API kept and marked deprecated (U7, no change needed).
+- Owner note: a heavy UI/application redesign is planned later; until then UI changes stay minimal.
+
+## 4e. Phase 2 status (2026-11-27)
+
+- `config/policy_manifest.json` holds every governed policy identity for the assessment, decision,
+  quick-forecast, lifecycle, outcome-monitoring and degradation families (file, canonical SHA-256,
+  LF-normalized document SHA-256, bindings, traits) plus the candidate registries (raw-byte SHA-256).
+- The manifest's own SHA-256 is pinned once per language (`analytics/policy_manifest.py`,
+  `lib/runtime/policy-manifest.ts`); `tests/test_policy_manifest.py` checks pin parity, every entry against
+  its document, registries, bindings, fail-closed resolution and tamper refusal.
+- Migrated: assessment (`0631bf0`), decision routing (`7525ae4`), approved-forecast identity
+  (`2ee41e4`), outcome/lifecycle/degradation/registry hashes in both languages (`b7d0fd3`).
+- Result: no policy-version hash is pinned in code any more. Still pinned on purpose, as data-contract
+  hashes outside the policy families: feature order, random-forest parameters, deployment profile,
+  b9.d monitoring policy, quick-forecast raw bytes (14 occurrences).
+- Version literals remain where they are types (TypeScript unions) or frozen legacy validators; adding a
+  new version now needs a manifest entry, two pin updates and, only if its rules differ, a validator.
+
 ## 5. Known open items at the time of writing
 
 - Golden digest mismatch in `test_runtime_assessment_commit.py` (W4).
