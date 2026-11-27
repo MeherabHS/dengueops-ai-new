@@ -80,3 +80,19 @@ def test_altered_manifest_is_refused(tmp_path, monkeypatch):
     finally:
         monkeypatch.undo()
         pm.load_policy_manifest.cache_clear()
+
+
+def test_engine_documents_match_the_manifest():
+    engine = pm.load_policy_manifest()["engine"]
+    for key in ("contract_schema", "registry_schema"):
+        assert _normalized(ROOT / engine[key]["file"]) == engine[key]["document_sha256"]
+    for contract_id, entry in engine["contracts"].items():
+        document = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
+        assert document["contract_id"] == contract_id
+        assert document["contract_sha256"] == entry["contract_sha256"]
+        assert _normalized(ROOT / entry["file"]) == entry["document_sha256"]
+    for version, entry in engine["registries"].items():
+        document = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
+        assert document["registry_version"] == version and document["registry_sha256"] == entry["registry_sha256"]
+        assert _normalized(ROOT / entry["file"]) == entry["document_sha256"]
+    assert set(engine["runtime_contracts"]) <= set(engine["contracts"])

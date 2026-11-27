@@ -348,5 +348,46 @@
       "registry_version": "p2-v2",
       "feature_order_sha256": "aeccbe517da452e1132f08c02599418523fb003280b11ff9cda66cfb3aa55a85"
     }
+  },
+  "engine": {
+    "contract_schema": {
+      "file": "config/engine/dataset_contract.schema.json",
+      "document_sha256": "e02224d11f73ad25bd63756eb77517ab62706750292c3a7186170ceb94ab328c"
+    },
+    "registry_schema": {
+      "file": "config/engine/candidate_registry.schema.json",
+      "document_sha256": "ef7e45ac4a69de4ab8b2ea6f0551f52da10093783ef10caa3de0d887b2de98bf"
+    },
+    "contracts": {
+      "dhaka_division_dghs_weekly": {
+        "file": "config/engine/contract_dhaka_division_dghs_weekly.json",
+        "version": "dc-v1",
+        "contract_sha256": "564f421ac8dc37268eccbe12d86d5bdbdfbd03024292e346c8c70e2d7a3e7c55",
+        "document_sha256": "7ce5ab3894158bed7724a9448d8cfb130c14389c32f6be758dea430af8da2018",
+        "adapter": "dengueops_canonical",
+        "geography_id": "BGD-DHAKA-DIVISION",
+        "frequency": "weekly"
+      },
+      "opendengue_bgd_national_monthly": {
+        "file": "config/engine/contract_opendengue_bgd_national_monthly.json",
+        "version": "dc-v1",
+        "contract_sha256": "3e9d0033676740a6ce02395a27b034317e4965fc89edfff19f07004d9d2987fd",
+        "document_sha256": "9df77d0d3b71e4261a078f1276580bc03b99e52102c4022e73785d66568c2eb6",
+        "adapter": "opendengue_v1_3",
+        "geography_id": "BGD",
+        "frequency": "monthly"
+      }
+    },
+    "registries": {
+      "e1": {
+        "file": "config/engine/candidate_registry_e1.json",
+        "registry_sha256": "56a1230cc5ddfef1577a17ca2bc8ad30a6f465f247d7b1208a4278d73fee82ef",
+        "document_sha256": "764c803529a523fb632ea3dd8e48524cc1a42ebcab74a461a55939b26cb2eabb"
+      }
+    },
+    "current_registry": "e1",
+    "runtime_contracts": [
+      "dhaka_division_dghs_weekly"
+    ]
   }
 }

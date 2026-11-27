@@ -7,6 +7,7 @@ import ApprovedForecastPanel from "./ApprovedForecastPanel";
 import ApprovalPanel from "./ApprovalPanel";
 import DatasetUploadPanel from "./DatasetUploadPanel";
 import DatasetValidationSummary from "./DatasetValidationSummary";
+import EngineAssessmentStarter from "./EngineAssessmentStarter";
 import ForecastRunStepper from "./ForecastRunStepper";
 import ModelAssignmentPanel from "./ModelAssignmentPanel";
 import ModelSuitabilitySummary from "./ModelSuitabilitySummary";
@@ -484,6 +485,7 @@ export default function ForecastRunWorkflow({ entryIntent = "resume" }: { entryI
 
       {state.step === "ranking" ? <div className="space-y-5">
         <ModelSuitabilitySummary assessment={state.assessment} />
+        {state.workspaceId && state.serverValidation.status === "ready" ? <EngineAssessmentStarter workspaceId={state.workspaceId} validationRecordSha256={state.serverValidation.response.validationRecordSha256} /> : null}
         {state.assessment ? <p className="text-sm text-ink-muted">Full committed evidence for this assessment: <Link className="font-semibold text-accent underline" href={`/validation?assessmentId=${state.assessment.assessmentId}`}>open in Evidence</Link>.</p> : null}
         <div className="flex justify-end"><Button disabled={!state.assessment?.technicalWinnerModelId || !decisionPolicyAvailable} onClick={() => update((current) => ({ ...current, step: "decision" }))}>Review governed decision</Button></div>
       </div> : null}
