@@ -1,5 +1,5 @@
 {
-  "registryVersion": "s-v2",
+  "registryVersion": "s-v3",
   "createdAt": "2026-11-28",
   "purpose": "Records the published scientific basis (or its absence) for every formula in config/formulas.json and every forecasting/evaluation method used by the engine. config/formulas.json is byte-pinned by governed policies and is not edited; this registry complements it.",
   "verificationNote": "Sources were identified by web search on 2026-11-27. 'web_summary_only' means the full text has not yet been read; such entries must be verified against the full text before being cited in a publication.",
@@ -538,6 +538,18 @@
       "basis": "ARMA errors with Fourier seasonal terms for long seasonal periods (Hyndman & Athanasopoulos, Forecasting: Principles and Practice, 2nd ed., section 9.5). The engine's SARIMAX statistical reference.",
       "sources": [
         "https://otexts.com/fpp2/dhr.html"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.DRIFT.PSI",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Population Stability Index as a descriptive distribution-shift measure. Its statistical properties depend on bins and sample sizes, and conventional thresholds (0.1/0.25) are arbitrary rules of thumb (Yurdakul 2018; Yurdakul & Naranjo, J Risk Model Validation). The measure itself is standard; no threshold is used to make claims or trigger actions.",
+      "sources": [
+        "https://scholarworks.wmich.edu/dissertations/3208/",
+        "https://www.risk.net/journal-of-risk-model-validation/7725371/statistical-properties-of-the-population-stability-index"
       ],
       "verification": "web_summary_only"
     }

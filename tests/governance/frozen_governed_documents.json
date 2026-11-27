@@ -189,6 +189,10 @@
     {
       "path": "config/engine/search_policy_a1.json",
       "sha256": "98c02c241ffc225bab28685160dcdc363a893383d250bcaa0310f5d9ca65a516"
+    },
+    {
+      "path": "config/engine/forecast_decision_policy_ed1.json",
+      "sha256": "0bb4cae86ae88f3141a31f579f1a89467bed6af0149fc46347a34b6b2508f636"
     }
   ],
   "hashing": "SHA-256 of file bytes with CRLF normalized to LF (git storage form)."
