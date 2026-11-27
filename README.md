@@ -1,393 +1,300 @@
 # DengueOps AI
 
-DengueOps AI is a governed dengue forecasting and preparedness research platform for Dhaka South. It combines a Next.js application with a separately supervised Python analytics worker, content-bound committed runtime evidence, model lifecycle controls, Community-facing read APIs, and protected vector-surveillance intake.
+**Governed AutoML for dengue forecasting.** DengueOps AI forecasts weekly dengue hospitalizations for Dhaka Division, Bangladesh, two weeks ahead. It compares 13 forecasting models and tunes them automatically, then proves the chosen model beats simple rules. A public-health officer approves the model before any forecast is issued. Every rule it follows lives in versioned, fingerprinted files, and every result is recorded once and re-verified before it is shown.
 
 > [!CAUTION]
-> DengueOps AI is a research and capability-demonstration system. The bundled Dhaka South dashboard and all forecasting, monitoring and preparedness workflows use deterministic synthetic data. Since assessment policy `p2-v4`, **Dataset Assessment** accepts real retrospective DGHS surveillance for Dhaka Division (2022–2026), and decision policy `p2-v4` lets a Super User record which model they select on that evidence. No forecast is authorized from real data. This is a software scope extension, not empirical validation. The system is not locally calibrated, epidemiologically validated, hospital-approved, or authorized for clinical care, official public-health action, or automatic resource allocation.
+> DengueOps AI is a research system. Forecasts come from retrospective DGHS surveillance and are advisory: they are not clinical guidance and must be reviewed by qualified public-health staff. The preparedness page is a planning scenario, not an instruction, and parts of its hospital data are synthetic because hospital data are not public.
 
-## What is included
+<p align="center"><img src="docs/screenshots/assessment.png" alt="Assessment summary: the approved forecast with its uncertainty range, and how the model did on past weeks" width="900"></p>
 
-- A two-week dengue case forecasting workflow.
-- CSV validation in isolated runtime workspaces.
-- Governed comparison of 11 frozen candidate models.
-- Commit-once, hash-bound assessment, decision, authorization, forecast, monitoring, degradation, and lifecycle evidence.
-- Exact-current runtime authority with hash-bound commits and pointers.
-- Operational preparedness and hospital-inventory projections.
-- Super User authentication and protected operational routes.
-- Scoped Community read and vector-submit APIs.
-- Raster-only vector image intake with bounded storage outside `public/`.
-- A file-backed queue consumed by exactly one long-lived analytics worker.
-- A PM2 ecosystem definition for independently supervised web and worker processes.
+| | |
+| --- | --- |
+| **Contents** | [What it does](#what-it-does) · [Screenshots](#screenshots) · [System architecture](#system-architecture) · [Results](#results-on-real-dhaka-data) · [Nothing hardcoded](#nothing-in-the-engine-is-hardcoded) · [Preparedness](#preparedness-scenario) · [Getting started](#getting-started) · [Tests](#tests) · [Data sources](#data-sources) |
+| **Stack** | Next.js 16 · React 19 · TypeScript · Tailwind 4 · Recharts · Python 3.12 · pandas · scikit-learn · statsmodels · JSON Schema |
+| **Data** | DGHS weekly admissions, Dhaka Division 2022–2026 · OpenDengue V1.3 · NASA POWER climate |
 
-## System boundary
+## What it does
 
-The product separates bundled demonstration evidence from mutable runtime evidence:
+1. **Upload.** An analyst uploads weekly dengue admissions and weekly climate (rainfall, temperature, humidity) as CSV files.
+2. **Check.** The *validation engine* checks the files against a versioned **dataset contract**: columns, calendar (weeks 1–53), place, value ranges and enough history. Every problem comes back in plain language.
+3. **Compare and tune.** Thirteen models, from "same as last week" to tree ensembles and a seasonal time-series model, forecast past weeks using only data that existed at the time. A seeded, nested **AutoML search** tunes each model on earlier weeks and tests it on later weeks it never saw.
+4. **Prove it.** Diebold–Mariano tests (Harvey–Leybourne–Newbold correction, Holm-adjusted) show whether the best model is really better than the others and than simple rules.
+5. **A person approves.** The result is a *proposal*. A signed-in officer approves it or an alternative, and each approval issues exactly one forecast with 50% and 90% ranges.
+6. **Check against reality.** When newer data arrive, the forecast is scored, revisions to past weeks are listed and input drift is described.
+7. **Plan.** The preparedness page turns the approved forecast into a bed-occupancy planning scenario (Little's law) with every number sourced.
 
-```text
-Governed policies and schemas
-          |
-          +--> Bundled synthetic pipeline --> data/ --> public dashboard
-          |
-          +--> Runtime API --> isolated workspace / file-backed queue
-                                  |
-                                  v
-                         Python runtime worker
-                                  |
-                                  v
-                  hash-bound commits and verified pointers
-                                  |
-                                  +--> Super User workflows
-                                  +--> curated Community read model
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="Home page"><br><b>Home.</b> The main message, four steps and why to trust it.</td>
+    <td width="50%"><img src="docs/screenshots/forecasting.png" alt="Forecasting upload"><br><b>Forecasting.</b> Guided upload; the required columns come from the dataset contract.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/assessment.png" alt="Assessment summary"><br><b>Evidence: summary.</b> The approved forecast with 50%/90% ranges and how the model did on past weeks, with captions written from each run's numbers.</td>
+    <td><img src="docs/screenshots/model-card.png" alt="Model detail card"><br><b>Model card.</b> Click any model: accuracy on unseen weeks, its own backtest, and how it was tuned.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/tuning.png" alt="Tuning page"><br><b>Tuning (view only).</b> How the AutoML search works, every hyperparameter and range, and how tuning is kept honest.</td>
+    <td><img src="docs/screenshots/overview-dark.png" alt="Overview in dark mode"><br><b>Overview, dark theme.</b> The latest approved forecast for everyone.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/preparedness.png" alt="Preparedness scenario"><br><b>Preparedness.</b> Expected occupied beds (Little's law) against listed dengue beds.</td>
+    <td><img src="docs/screenshots/preparedness-hospitals.png" alt="Preparedness hospitals"><br><b>Hospitals.</b> DGHS dengue designations and bed counts, each with its source; synthetic values labelled.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/validation-engine.png" alt="Validation engine methodology"><br><b>Methodology: validation engine.</b> Three layers, each from the dataset contract.</td>
+    <td><img src="docs/screenshots/governance.png" alt="Governance engine methodology"><br><b>Methodology: governance engine.</b> Rules as data, fingerprints, fail-closed, guardrails.</td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/phone.png" alt="Phone layout" width="260"><br><b>Phone layout.</b> Every page works at 390 px.</td>
+  </tr>
+</table>
+
+## Results on real Dhaka data
+
+Weekly hospitalized dengue cases for Dhaka Division (including Dhaka city), 2022–2026: 249 weeks, of which 107 are unseen test weeks. An average week had about 1,247 admissions.
+
+| Model | Average error (cases/week) | Compared with the best |
+| --- | ---: | --- |
+| Gradient boosting, tuned (proposed) | **218** | lowest average error |
+| Random forest, tuned | 228 | not significantly worse |
+| Poisson regression | 233 | not significantly worse; simplest such model |
+| Same as last week (baseline) | 359 | significantly worse in the baseline test (p = 0.023) |
+| Same week last year (baseline) | 594 | significantly worse (p = 0.018) |
+| Recent 4-week average (baseline) | 595 | significantly worse (p ≤ 0.008) |
+
+- The proposed model is significantly better than all three simple rules, with 39% less error than repeating last week.
+- Across all 21 model variants, 20 are not significantly worse, so a person chooses. The app points out the simplest adequate model.
+- The 90% range contained the real count in 81% of unseen weeks: the ranges are somewhat too narrow, and the app says so.
+- In a retrospective check, with data cut four weeks earlier, the approved model forecast 4,822 admissions for the week of 21 September 2026; DGHS later reported 4,698, inside the 90% range. That is one week, an illustration rather than proof. Prospective testing is the next step.
+
+## System architecture
+
+<p align="center"><img src="docs/screenshots/architecture.png" alt="DengueOps AI system architecture" width="900"></p>
+
+```mermaid
+flowchart LR
+  A[Weekly cases + climate CSV] --> B[Web app: upload]
+  B --> C[Validation engine<br/>dataset contract]
+  C --> D[Forecasting engine<br/>13 models, rolling origin]
+  D --> E[AutoML search<br/>nested, seeded]
+  E --> F[(Evidence store<br/>write once, SHA-256)]
+  F --> G[Officer approves<br/>one model]
+  G --> H[One forecast + ranges]
+  H --> I[Monitoring<br/>outcome, revisions, drift]
+  H --> J[Preparedness scenario<br/>Little's law]
+  P[[Governance engine: versioned, fingerprinted policy files]] -.-> C & D & E & G & J
 ```
 
-The browser never chooses model parameters, filesystem paths, authority hashes, or deployment policy. Runtime jobs become current only after their artifacts and commit bindings pass verification.
+| Component | Technology | Responsibility | Key code |
+| --- | --- | --- | --- |
+| Web app | Next.js 16 App Router, React 19, TypeScript, Tailwind 4, Recharts | Pages, sign-in, upload, verified reads of every record, approval | `app/`, `components/`, `lib/runtime/` |
+| Validation engine | Python, pandas, JSON Schema | Upload checks driven by the dataset contract; leakage-safe rolling-origin plan | `analytics/runtime_engine_validate.py`, `analytics/engine/contract.py`, `analytics/engine/features.py` |
+| Forecasting engine | scikit-learn, statsmodels, SciPy | 13 candidates on one plan; MAE, RMSE, WIS, coverage; Diebold–Mariano tests | `analytics/engine/assess.py`, `candidates.py`, `scoring.py` |
+| AutoML search | Seeded random search, nested rolling origin | Tunes on earlier weeks, reports on unseen weeks; proposal plus evidence card | `analytics/engine/automl.py` |
+| Forecast and monitoring | Python | One forecast per approval with empirical ranges; outcome, revisions, PSI drift | `analytics/engine/forecast.py`, `analytics/runtime_engine_forecast.py` |
+| Preparedness | TypeScript | Little's law bed scenario from the approved forecast | `lib/runtime/preparedness-scenario.ts` |
+| Governance engine | Versioned JSON policies + schemas, SHA-256 manifest | Declares every rule; fingerprints; fail-closed resolution | `config/engine/`, `config/policy_manifest.json`, `analytics/engine/settings.py` |
+| Evidence store | Files, written once | Assessments, decisions, forecasts, outcomes, each fingerprinted and re-verified | `runtime/` (not in git), `evidence/engine/` |
+| Worker | One long-lived Python process | Takes queued jobs from the file queue | `analytics/runtime_worker.py` |
 
-## Technology
+The web app never analyses data itself; it queues a job and later reads only verified results. The **governance engine** is the set of rules every step runs under:
 
-| Layer | Stack |
+- **Rules are data, not code.** Contracts, model registry, search policy, decision policy and preparedness policy are versioned JSON documents with JSON schemas. A rule is never edited in place; a change is a new version, and earlier results keep the version they used.
+- **Fingerprinted.** A policy manifest lists every rule file and schema with its SHA-256; the manifest's own fingerprint is pinned in the Python and TypeScript code. Editing one byte of any rule is detected.
+- **Fail-closed.** A missing, invalid or altered rule or record stops the step with an explanation. Nothing silently falls back.
+- **Write once, verify on read.** Every validation record, assessment, decision, forecast and outcome is written once, names the fingerprints of what it used, and is re-verified whenever it is read.
+- **People decide.** AutoML proposes; nothing is adopted automatically. Guardrails are executable tests.
+
+### Nothing in the engine is hardcoded
+
+| Setting | Where it is declared |
 | --- | --- |
-| Web | Next.js 16.2.6 App Router, React 19.2, TypeScript 5 |
-| UI | Tailwind CSS 4, Recharts 3, Lucide React |
-| Analytics | Python, NumPy, pandas, SciPy, scikit-learn, statsmodels |
-| Validation | JSON Schema Draft 2020-12, Python `unittest`, Node test runner |
-| Runtime storage | File-backed workspaces/queues, content-bound commits, atomic verified pointers |
-| Production supervision | PM2 with separate web and runtime-worker processes |
+| Columns, place, calendar, value ranges, minimum history, horizon, lags, seasonality | Dataset contract [`dc-v2`](config/engine/contract_dhaka_division_dghs_weekly_dc-v2.json) |
+| Candidate models and defaults; ranking metrics; significance test, loss and multiple-comparison correction | Model registry [`e2`](config/engine/candidate_registry_e2.json) |
+| Tuning ranges, budget, seed, nested plan, selection metric | Search policy [`a2`](config/engine/search_policy_a2.json) |
+| Who may approve, acknowledgement, one forecast per decision, interval method, data scope | Decision policy [`ed1`](config/engine/forecast_decision_policy_ed1.json) + [schema](config/engine/forecast_decision_policy.schema.json) |
+| Length of stay, city and government shares, hospitals, bed sources | Preparedness policy [`pp1`](config/engine/preparedness_policy_pp1.json) |
 
-## Requirements
+A policy can only choose methods the code implements; an unknown method stops the system. The repository includes the proofs:
 
-- Node.js 20.9 or newer
-- npm
-- Python 3.12 (reference environment; `.python-version`). The pinned pandas 2.2.2 has no Python 3.13 wheel.
-- A Python virtual environment
+- [`analytics/engine/equivalence.py`](analytics/engine/equivalence.py) shows the declared (v2) settings reproduce the earlier results exactly, AutoML included, on the real Dhaka series and on OpenDengue.
+- [`tests/test_engine_no_hardcoding.py`](tests/test_engine_no_hardcoding.py) forbids place or source names in engine code. Its transfer test runs a different place, a monthly calendar and other column names with only a new contract.
 
-Install the dependencies:
+### Preparedness scenario
+
+**Occupied beds = (weekly admissions ÷ 7) × average length of stay** (Little's law). The inputs are:
+
+- **Length of stay:** 3, 5 and 7 days. The central value comes from a Dhaka Medical College Hospital study (mean 4.9 days, PLoS NTD 2022), and the upper value from severe cases (6.45 days).
+- **City share:** 0.657, used before comparing with Dhaka city public hospitals. It is labelled an unverified assumption until a DGHS release is cited.
+- **Government-hospital share:** 0.74, from a dated DGHS report.
+- **Dengue beds:** reported where they exist (Mugda 300, DNCC 500), with their source and confidence. Remaining beds are labelled synthetic.
+- **DGHS designations:** dengue-dedicated hospitals from 2021 and 2023.
+
+No directives, priority rankings or supply figures are produced. See the [scope record](docs/PREPAREDNESS_SCENARIO_SCOPE.md).
+
+## Pages
+
+| Page | What it shows |
+| --- | --- |
+| `/` | What DengueOps AI does |
+| `/dashboard` | Overview: the latest approved forecast with its chart and outcome |
+| `/forecast` | Upload, check, assess, approve and monitor (sign-in required) |
+| `/validation` | Evidence: assessment summary, models (click one for its card), tuning, drivers, method |
+| `/preparedness` | Bed-occupancy planning scenario with sources |
+| `/tuning` | View-only: every model's hyperparameters, ranges and how tuning is kept honest |
+| `/methodology` | Architecture, validation and governance engines, data, models, results, limitations |
+| `/assumptions`, `/ethics`, `/about` | Boundaries of use |
+| `/archive` | The earlier prototype workflows, kept for reproducibility |
+
+The light and dark themes follow the system setting or a toggle.
+
+**Public API:** `GET /api/public/latest-forecast` returns the latest approved forecast without approver details. Set `DENGUEOPS_PUBLIC_FORECAST=off` to disable it. The Community read and vector-submission APIs are described in [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md).
+
+## Getting started
+
+### Requirements
+
+- Node.js 20.9 or newer, and npm
+- Python 3.12 (see `.python-version`; pinned pandas has no 3.13 wheel)
 
 ```bash
 npm ci
 python -m venv .venv
-```
-
-Activate the virtual environment and install Python packages:
-
-```bash
-# Linux
-source .venv/bin/activate
-python -m pip install --upgrade pip
+# Linux:   source .venv/bin/activate
+# Windows: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-lock.txt
 ```
+
+`requirements-lock.txt` pins the exact versions the regression suite passed on; reproducible evidence hashes are guaranteed only on that environment.
+
+### Configure
+
+Put local values in an ignored `.env.local`; never commit credentials.
+
+| Variable | Purpose |
+| --- | --- |
+| `DENGUEOPS_RUNTIME_ROOT` | Absolute path for runtime records, outside `data/` |
+| `DENGUEOPS_PYTHON_EXECUTABLE` | Absolute path to the virtual-environment Python |
+| `PYTHONDONTWRITEBYTECODE` | `1` |
+| `DENGUEOPS_SUPER_USER_USERNAME` / `DENGUEOPS_SUPER_USER_PASSWORD_HASH` | Sign-in name and scrypt hash (never a plaintext password) |
+| `DENGUEOPS_SESSION_SECRET` | Random secret, at least 32 characters |
+| `DENGUEOPS_COMMUNITY_READ_API_KEY` / `DENGUEOPS_VECTOR_SUBMIT_API_KEY` | Two different API credentials, at least 16 characters |
+| `DENGUEOPS_COMMUNITY_UPLOAD_ROOT` | Private upload path outside `public/` |
+| `DENGUEOPS_DEFAULT_DEPLOYMENT_ID` | Optional; inferred when exactly one deployment profile exists |
+
+Timeouts and size limits (`DENGUEOPS_MAX_UPLOAD_BYTES`, `DENGUEOPS_VALIDATION_TIMEOUT_MS`, `DENGUEOPS_ASSESSMENT_TIMEOUT_SECONDS` and others) have safe defaults; see [`lib/runtime/config.ts`](lib/runtime/config.ts).
+
+### Run
+
+The web app and the worker are separate processes sharing one runtime root.
 
 ```powershell
 # Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements-lock.txt
-```
-
-`requirements-lock.txt` pins the exact versions the full regression passed on. Governed golden hashes are only guaranteed reproducible on that environment; `requirements.txt` lists the direct dependencies.
-
-## Configuration
-
-Keep local values in an ignored `.env.local`. Production values must be supplied through a restrictive server-side environment or secret store. Never commit credentials.
-
-### Required operational values
-
-| Variable | Requirement |
-| --- | --- |
-| `DENGUEOPS_RUNTIME_ROOT` | Absolute path outside the governed `data/` tree |
-| `DENGUEOPS_PYTHON_EXECUTABLE` | Absolute path to the approved virtual-environment interpreter; no PATH fallback |
-| `PYTHONDONTWRITEBYTECODE` | Set to `1` for runtime and release execution |
-| `DENGUEOPS_SUPER_USER_USERNAME` | Super User sign-in name |
-| `DENGUEOPS_SUPER_USER_PASSWORD_HASH` | Governed scrypt hash, never a plaintext password |
-| `DENGUEOPS_SESSION_SECRET` | Random secret of at least 32 characters |
-| `DENGUEOPS_COMMUNITY_READ_API_KEY` | Community read credential of at least 16 characters |
-| `DENGUEOPS_VECTOR_SUBMIT_API_KEY` | Distinct vector-submit credential of at least 16 characters |
-| `DENGUEOPS_COMMUNITY_UPLOAD_ROOT` | Absolute private upload path outside `public/` |
-
-The Community credentials must be different. Identical, missing, or undersized keys fail closed.
-
-### Optional runtime controls
-
-| Variable | Default | Purpose |
-| --- | ---: | --- |
-| `DENGUEOPS_DEFAULT_DEPLOYMENT_ID` | `dhaka_south` | Active deployment |
-| `DENGUEOPS_MAX_UPLOAD_BYTES` | `10485760` | Maximum bytes per CSV |
-| `DENGUEOPS_VECTOR_IMAGE_MAX_BYTES` | `8388608` | Maximum vector image bytes |
-| `DENGUEOPS_VALIDATION_TIMEOUT_MS` | `60000` | CSV validation timeout |
-| `DENGUEOPS_QUICK_FORECAST_TIMEOUT_SECONDS` | `600` | Quick Forecast timeout |
-| `DENGUEOPS_ASSESSMENT_TIMEOUT_SECONDS` | `1800` | Assessment timeout |
-| `DENGUEOPS_APPROVED_FORECAST_TIMEOUT_SECONDS` | `600` | Approved forecast timeout |
-| `DENGUEOPS_FORECAST_OUTCOME_TIMEOUT_SECONDS` | `120` | Outcome-processing timeout |
-| `DENGUEOPS_WORKSPACE_MAX_AGE_SECONDS` | `86400` | Maximum accepted workspace age |
-| `DENGUEOPS_DECISION_VALIDITY_SECONDS` | `2592000` | Assessment decision validity |
-| `DENGUEOPS_DECISION_REASON_MAX_LENGTH` | `1000` | Maximum decision-reason length |
-
-Internal decision, monitoring, and lifecycle ingress are disabled by default. When enabled, each requires a distinct server-only credential of at least 16 characters and a bounded operator identifier:
-
-- `DENGUEOPS_INTERNAL_DECISION_ENABLED`
-- `DENGUEOPS_INTERNAL_DECISION_SECRET`
-- `DENGUEOPS_INTERNAL_OPERATOR_ID`
-- `DENGUEOPS_INTERNAL_MONITORING_ENABLED`
-- `DENGUEOPS_INTERNAL_MONITORING_SECRET`
-- `DENGUEOPS_INTERNAL_MONITORING_OPERATOR_ID`
-- `DENGUEOPS_INTERNAL_MODEL_LIFECYCLE_ENABLED`
-- `DENGUEOPS_INTERNAL_MODEL_LIFECYCLE_SECRET`
-- `DENGUEOPS_INTERNAL_MODEL_LIFECYCLE_OPERATOR_ID`
-
-## Run locally
-
-The web application and analytics worker are separate processes and must share the same runtime root.
-
-PowerShell:
-
-```powershell
 New-Item -ItemType Directory -Force -Path '.\runtime' | Out-Null
 $env:DENGUEOPS_RUNTIME_ROOT = (Resolve-Path '.\runtime')
 $env:DENGUEOPS_PYTHON_EXECUTABLE = (Resolve-Path '.\.venv\Scripts\python.exe')
 $env:PYTHONDONTWRITEBYTECODE = '1'
-
-# Terminal 1
-npm run dev
-
-# Terminal 2
-npm run runtime:worker
+npm run dev               # terminal 1
+npm run runtime:worker    # terminal 2
 ```
 
-Linux:
-
 ```bash
+# Linux
 mkdir -p runtime
-export DENGUEOPS_RUNTIME_ROOT="$(pwd)/runtime"
-export DENGUEOPS_PYTHON_EXECUTABLE="$(pwd)/.venv/bin/python"
-export PYTHONDONTWRITEBYTECODE=1
-
-# Terminal 1
-npm run dev
-
-# Terminal 2
-npm run runtime:worker
+export DENGUEOPS_RUNTIME_ROOT="$(pwd)/runtime" DENGUEOPS_PYTHON_EXECUTABLE="$(pwd)/.venv/bin/python" PYTHONDONTWRITEBYTECODE=1
+npm run dev               # terminal 1
+npm run runtime:worker    # terminal 2
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open <http://localhost:3000>, sign in, and go to **Forecasting**. The upload screen lists the columns the current dataset contract needs.
 
-The launcher refuses missing or relative Python paths. For a bounded development check that consumes at most one queued job:
+## Tests
 
 ```bash
-"$DENGUEOPS_PYTHON_EXECUTABLE" analytics/runtime_worker.py --once
-```
+# Python (from the 3.12 virtual environment)
+python -m pytest tests -q -n 6 --dist=loadfile
 
-## Main workflows
-
-### Quick Forecast
-
-Validates an uploaded dengue/climate dataset against the current deployment and model authority, then queues a governed forecast. The web layer publishes no result until the worker commits an internally consistent artifact set.
-
-### Dataset Assessment
-
-Evaluates every current registry candidate on one precommitted rolling-origin plan. The current registry contains two comparison baselines and nine selectable learned models. Assessment evidence does not change the active model by itself.
-
-#### Real-data assessment (policy `p2-v4`)
-
-The current assessment policy accepts real retrospective DGHS dengue surveillance for Dhaka Division (`BGD-DHAKA-DIVISION`, 2022–2026) with NASA POWER climate covariates. Fold, candidate, comparison and recommendation rules are unchanged from `p2-v3`, which is archived in `config/deployments/dhaka_south/assessment_policy_p2-v3.json`. Known data limitations:
-
-- Observations are revised retrospective values, not historical reporting vintages.
-- 2022–2023 cases come from a public compilation of DGHS reports.
-- Climate uses a single NASA POWER point for the division.
-- The July 2024 reporting gap is not filled; approximated rows remain prohibited and contiguous-history checks still apply.
-
-#### Data sources in this repository
-
-- `evidence/engine/dhaka_division_dghs_weekly_*.json` contain weekly hospitalized dengue counts for Dhaka Division (including Dhaka city), 2022–2026, as used in the committed engine evidence. They are compiled from publicly released DGHS daily dengue reports (Directorate General of Health Services, Bangladesh); 2022–2023 come from a public compilation of those reports (the same figures appear in the public Kaggle DGHS division dataset). Credit DGHS when reusing them; DGHS remains the authoritative source.
-- `evidence/engine/opendengue_bgd_national_monthly_*.json` and `data/opendengue_bangladesh_raw.csv` use OpenDengue V1.3 (Clarke et al., *Scientific Data* 2024), CC BY 4.0.
-- Climate covariates come from NASA POWER.
-- Hospital bed figures used by the preparedness scenario cite their sources in `config/engine/preparedness_policy_pp1.json`; values not publicly reported are labelled synthetic.
-
-A `p2-v4` assessment may receive a **model-selection decision** under decision policy `p2-v4` (approve the technical winner or an eligible non-winner, with the usual acknowledgements). That decision creates no forecast authorization: approved forecasts, Quick Forecast, lifecycle promotion and monitoring still refuse real-data evidence. See the [assessment scope record](docs/ASSESSMENT_P2_V4_SCOPE.md), [decision scope record](docs/DECISION_P2_V4_SCOPE.md) and [implementation report](docs/ASSESSMENT_P2_V4_REPORT.md).
-
-### Decision and approved forecast
-
-A Super User or explicitly enabled trusted service may record a bounded decision against a committed assessment. An approval reserves a one-run authorization; it does not silently adopt a deployment-wide model.
-
-### Monitoring, degradation, and lifecycle
-
-Observed outcomes, monitoring summaries, degradation evidence, and lifecycle decisions are stored as separate content-bound committed evidence families. Current pointers are version-aware and fail closed on tampering or stale authority.
-
-### Operational preparedness
-
-Preparedness publication binds the current forecast, governed formulas, hospital inventory, and planning policy. Qualification preparedness and current operational preparedness remain distinct.
-
-Zone-level planning outputs include an Experimental Growth Score, used only as a provisional analytical indicator. The Experimental Growth Score and related planning-priority outputs are not a probability or validated risk score, and are not institution-approved for clinical or operational decision-making.
-
-Repository-local formula status `approved` means internally activated/governed active. It does not mean hospital, institutional, regulatory, or clinical approval; governed identifiers remain unchanged for evidence compatibility.
-
-### Community and vector surveillance
-
-- Community read access uses a dedicated bearer credential.
-- Vector submission uses a different bearer credential and a lower rate limit.
-- JPEG, PNG, and WebP are accepted only when MIME and magic bytes agree.
-- SVG and arbitrary bytes are rejected.
-- Uploads use server-generated UUID paths, bounded metadata, `0700` directories, and `0600` files.
-- Images remain outside `public/` and are retrieved only through an authenticated, `nosniff` response.
-
-## Routes
-
-| Route | Access | Purpose |
-| --- | --- | --- |
-| `/` | Public | Project overview |
-| `/dashboard` | Public curated view | Latest verified operational summary |
-| `/forecast` | Super User | Upload, Quick Forecast, assessment, and approval workflow |
-| `/validation` | Super User | Validation, comparison, monitoring, and lifecycle evidence |
-| `/vector-surveillance` | Super User | Protected vector submission review |
-| `/preparedness` | Public curated view | Preparedness presentation |
-| `/methodology` | Public | Methods and governance |
-| `/assumptions` | Public | Assumptions and limitations |
-| `/ethics` | Public | Responsible-use boundaries |
-| `/sign-in` | Public | Super User authentication |
-
-Versioned integration endpoints:
-
-| Method and route | Credential | Purpose |
-| --- | --- | --- |
-| `GET /api/community/v1/current` | Community read bearer | Curated current forecast and preparedness |
-| `POST /api/community/v1/vector-submissions` | Vector-submit bearer | Raster evidence intake |
-| `GET /api/vector-surveillance/submissions` | Super User session | Protected submission listing |
-| `GET /api/vector-surveillance/submissions/:id/image` | Super User session | Protected image retrieval |
-| `PATCH /api/vector-surveillance/submissions/:id` | Super User session + same origin | Exclude evidence from analysis |
-| `DELETE /api/vector-surveillance/submissions/:id` | Super User session + same origin | Confirmed permanent deletion with tombstone |
-
-Deprecated temporary compatibility routes remain at `GET /api/community/forecast/current`, `GET /api/community/dashboard`, and `GET /api/community/hospitals`. `/api/community/v1/...` is the preferred integration contract. No compatibility route is removed in this phase; retirement requires dependency verification and client migration, with no fixed date.
-
-Vector image intake uses `multipart/form-data`. The image field is `image`; optional evidence fields are `latitude`, `longitude`, `locationAccuracyM`, `capturedAt`, `note`, and `clientSubmissionId`. Latitude and longitude must be supplied together as finite JSON-format decimal numbers within valid coordinate bounds. `locationAccuracyM`, when supplied, must be finite and nonnegative. `capturedAt`, when supplied, must be an ISO-8601 timestamp with a timezone.
-
-`clientSubmissionId` is a UUID generated once when the mobile app creates its local logical report. The app must persist it with the queued report and reuse it across timeout retries, background synchronization, and app restarts. Repeating the same evidence with that UUID returns the original receipt; reusing it for different evidence returns `409 idempotency_conflict`. It is temporarily optional for compatibility with clients deployed before this contract, but submissions without it are analytically marked `legacy_unverified` and are not retry-deduplicated.
-
-Super Users may exclude a submission from analytical eligibility while retaining its image and commit-once intake metadata. Permanent deletion is a governed exception: it requires an explicit reason and confirmation, removes active image and metadata files, and retains only a minimal private tombstone. A later retry carrying the deleted `clientSubmissionId` receives `410 submission_deleted`; tombstones contain no coordinates, image, or original note.
-
-Runtime evidence integrity uses SHA-256 bindings, schemas, commit records, and verified pointers. Some run and assessment bundles also receive read-only filesystem permissions; assignment publication has different permission treatment. These controls are not universal physical WORM storage and do not prevent governed vector deletion.
-
-Runtime mutation routes require a valid Super User session and same-origin request unless an explicitly enabled, distinct trusted-service credential applies.
-
-## Tests and release checks
-
-Python regression:
-
-```powershell
-$env:PYTHONDONTWRITEBYTECODE = '1'
-python -m pytest tests -q -n 4 --dist=loadfile   # from the activated 3.12 reference venv
-```
-
-Fast guardrail tier (under one second; run on every commit). It fails if any module other than the lifecycle commit can write the model-assignment pointer, if a frozen governed document is edited, or if vector classification appears without a labelled dataset:
-
-```bash
+# Fast guardrails (under a second)
 python -m pytest tests/test_guardrail_invariants.py -q
-```
 
-Focused route tests:
-
-```bash
-npm run test:runtime-routes
-```
-
-Type, lint, and production build:
-
-```bash
-npm run typecheck   # generates Next route types, then runs tsc --noEmit
-npm run lint
-npm run build
-```
-
-The complete Node regression contains server-only and general test partitions. Run the four server-only files with the React Server condition:
-
-```bash
+# Node: server-only files need the React Server condition
 node --conditions=react-server --import=tsx --test --test-concurrency=1 \
-  tests/product_v2_cross_version_routing.test.mjs \
-  tests/runtime_active_model_resolver.test.mjs \
-  tests/runtime_degradation_cross_version.test.mjs \
-  tests/request_body_security.test.mjs
+  tests/product_v2_cross_version_routing.test.mjs tests/runtime_active_model_resolver.test.mjs \
+  tests/runtime_degradation_cross_version.test.mjs tests/request_body_security.test.mjs \
+  tests/preparedness_scenario.test.mjs
+# then every other tests/*.test.mjs with: node --import=tsx --test --test-concurrency=1
+
+npm run typecheck && npm run lint && npm run build
 ```
 
-Run every other `tests/*.test.mjs` file serially with `node --import=tsx --test --test-concurrency=1`. Do not apply the React Server condition globally because several client contracts intentionally run without it.
+On Windows, two legacy quick-forecast tests can hit a file lock under parallel workers; they pass when run alone.
 
-## Production with PM2
+## Production
 
-Production requires two independently supervised processes:
-
-1. `dengueops-web`
-2. `dengueops-runtime-worker`
-
-The committed [`ecosystem.config.cjs`](ecosystem.config.cjs) pins each process to one PM2 fork instance, enables restart supervision, binds Next.js to `127.0.0.1`, and passes the explicit Python/runtime environment to the worker.
-
-Before starting PM2:
+Run two supervised processes with PM2 ([`ecosystem.config.cjs`](ecosystem.config.cjs)): `dengueops-web`, bound to `127.0.0.1` behind a reverse proxy, and `dengueops-runtime-worker`.
 
 ```bash
-export DENGUEOPS_PYTHON_EXECUTABLE=/absolute/path/to/venv/bin/python
-export DENGUEOPS_RUNTIME_ROOT=/absolute/private/runtime/path
-export DENGUEOPS_COMMUNITY_UPLOAD_ROOT=/absolute/private/upload/path
-export DENGUEOPS_WEB_PORT=3000
-
+export DENGUEOPS_PYTHON_EXECUTABLE=/abs/venv/bin/python DENGUEOPS_RUNTIME_ROOT=/abs/runtime DENGUEOPS_COMMUNITY_UPLOAD_ROOT=/abs/uploads
 "$DENGUEOPS_PYTHON_EXECUTABLE" -c "import numpy, pandas, scipy, sklearn, statsmodels, jsonschema"
-npm ci
-npm run build
-pm2 start ecosystem.config.cjs
-pm2 status
-pm2 save
+npm ci && npm run build && pm2 start ecosystem.config.cjs && pm2 save
 ```
 
-Inspect the existing PM2 owner and installation before configuring startup. Review the command produced by `pm2 startup` before running it with elevated privileges. On a multi-site server, do not change global firewall, SSH, Fail2ban, aaPanel, OpenResty, or Nginx settings until unrelated services and ownership are understood.
+Before calling a deployment ready, confirm:
 
-Production acceptance requires evidence that:
+- Both processes survive a restart and a reboot.
+- The runtime and upload roots are private to the service user.
+- Logs contain no credentials.
+- TLS, proxy limits and rollback pass smoke tests.
 
-- one web process and one worker are online without an SSH session;
-- the worker auto-restarts after a controlled crash and does not crash-loop;
-- PM2 restores both processes after reboot or its startup integration is structurally verified;
-- the internal Node port is reachable only through the reverse proxy;
-- runtime and upload roots are owned by the service user and are not world-writable;
-- the selected virtual environment imports all required analytics dependencies;
-- the idle worker does not hold `analytics.lock`;
-- logs are bounded and contain no credentials;
-- TLS, proxy limits, rollback, current runtime authority, Community API, and vector upload all pass production smoke tests.
+## Security
 
-Passing tests and `next build` alone does not make the deployment production-ready.
+- Super User passwords use a fixed scrypt contract with timing-safe comparison.
+- Sessions are HMAC-signed with `HttpOnly`, `SameSite=Strict` and, in production, `Secure` cookies.
+- Mutations require a valid session and a same-origin request.
+- Credentials fail closed; there is no development fallback.
+- Request bodies are read with bounded readers, and runtime paths are containment-checked.
+- Responses carry CSP and other security headers, and public errors are sanitized.
+- Vector images are raster-only, checked by MIME type and magic bytes, and stored outside `public/`.
 
-## Security model
+## Data sources
 
-- Super User passwords are verified with the configured scrypt contract.
-- Sessions are HMAC-signed and use Secure, HttpOnly, SameSite=Strict cookies in production.
-- Mutations enforce same-origin checks where browser sessions apply.
-- Authentication and API credentials fail closed; there is no development fallback.
-- Credential comparisons are timing-safe.
-- Sign-in and Community APIs apply bounded in-memory rate limits; production should add reverse-proxy limits.
-- JSON and multipart bodies are read through application-level bounded readers.
-- Security headers include CSP, nosniff, Referrer-Policy, Permissions-Policy, frame protection, and production HSTS.
-- Runtime and upload paths are containment-checked and kept outside public assets.
-- Public errors are sanitized and correlation identifiers do not reveal credentials or filesystem paths.
+- **Dhaka Division weekly admissions** (`evidence/engine/dhaka_division_dghs_weekly_*.json`) are compiled from publicly released DGHS daily dengue reports (Directorate General of Health Services, Bangladesh). The 2022–2023 weeks come from a public compilation of those reports; the same figures appear in the public Kaggle DGHS division dataset. Credit DGHS when reusing them; DGHS remains the authoritative source.
+- **OpenDengue V1.3** (Clarke et al., *Scientific Data* 2024, CC BY 4.0) supplies the monthly Bangladesh series used to test that the engine generalizes.
+- **NASA POWER** supplies the climate covariates.
+- **Hospital bed figures** cite their sources in the preparedness policy; values that are not public are labelled synthetic.
 
 ## Repository layout
 
 ```text
-app/                  Next.js pages and route handlers
-components/           Dashboard and workflow UI
-lib/auth/             Super User credentials, sessions, and authorization
-lib/community/        Scoped API authentication and vector storage
-lib/http/             Bounded request-body handling
-lib/runtime/          Runtime contracts, readers, stores, and authority resolution
-analytics/            Governed pipeline stages and long-lived worker
-config/               Schemas, registries, policies, and deployment configuration
-data/                 Bundled synthetic evidence and dashboard artifacts
-scripts/              Process launchers
-tests/                Python and Node regression suites
-docs/                 Technical, methodological, ethics, and planning documents
+app/                   Pages and API route handlers (Next.js App Router)
+components/            UI: forecasting workflow, evidence, charts, methodology
+lib/runtime/           Verified readers, stores, contracts, preparedness computation
+lib/auth/              Super User sign-in and sessions
+analytics/engine/      Dataset contracts, candidates, scoring, AutoML, forecast, settings
+analytics/             Runtime jobs (validation, assessment, forecast, monitoring) and the worker
+config/engine/         Contracts, registries, search/decision/preparedness policies and schemas
+config/policy_manifest.json   Fingerprints of every governed document
+evidence/engine/       Committed engine evidence for Dhaka DGHS and OpenDengue
+data/                  Bundled synthetic data for the archived prototype; OpenDengue raw file
+tests/                 Python and Node regression, guardrail and equivalence tests
+docs/                  Scope records, methodology, ethics, plans and screenshots
 ```
+
+## Archived prototype
+
+The earlier Dhaka South prototype has quick forecasts, policy p2 assessments, lifecycle and degradation evidence, synthetic hospital inventory and operational directives. It remains under `/archive` and `/benchmark` with its frozen policies unchanged, so its evidence stays reproducible. Its zone-level planning used an Experimental Growth Score, a provisional analytical indicator only. That score and the related planning-priority outputs are not a probability or validated risk score, and are not institution-approved for clinical or operational decision-making. The new preparedness scenario replaces them.
 
 ## Documentation
 
+- [Methodology summary](docs/METHODOLOGY_SUMMARY.md) and the in-app `/methodology` page
+- [Master plan v2](docs/MASTER_PLAN_V2.md): goals, guardrails and phases
+- [Forecast scope record](docs/DECISION_ENGINE_FORECAST_SCOPE.md) and [preparedness scope record](docs/PREPAREDNESS_SCENARIO_SCOPE.md)
+- [AutoML related work](docs/AUTOML_RELATED_WORK.md)
+- [Scientific basis registry](config/scientific_basis_registry.json): which methods have a validated basis
+- [Assumptions and limitations](docs/ASSUMPTIONS_AND_LIMITATIONS.md) and the [ethics statement](docs/ETHICS_STATEMENT.md)
 - [Technical documentation](docs/DOCUMENTATION.md)
-- [Methodology summary](docs/METHODOLOGY_SUMMARY.md)
-- [Assumptions and limitations](docs/ASSUMPTIONS_AND_LIMITATIONS.md)
-- [Ethics statement](docs/ETHICS_STATEMENT.md)
-- [Assessment p2-v4 scope record](docs/ASSESSMENT_P2_V4_SCOPE.md)
-- [Scientific basis registry](config/scientific_basis_registry.json) — which formulas and methods have a validated basis
-- [Analytics pipeline reference](analytics/README.md)
-- [Data reference](data/README.md)
 
 ## Ownership and responsible use
 
