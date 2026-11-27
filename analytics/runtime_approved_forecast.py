@@ -20,30 +20,22 @@ from sklearn.exceptions import ConvergenceWarning
 from feature_engineering import FEATURE_COLUMNS, build_features, build_inference_features
 from model_factory import build_candidate_estimator, canonical_sha256, load_and_validate_candidate_registry, load_historical_candidate_registry
 from runtime_approved_forecast_commit import commit_approved_forecast
-from runtime_assessment_policy import PREVIOUS_CANDIDATE_REGISTRY_PATH, load_and_validate_assessment_policy
+from runtime_assessment_policy import load_and_validate_assessment_policy
+from policy_manifest import policy_entry, resolve_forecast_authorizing_decision
 from runtime_commit import atomic_json, patch_running_job, sha256_file
 from runtime_context import ROOT, require_absolute_directory, require_within
 from runtime_validate import HORIZON_WEEKS, TARGET, compute_dataset_id
 from runtime_uncertainty import validate_uncertainty_contract
 
 
-P1_ASSESSMENT_SHA = "dbf9d4cc4713bbb9d114b2dab916d0f20b3004ac14b37ca663c3caecefcea0af"
-P2_ASSESSMENT_SHA = "04c620ebe42526a74f1fe7054e3281df36bb587b363c027a3a675a86ee70efff"
-P2_V2_ASSESSMENT_SHA = "569faeca27a4715e72085ac97c78b00f83351bd7783fc156f5bd8f626cab28b8"
-P2_V3_ASSESSMENT_SHA = "16856b96ea22f378fd619e0485ce3448c7d676250b9025625d2551724f05f1e7"
-P1_DECISION_SHA = "8fece340b85951d3bee8b037c4ac79ae82636ee371a934e9371bcb4a633491a4"
-P2_DECISION_SHA = "aaef2ed2afd3afe03a0aec91889f144a3274cad21aa8cef8ef772bb90cfdcb4a"
-P2_V2_DECISION_SHA = "6f643f01e7e01353986af52f395b2c71cb05dc162ba7f71127c1397ce2adcf1d"
-P2_V3_DECISION_SHA = "9ad6570be27c425368ac6650687c9b2f3b4741575e8081e9f86b073613b59dba"
 ASSESSMENT_POLICY_ID = "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE"
 DECISION_POLICY_ID = "RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION"
 
 
 def _load_candidate_registry_for_decision(decision_policy_version: str):
-    if decision_policy_version == "p2-v3":
-        return load_and_validate_candidate_registry()
-    if decision_policy_version == "p2-v2":
-        return load_and_validate_candidate_registry(PREVIOUS_CANDIDATE_REGISTRY_PATH)
+    entry = policy_entry("decision_policy", decision_policy_version)
+    if entry["traits"]["validator"] == "phase_two_v2":
+        return load_and_validate_candidate_registry(ROOT / entry["candidate_registry_file"])
     return load_historical_candidate_registry()
 
 
@@ -95,24 +87,10 @@ def _load_decision_policy(decision: dict[str, Any]) -> tuple[dict[str, Any], boo
         decision.get("decisionPolicyId"), decision.get("decisionPolicyVersion"),
         decision.get("decisionPolicySha256"),
     )
-    p1 = ("1.0", ASSESSMENT_POLICY_ID, "p1.4d-1-v1", P1_ASSESSMENT_SHA,
-          DECISION_POLICY_ID, "p1.4d-3-e-v1", P1_DECISION_SHA)
-    p2 = ("2.0", ASSESSMENT_POLICY_ID, "p2-v1", P2_ASSESSMENT_SHA,
-          DECISION_POLICY_ID, "p2-v1", P2_DECISION_SHA)
-    p2v2 = ("2.0", ASSESSMENT_POLICY_ID, "p2-v2", P2_V2_ASSESSMENT_SHA,
-            DECISION_POLICY_ID, "p2-v2", P2_V2_DECISION_SHA)
-    p2v3 = ("2.0", ASSESSMENT_POLICY_ID, "p2-v3", P2_V3_ASSESSMENT_SHA,
-            DECISION_POLICY_ID, "p2-v3", P2_V3_DECISION_SHA)
-    if identity == p1:
-        filename, phase_two = "decision_policy_p1.4d-3-e-v1.json", False
-    elif identity == p2:
-        filename, phase_two = "decision_policy_p2-v1.json", True
-    elif identity == p2v2:
-        filename, phase_two = "decision_policy_p2-v2.json", True
-    elif identity == p2v3:
-        filename, phase_two = "decision_policy.json", True
-    else:
+    entry = resolve_forecast_authorizing_decision(identity, ASSESSMENT_POLICY_ID, DECISION_POLICY_ID)
+    if entry is None:
         raise ValueError("The committed decision policy identity is unsupported or hybrid.")
+    filename, phase_two = Path(entry["file"]).name, entry["traits"]["validator"] != "phase_one"
     policy = _json(ROOT / "config" / "deployments" / "dhaka_south" / filename)
     schema = _json(ROOT / "config" / "runtime_decision_policy.schema.json")
     errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(policy))
@@ -200,9 +178,11 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
             or rolling.get("foldPlanSha256") != summary.get("foldPlanSha256")):
         raise ValueError("The immutable assessment evidence is invalid.")
 
-    decision_v2 = decision.get("decisionPolicyVersion") in {"p2-v2", "p2-v3"}
-    assessment_version = str(decision.get("assessmentPolicyVersion")) if phase_two else "p1.4d-1-v1"
-    assessment_sha = str(decision.get("assessmentPolicySha256")) if phase_two else P1_ASSESSMENT_SHA
+    # The decision identity was matched exactly against the manifest above, so its
+    # assessment fields are the governed assessment identity for every version.
+    decision_v2 = policy_entry("decision_policy", str(decision.get("decisionPolicyVersion")))["traits"]["validator"] == "phase_two_v2"
+    assessment_version = str(decision.get("assessmentPolicyVersion"))
+    assessment_sha = str(decision.get("assessmentPolicySha256"))
     load_and_validate_assessment_policy("dhaka_south", assessment_version, assessment_sha)
     assessment_policy = rolling.get("assessmentPolicy", {})
     if assessment_policy != _policy_evidence(ASSESSMENT_POLICY_ID, assessment_version, assessment_sha):

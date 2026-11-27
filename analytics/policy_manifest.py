@@ -63,3 +63,25 @@ def policy_trait(family: str, version: str | None, trait: str) -> Any:
     if trait not in traits:
         raise PolicyManifestError(f"Undeclared {family} trait: {trait}.")
     return traits[trait]
+
+
+def decision_identity(entry_version: str, assessment_policy_id: str, decision_policy_id: str) -> tuple[Any, ...]:
+    """The seven-field identity a committed decision must carry for a decision-policy version."""
+    entry = policy_entry("decision_policy", entry_version)
+    binding = entry["assessment_binding"]
+    assessment = policy_entry("assessment_policy", binding["version"])
+    return (binding["schema_version"], assessment_policy_id, binding["version"], assessment["canonical_sha256"],
+            decision_policy_id, entry_version, entry["canonical_sha256"])
+
+
+def resolve_forecast_authorizing_decision(
+    identity: tuple[Any, ...], assessment_policy_id: str, decision_policy_id: str,
+) -> Mapping[str, Any] | None:
+    """Return the decision-policy entry whose identity matches exactly and which may authorize a forecast."""
+    for version in policy_versions("decision_policy"):
+        entry = policy_entry("decision_policy", version)
+        if entry["traits"].get("forecast_authorizing") is not True:
+            continue
+        if identity == decision_identity(version, assessment_policy_id, decision_policy_id):
+            return entry
+    return None
