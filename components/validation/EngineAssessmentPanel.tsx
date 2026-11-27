@@ -119,7 +119,8 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
       </div>
 
       {panel("summary", <>
-        {decision && forecast ? <EngineForecastCard forecast={forecast} decision={decision} /> : (
+        <p className="text-sm text-secondary">The forecast and the recommended model at a glance. The other tabs explain why: <button type="button" className="font-medium text-accent hover:underline" onClick={() => chooseTab("models")}>how all models compared</button>, <button type="button" className="font-medium text-accent hover:underline" onClick={() => chooseTab("tuning")}>how they were tuned</button> and <button type="button" className="font-medium text-accent hover:underline" onClick={() => chooseTab("drivers")}>what drives the forecast</button>.</p>
+        {decision && forecast ? <EngineForecastCard forecast={forecast} decision={decision} chart={backtest} /> : (
           <section aria-labelledby="summary-heading" className="card sheet-in grid gap-2 p-6">
             <h2 id="summary-heading" className="text-sm font-medium text-secondary">Recommended model</h2>
             <p className="text-3xl font-semibold tracking-tight text-primary">{modelName(proposal)}</p>
@@ -134,7 +135,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
           <div className="card p-4"><dt className="text-sm text-secondary">Models compared</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-primary">{evidence.candidates.length}{complete ? ` + ${complete.families.filter((f) => f.tuned).length} tuned` : ""}</dd></div>
           <div className="card p-4"><dt className="text-sm text-secondary">Past weeks tested</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-primary">{evidence.foldPlan.foldCount}</dd></div>
         </dl>
-        {backtest ? <BacktestChart chart={backtest} /> : null}
+        {backtest ? <BacktestChart chart={backtest} title="How this model did on past weeks (why you can trust it)" /> : null}
         {decision && forecast ? null : (
           <EngineDecisionPanel engineAssessmentId={engineAssessmentId} reviewedEvidenceSha256={reviewedSha}
             proposed={proposal} variants={complete ? complete.ranking : evidence.ranking}
@@ -145,7 +146,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
       {panel("models", <section aria-labelledby="comparison-heading" className="grid gap-3">
         <div>
           <h2 id="comparison-heading" className="text-lg font-semibold text-primary">Model comparison</h2>
-          <p className="mt-1 text-sm text-secondary">Each model forecast {evidence.foldPlan.foldCount} past weeks using only the data available at the time. Lower error is better; coverage shows how often the stated range contained the real count.</p>
+          <p className="mt-1 text-sm text-secondary">What this shows: which model forecast best. Each model forecast {evidence.foldPlan.foldCount} past weeks using only the data available at the time. Lower error is better; coverage shows how often the stated range contained the real count.</p>
         </div>
         {winner ? <ErrorBarChart rows={errorRows} best={winner} /> : null}
         <div className="card overflow-x-auto">

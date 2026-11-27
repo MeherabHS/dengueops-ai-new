@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { RangeBar, type EngineForecast } from "@/components/validation/EngineDecisionPanel";
 import { modelName } from "@/lib/model-labels";
+import { ForecastChart, type ChartSeries } from "@/components/validation/EngineCharts";
 
 type Item = { forecastId: string; engineAssessmentId: string };
 const fmt = (v: number) => Math.round(v).toLocaleString();
@@ -12,7 +13,7 @@ const fmtDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(
 
 /** The main message of the Overview: the latest approved real-data forecast, in one glance. */
 export default function LatestForecastHero() {
-  const [state, setState] = useState<{ status: "loading" | "none" | "hidden" } | { status: "ready"; forecast: EngineForecast; assessmentId: string }>({ status: "loading" });
+  const [state, setState] = useState<{ status: "loading" | "none" | "hidden" } | { status: "ready"; forecast: EngineForecast; assessmentId: string; chart: ChartSeries | null }>({ status: "loading" });
   useEffect(() => {
     let active = true;
     (async () => {
@@ -22,8 +23,12 @@ export default function LatestForecastHero() {
         const body = await list.json();
         const latest: Item | undefined = body.ok ? body.items[0] : undefined;
         if (!latest) { if (active) setState({ status: "none" }); return; }
-        const detail = await (await fetch(`/api/runtime/engine-forecasts/${latest.forecastId}`, { cache: "no-store" })).json();
-        if (active) setState(detail.ok ? { status: "ready", forecast: detail.forecast, assessmentId: latest.engineAssessmentId } : { status: "none" });
+        const [detail, assessment] = await Promise.all([
+          fetch(`/api/runtime/engine-forecasts/${latest.forecastId}`, { cache: "no-store" }).then((r) => r.json()),
+          fetch(`/api/runtime/engine-assessments/${latest.engineAssessmentId}`, { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        ]);
+        const chart: ChartSeries | null = assessment?.ok ? (assessment.automl?.chart ?? assessment.evidence?.chart ?? null) : null;
+        if (active) setState(detail.ok ? { status: "ready", forecast: detail.forecast, assessmentId: latest.engineAssessmentId, chart } : { status: "none" });
       } catch {
         if (active) setState({ status: "hidden" });
       }
@@ -43,7 +48,7 @@ export default function LatestForecastHero() {
     );
   }
   if (state.status !== "ready") return null;
-  const { forecast, assessmentId } = state;
+  const { forecast, assessmentId, chart } = state;
   const latest = forecast.monitoring[0];
   return (
     <section className="card sheet-in grid gap-5 p-6 sm:p-8" aria-labelledby="latest-approved-title">
@@ -59,6 +64,7 @@ export default function LatestForecastHero() {
           <Link href={`/validation?engineAssessmentId=${assessmentId}`} className="mt-2 font-medium text-accent hover:underline">See the evidence</Link>
         </div>
       </div>
+      {chart ? <ForecastChart chart={chart} forecast={forecast} /> : null}
       <RangeBar intervals={forecast.intervals} point={forecast.pointForecast} />
       {latest ? (
         <p className="flex items-center gap-2 text-sm text-primary">

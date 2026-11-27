@@ -74,6 +74,7 @@ export default function AutomlProposalSection({ automl, part = "tuning" }: { aut
     if (!items.length) return <p className="card p-5 text-sm text-secondary">The recommended model has no input features to explain (it forecasts from past counts alone).</p>;
     return (
       <section aria-label="What drives the forecast" className="grid gap-6">
+        <p className="max-w-3xl text-sm text-secondary">What this shows: which inputs the model relies on most. Recent case counts usually dominate; climate and season add smaller effects.</p>
       {automl.evidenceCard.interpretability.filter((item) => item.method !== "not_applicable").map((item) => (
         <div key={item.variantId} className="grid gap-3">
           <SubHeading id={`drivers-${item.variantId}`} title={`What drives ${modelName(item.variantId)}?`} text="How much the error grows when each input is scrambled on held-out weeks. Larger means more important." />
@@ -123,6 +124,7 @@ export default function AutomlProposalSection({ automl, part = "tuning" }: { aut
       <div>
         <h2 id="automl-heading" className="text-lg font-semibold text-primary">Tuning search and held-out test</h2>
         <p className="mt-1 max-w-3xl text-sm text-secondary">
+          What this shows: whether tuning made the models better, and whether the result holds on weeks the search never saw.{" "}
           Each model was tuned with {automl.searchPolicy.trialsPerFamily} settings (its default included) and then tested on {automl.nestedPlan.outerFoldCount} later weeks that the search never saw.
           The recommendation is the model with the lowest error on those weeks. {modelName(simplest)} is the simplest model with comparable accuracy.
         </p>

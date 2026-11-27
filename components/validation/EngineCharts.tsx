@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, ErrorBar, Legend, Line, LineChart, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from "recharts";
 import { modelName } from "@/lib/model-labels";
 
 export type ChartSeries = {
@@ -103,6 +103,64 @@ export function ErrorBarChart({ rows, best }: { rows: ErrorRow[]; best: string }
               {data.map((r) => <Cell key={r.id} fill={r.id === best ? "var(--chart-forecast)" : r.isBaseline ? "var(--border-strong)" : "var(--chart-range)"} />)}
             </Bar>
           </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </figure>
+  );
+}
+
+export type ForecastPoint = { targetPeriod: string; pointForecast: number; intervals: Array<{ alpha: number; lower: number; upper: number }> };
+
+/** Plain-language summary of the forecast against the recent trend, computed from this run's data. */
+export function describeForecast(chart: ChartSeries, forecast: ForecastPoint): string {
+  const n = chart.actual.length;
+  if (!n) return "";
+  const last = chart.actual[n - 1];
+  const earlier = chart.actual[Math.max(0, n - 5)];
+  const band = forecast.intervals.find((i) => Math.abs(i.alpha - 0.1) < 1e-9);
+  const trend = last > earlier * 1.1 ? `rose from ${fmt(earlier)} to ${fmt(last)}` : last < earlier * 0.9 ? `fell from ${fmt(earlier)} to ${fmt(last)}` : `held steady around ${fmt(last)}`;
+  const change = (forecast.pointForecast - last) / Math.max(1, last);
+  const direction = Math.abs(change) < 0.05 ? "about the same as" : change > 0 ? `${Math.round(change * 100)}% higher than` : `${Math.round(-change * 100)}% lower than`;
+  return `Weekly hospitalizations ${trend} over the last four reported weeks. The forecast for the week of ${day(forecast.targetPeriod)} is ${fmt(forecast.pointForecast)} cases${band ? ` (90% range ${fmt(band.lower)} to ${fmt(band.upper)})` : ""}, ${direction} the latest reported week.`;
+}
+
+/** Recent reported weeks, the model's past forecasts, and the new forecast with its uncertainty ranges. */
+export function ForecastChart({ chart, forecast, weeks = 26, title = "Recent weeks and the forecast" }: { chart: ChartSeries; forecast: ForecastPoint; weeks?: number; title?: string }) {
+  const start = Math.max(0, chart.dates.length - weeks);
+  const past = chart.series[chart.recommended] ?? [];
+  const rows: Array<Record<string, number | string | [number, number] | null>> = chart.dates.slice(start).map((date, i) => ({
+    date, actual: chart.actual[start + i], past: past[start + i] ?? null, forecast: null,
+  }));
+  const b90 = forecast.intervals.find((i) => Math.abs(i.alpha - 0.1) < 1e-9);
+  const b50 = forecast.intervals.find((i) => Math.abs(i.alpha - 0.5) < 1e-9);
+  const p = forecast.pointForecast;
+  rows.push({
+    date: forecast.targetPeriod, actual: null, past: null, forecast: p,
+    e90: b90 ? [p - b90.lower, b90.upper - p] : [0, 0], e50: b50 ? [p - b50.lower, b50.upper - p] : [0, 0],
+  });
+  const description = describeForecast(chart, forecast);
+  return (
+    <figure className="grid gap-3">
+      <figcaption>
+        <p className="font-semibold text-primary">{title}</p>
+        <p className="mt-1 text-sm text-secondary">{description}</p>
+      </figcaption>
+      <div className="h-72 w-full" role="img" aria-label={description}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+            <XAxis dataKey="date" tickFormatter={month} minTickGap={40} tick={axis} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={fmt} tick={axis} axisLine={false} tickLine={false} width={56} domain={[0, "auto"]} />
+            <Tooltip contentStyle={tooltipStyle} labelFormatter={(v) => `Week of ${day(String(v))}`}
+              formatter={(v, name) => (Array.isArray(v) ? [null, null] : [fmt(Number(v)), String(name)])} />
+            <Legend wrapperStyle={{ fontSize: 13, color: "var(--text-secondary)" }} />
+            <Line type="monotone" dataKey="actual" name="Reported cases" stroke="var(--chart-observed)" strokeWidth={2.25} dot={false} connectNulls={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="past" name="Model's past forecasts" stroke="var(--chart-forecast)" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="4 4" dot={false} animationDuration={500} />
+            <Scatter dataKey="forecast" name="Forecast with 50% and 90% ranges" fill="var(--chart-forecast)" shape="circle" isAnimationActive={false}>
+              <ErrorBar dataKey="e90" width={10} strokeWidth={1.5} stroke="var(--chart-forecast)" direction="y" />
+              <ErrorBar dataKey="e50" width={0} strokeWidth={8} stroke="var(--chart-forecast)" strokeOpacity={0.45} direction="y" />
+            </Scatter>
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
     </figure>
