@@ -13,20 +13,13 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from policy_manifest import policy_entry, resolve_forecast_authorizing_decision
 from runtime_assessment_policy import load_and_validate_assessment_policy
 from runtime_commit import atomic_json, sha256_file
 from runtime_context import ROOT, require_absolute_directory, require_within
 from runtime_uncertainty import validate_uncertainty_contract, UncertaintyContractError
 
 
-P1_ASSESSMENT_SHA = "dbf9d4cc4713bbb9d114b2dab916d0f20b3004ac14b37ca663c3caecefcea0af"
-P2_ASSESSMENT_SHA = "04c620ebe42526a74f1fe7054e3281df36bb587b363c027a3a675a86ee70efff"
-P2_V2_ASSESSMENT_SHA = "569faeca27a4715e72085ac97c78b00f83351bd7783fc156f5bd8f626cab28b8"
-P2_V3_ASSESSMENT_SHA = "16856b96ea22f378fd619e0485ce3448c7d676250b9025625d2551724f05f1e7"
-P1_DECISION_SHA = "8fece340b85951d3bee8b037c4ac79ae82636ee371a934e9371bcb4a633491a4"
-P2_DECISION_SHA = "aaef2ed2afd3afe03a0aec91889f144a3274cad21aa8cef8ef772bb90cfdcb4a"
-P2_V2_DECISION_SHA = "6f643f01e7e01353986af52f395b2c71cb05dc162ba7f71127c1397ce2adcf1d"
-P2_V3_DECISION_SHA = "9ad6570be27c425368ac6650687c9b2f3b4741575e8081e9f86b073613b59dba"
 ASSESSMENT_POLICY_ID = "RUNTIME.DATASET_ASSESSMENT.GOVERNANCE"
 DECISION_POLICY_ID = "RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION"
 
@@ -109,24 +102,10 @@ def _verify_policy(decision: dict[str, Any]) -> tuple[dict[str, Any], bool]:
                 decision.get("assessmentPolicyVersion"), decision.get("assessmentPolicySha256"),
                 decision.get("decisionPolicyId"), decision.get("decisionPolicyVersion"),
                 decision.get("decisionPolicySha256"))
-    p1 = ("1.0", ASSESSMENT_POLICY_ID, "p1.4d-1-v1", P1_ASSESSMENT_SHA,
-          DECISION_POLICY_ID, "p1.4d-3-e-v1", P1_DECISION_SHA)
-    p2 = ("2.0", ASSESSMENT_POLICY_ID, "p2-v1", P2_ASSESSMENT_SHA,
-          DECISION_POLICY_ID, "p2-v1", P2_DECISION_SHA)
-    p2v2 = ("2.0", ASSESSMENT_POLICY_ID, "p2-v2", P2_V2_ASSESSMENT_SHA,
-            DECISION_POLICY_ID, "p2-v2", P2_V2_DECISION_SHA)
-    p2v3 = ("2.0", ASSESSMENT_POLICY_ID, "p2-v3", P2_V3_ASSESSMENT_SHA,
-            DECISION_POLICY_ID, "p2-v3", P2_V3_DECISION_SHA)
-    if identity == p1:
-        filename, phase_two = "decision_policy_p1.4d-3-e-v1.json", False
-    elif identity == p2:
-        filename, phase_two = "decision_policy_p2-v1.json", True
-    elif identity == p2v2:
-        filename, phase_two = "decision_policy_p2-v2.json", True
-    elif identity == p2v3:
-        filename, phase_two = "decision_policy.json", True
-    else:
+    entry = resolve_forecast_authorizing_decision(identity, ASSESSMENT_POLICY_ID, DECISION_POLICY_ID)
+    if entry is None:
         raise ApprovedForecastCommitError("The approved forecast has an unsupported or hybrid policy identity.")
+    filename, phase_two = Path(entry["file"]).name, entry["traits"]["validator"] != "phase_one"
     policy = _json(ROOT / "config/deployments/dhaka_south" / filename)
     errors = list(Draft202012Validator(_json(ROOT / "config/runtime_decision_policy.schema.json"),
                                        format_checker=FormatChecker()).iter_errors(policy))
@@ -354,7 +333,7 @@ def _verify_phase_one(root: Path, staging: Path, job: dict[str, Any], run: dict[
     winner = next((value for value in summary.get("candidates", []) if value.get("modelId") == summary.get("technicalWinnerModelId")), None)
     checks = (
         (rolling.get("assessmentPolicy"), {"policyId": ASSESSMENT_POLICY_ID, "policyVersion": "p1.4d-1-v1",
-                                           "policySha256": P1_ASSESSMENT_SHA}, "Historical assessment policy changed."),
+                                           "policySha256": policy_entry("assessment_policy", "p1.4d-1-v1")["canonical_sha256"]}, "Historical assessment policy changed."),
         (summary.get("labelledRows"), 173, "Historical labelled-row count changed."),
         (summary.get("foldPolicy", {}).get("plannedFoldCount"), 68, "Historical planned-fold count changed."),
         (rolling.get("plannedFoldCount"), 68, "Historical rolling fold count changed."),
