@@ -138,7 +138,7 @@ export default function ValidationLimitations() {
             </p>
           </div>
           <p className="text-[11px] text-slate-400 ml-8">
-            Portfolio / Evaluator Note — DengueOps AI · IEEE ICADHI 2025
+            Evaluator Note — DengueOps AI
           </p>
         </div>
       </section>

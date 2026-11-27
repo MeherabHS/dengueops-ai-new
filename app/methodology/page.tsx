@@ -91,9 +91,8 @@ export default function MethodologyPage() {
             Document scope
           </p>
           <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
-            This methodology documentation is produced for the IEEE ICADHI 2026 Project Showcase,
-            Track 06: Health Data Analytics &amp; Predictive Systems. All values referenced are from
-            synthetic demonstration data. This prototype is not a deployment-ready system.
+            This methodology documentation describes the DengueOps AI research prototype. Values referenced
+            on this page are from synthetic demonstration data. This prototype is not a deployment-ready system.
             Human review is required before any operational action based on these outputs.
           </p>
         </div>

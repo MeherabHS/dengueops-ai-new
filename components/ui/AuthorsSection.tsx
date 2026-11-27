@@ -35,7 +35,7 @@ export default function AuthorsSection({ compact = false }: Props) {
           </p>
           <h2 className="text-2xl font-bold text-slate-900">Authors</h2>
           <p className="text-sm text-slate-500 mt-1">
-            IEEE ICADHI Project Showcase · Daffodil International University
+            Daffodil International University
           </p>
         </div>
       )}
@@ -89,7 +89,7 @@ export default function AuthorsSection({ compact = false }: Props) {
       </div>
 
       <p className="mt-3 text-[10px] text-slate-400 text-center">
-        Avatar images are placeholders. · DengueOps AI · IEEE ICADHI 2025
+        Avatar images are placeholders. · DengueOps AI
       </p>
     </section>
   );

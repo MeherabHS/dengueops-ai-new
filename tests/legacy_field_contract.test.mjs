@@ -9,7 +9,6 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 const activeSources = [
   "lib/types.ts",
   "lib/risk-utils.ts",
-  "components/home/PrototypePreviewSection.tsx",
   "components/methodology/OperationalLogicSection.tsx",
   "components/methodology/PipelineOverview.tsx",
   "components/dashboard/DirectiveTable.tsx",
@@ -54,7 +53,6 @@ test("active API routes do not expose legacy response keys", () => {
 
 test("canonical terminology includes the required prototype limitations", () => {
   const copy = [
-    read("components/home/PrototypePreviewSection.tsx"),
     read("components/methodology/OperationalLogicSection.tsx"),
   ].join("\n");
   assert.match(copy, /Experimental growth score/i);

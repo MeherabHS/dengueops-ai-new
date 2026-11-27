@@ -9,7 +9,7 @@ export default function VectorSurveillancePage() {
     </header>
     <section className="grid gap-4 md:grid-cols-2">
       <div className="rounded-2xl border border-border bg-surface p-6"><h2 className="text-xl font-semibold text-primary">Saved datasets / images</h2><p className="mt-2 text-sm text-secondary">Browse immutable Community image submissions and their bounded intake metadata.</p><Link className="mt-5 inline-flex rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white" href="/vector-surveillance/saved-datasets-images">Open saved datasets / images</Link></div>
-      <div className="rounded-2xl border border-border bg-surface p-6"><h2 className="text-xl font-semibold text-primary">Vector analysis</h2><p className="mt-2 text-sm text-secondary">Planned. No species detection, classification, or risk scoring is active.</p></div>
+      <div className="rounded-2xl border border-border bg-surface p-6"><h2 className="text-xl font-semibold text-primary">Species classification: not active</h2><p className="mt-2 text-sm text-secondary">No species detection, classification, or risk scoring runs on submissions. A classifier can only be introduced after an expert-labelled image dataset has been committed and its evaluation reviewed.</p></div>
     </section>
   </div>;
 }

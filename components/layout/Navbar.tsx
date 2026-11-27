@@ -32,7 +32,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/dashboard" className="group flex items-center gap-2 rounded-md">
+        <Link href="/" className="group flex items-center gap-2 rounded-md">
           <Activity className="h-6 w-6 text-accent" aria-hidden="true" />
           <span className="text-lg font-bold tracking-tight text-primary">{PROJECT_TITLE}</span>
         </Link>
@@ -44,8 +44,7 @@ export default function Navbar() {
           {authenticated ? <button type="button" onClick={signOut} className="rounded-md px-3 py-2 text-sm font-medium text-secondary transition-colors hover:bg-muted hover:text-primary">Sign out</button> : null}
         </nav>
         <div className="hidden items-center gap-2 xl:flex" aria-label="Dhaka forecasting scope">
-          <StatusBadge variant="info">Synthetic Capability Demonstration</StatusBadge>
-          <StatusBadge variant="warning">Benchmark Only</StatusBadge>
+          <StatusBadge variant="warning">Research prototype · not for clinical use</StatusBadge>
         </div>
         <button type="button" className="rounded-md p-2 text-secondary hover:bg-muted hover:text-primary md:hidden" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} aria-controls="mobile-primary-navigation">
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -60,8 +59,7 @@ export default function Navbar() {
           {authenticated ? <button type="button" onClick={signOut} className="rounded-md px-3 py-2 text-left text-sm font-medium text-secondary hover:bg-muted">Sign out</button> : null}
         </nav>
         <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-          <StatusBadge variant="info">Synthetic Capability Demonstration</StatusBadge>
-          <StatusBadge variant="warning">Benchmark Only</StatusBadge>
+          <StatusBadge variant="warning">Research prototype · not for clinical use</StatusBadge>
         </div>
       </div>}
     </header>

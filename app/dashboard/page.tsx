@@ -125,7 +125,7 @@ export default function DashboardPage() {
                   Target {vm.targetPeriod} · {vm.forecastDirection} ·{" "}
                   {vm.sourceType === "uploaded"
                     ? "Uploaded dataset"
-                    : "Bundled benchmark"}
+                    : "Synthetic benchmark"}
                 </p>
                 <div className="mt-4 inline-flex items-center gap-3 rounded-xl border border-border bg-surface-raised px-4 py-3" title="Evidence-based score derived from calibration, current data quality and drift monitoring. It is not a probability that the forecast will be correct.">
                   <div><p className="flex items-center gap-1 text-xs text-secondary">Forecast confidence <Info className="h-3.5 w-3.5" aria-hidden="true" /></p>{vm.monitoring.confidence.status==="available"?<p className="mt-1 text-lg font-bold text-primary">{vm.monitoring.confidence.score} / 100 <span className="text-sm font-semibold text-secondary">· {evidenceLabel(vm.monitoring.confidence.band??"")}</span></p>:<p className="mt-1 text-sm font-semibold text-warning">{vm.monitoring.confidence.status==="pending"?(timedOut?"Still processing — refresh later":"Calculating…"):"Not available"}</p>}</div>
@@ -172,7 +172,7 @@ export default function DashboardPage() {
               )}
               <p className="mt-2 text-sm leading-relaxed text-secondary">
                 {vm.empiricalRange.reason ??
-                  "Temporally evaluated on synthetic rolling-origin evidence. Historical coverage does not guarantee future coverage."}
+                  "Temporally evaluated on rolling-origin out-of-fold evidence for this model. Historical coverage does not guarantee future coverage."}
               </p>
               <dl className="mt-6 space-y-4 text-sm">
                 <div className="flex justify-between gap-4 border-b border-border pb-3">

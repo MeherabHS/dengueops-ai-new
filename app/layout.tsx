@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { PROJECT_TITLE, PROJECT_SUBTITLE, ICADHI_TRACK } from "@/lib/constants";
+import { PROJECT_TITLE, PROJECT_SUBTITLE } from "@/lib/constants";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     default: PROJECT_TITLE,
     template: `%s | ${PROJECT_TITLE}`,
   },
-  description: `${PROJECT_SUBTITLE}. Submitted to IEEE ICADHI — ${ICADHI_TRACK}.`,
+  description: `${PROJECT_SUBTITLE}. Research prototype; not for clinical use.`,
   keywords: [
     "dengue",
     "public health",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     "Bangladesh",
     "outbreak forecasting",
     "health data analytics",
-    "IEEE ICADHI",
+    "model governance",
   ],
 };
 
