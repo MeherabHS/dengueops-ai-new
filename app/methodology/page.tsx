@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import MethodologyHero from "@/components/methodology/MethodologyHero";
+import Link from "next/link";
+import PageHeader from "@/components/layout/PageHeader";
+import PageTabs from "@/components/layout/PageTabs";
 import PipelineOverview from "@/components/methodology/PipelineOverview";
 import DataInputLayer from "@/components/methodology/DataInputLayer";
 import FeatureEngineeringSection from "@/components/methodology/FeatureEngineeringSection";
@@ -8,95 +10,65 @@ import OperationalLogicSection from "@/components/methodology/OperationalLogicSe
 import LimitationsSection from "@/components/methodology/LimitationsSection";
 
 export const metadata: Metadata = {
-  title: "Methodology — DengueOps AI",
-  description:
-    "Full analytical methodology for DengueOps AI: lag-aware feature engineering, temporal backtesting, prior-only empirical forecast ranges, spatial exposure allocation, SDH supply depletion, LOS bed pressure, vulnerability-gated priority scoring, and human-in-the-loop directives.",
+  title: "Methodology",
+  description: "How DengueOps AI forecasts dengue hospitalizations for Dhaka Division, tests models fairly, and keeps a person in charge of every forecast.",
 };
 
-const JUMP_LINKS = [
-  { href: "#pipeline",    label: "Pipeline" },
-  { href: "#data",        label: "Data Inputs" },
-  { href: "#features",    label: "Feature Engineering" },
-  { href: "#validation",  label: "Validation" },
-  { href: "#forecasting", label: "Forecasting" },
-  { href: "#uncertainty", label: "Uncertainty" },
-  { href: "#spatial",     label: "Spatial Allocation" },
-  { href: "#sdh",         label: "SDH" },
-  { href: "#bed-pressure",label: "Bed Pressure" },
-  { href: "#priority",    label: "Priority Score" },
-  { href: "#directives",  label: "Directives" },
-  { href: "#human-in-loop", label: "Human-in-loop" },
-  { href: "#limitations", label: "Limitations" },
-  { href: "#future",      label: "Future" },
+const STEPS = [
+  { title: "1. Prepare the data", text: "Weekly hospitalized dengue cases (DGHS) are joined with weekly rainfall, temperature and humidity. Each forecast uses recent case counts, seasonal patterns and climate from earlier weeks." },
+  { title: "2. Compare models fairly", text: "Thirteen models, from simple rules such as “same as last week” to tree ensembles and a seasonal time-series model, each forecast past weeks using only the data that existed at the time." },
+  { title: "3. Test whether differences are real", text: "A difference in error is only called real when a statistical test (Diebold–Mariano with a small-sample correction, adjusted for multiple comparisons) supports it." },
+  { title: "4. Tune without fooling ourselves", text: "Settings are tuned on earlier weeks and judged on later weeks the search never saw, so tuning cannot simply memorize the past." },
+  { title: "5. A person approves", text: "The system recommends; a public-health officer approves one model. Each approval issues exactly one forecast and is recorded permanently." },
+  { title: "6. Check against reality", text: "When the real count is published, the forecast is scored: how far off it was and whether the stated range contained it." },
 ];
+
+function HowItWorks() {
+  return (
+    <div className="grid gap-8">
+      <section className="grid gap-3">
+        <h2 className="text-xl font-semibold text-primary">How forecasting works</h2>
+        <p className="max-w-3xl text-secondary">
+          DengueOps AI forecasts weekly dengue hospitalizations in Dhaka Division two weeks ahead. Every forecast comes with a range that shows
+          its uncertainty, the evidence that the chosen model is genuinely better than simple alternatives, and a record of who approved it.
+        </p>
+      </section>
+      <ol className="grid gap-4 md:grid-cols-2">
+        {STEPS.map((step) => (
+          <li key={step.title} className="card p-5">
+            <p className="font-semibold text-primary">{step.title}</p>
+            <p className="mt-2 text-sm text-secondary">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <section className="card grid gap-2 p-5 text-sm text-secondary">
+        <p className="font-semibold text-primary">What the numbers mean</p>
+        <p><span className="font-medium text-primary">Mean absolute error</span>: the average number of cases a forecast was off by.</p>
+        <p><span className="font-medium text-primary">50% / 90% range</span>: the forecast range expected to contain the real count half / nine-tenths of the time. Coverage shows how often it actually did.</p>
+        <p><span className="font-medium text-primary">Interval score</span>: one number that rewards ranges that are both narrow and right (lower is better).</p>
+      </section>
+      <p className="text-sm text-secondary">
+        The other tabs document the full analytical pipeline, including the demonstration planning formulas. See the{" "}
+        <Link href="/assumptions" className="font-medium text-accent hover:underline">assumptions</Link> and{" "}
+        <Link href="/ethics" className="font-medium text-accent hover:underline">ethics statement</Link> for the boundaries of use.
+      </p>
+    </div>
+  );
+}
 
 export default function MethodologyPage() {
   return (
-    <div className="bg-[#f8fafc] min-h-screen">
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-
-        {/* ── Hero ────────────────────────────────────────────────────── */}
-        <MethodologyHero />
-
-        {/* ── Jump navigation ─────────────────────────────────────────── */}
-        <nav className="mb-12 overflow-x-auto">
-          <div className="flex flex-wrap gap-2 border border-slate-200 bg-white rounded-xl px-4 py-3 shadow-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 self-center mr-1">
-              Jump to:
-            </span>
-            {JUMP_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </nav>
-
-        {/* ── Divider helper ─────────────────────────────────────────── */}
-        {/* 1+2. Pipeline Overview */}
-        <PipelineOverview />
-
-        <hr className="border-slate-200 mb-14" />
-
-        {/* 3. Data Input Layer */}
-        <DataInputLayer />
-
-        <hr className="border-slate-200 mb-14" />
-
-        {/* 4. Feature Engineering */}
-        <FeatureEngineeringSection />
-
-        <hr className="border-slate-200 mb-14" />
-
-        {/* 5. Temporal Backtesting */}
-        <ValidationMethodSection />
-
-        <hr className="border-slate-200 mb-14" />
-
-        {/* 6–12. Operational Logic (forecasting → directives) */}
-        <OperationalLogicSection />
-
-        <hr className="border-slate-200 mb-14 mt-14" />
-
-        {/* 13–15. Human-in-loop · Limitations · Future */}
-        <LimitationsSection />
-
-        {/* ── Footer disclaimer ─────────────────────────────────────── */}
-        <div className="mt-16 rounded-xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-            Document scope
-          </p>
-          <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
-            This methodology documentation describes the DengueOps AI research prototype. Values referenced
-            on this page are from synthetic demonstration data. This prototype is not a deployment-ready system.
-            Human review is required before any operational action based on these outputs.
-          </p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <PageHeader title="Methodology" description="How forecasts are produced, tested and approved. Start with the overview; the other tabs hold the technical detail." />
+      <PageTabs label="Methodology sections" sections={[
+        { id: "overview", label: "Overview", content: <HowItWorks /> },
+        { id: "pipeline", label: "Pipeline", content: <PipelineOverview /> },
+        { id: "data", label: "Data", content: <DataInputLayer /> },
+        { id: "features", label: "Features", content: <FeatureEngineeringSection /> },
+        { id: "validation", label: "Validation", content: <ValidationMethodSection /> },
+        { id: "planning", label: "Planning logic", content: <OperationalLogicSection /> },
+        { id: "limits", label: "Limitations", content: <LimitationsSection /> },
+      ]} />
     </div>
   );
 }
