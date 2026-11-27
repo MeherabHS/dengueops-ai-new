@@ -1,0 +1,189 @@
+{
+  "registry_schema_version": "1.0",
+  "registry_id": "dengueops_engine_candidates",
+  "registry_version": "e1",
+  "description": "Phase 2.5 engine registry: fixed default hyperparameters (tuning is Phase 3); count likelihoods or log1p targets; previous-period naive and SARIMAX references.",
+  "primary_metric": "mean_absolute_error",
+  "significance": {
+    "test": "diebold_mariano_hln",
+    "loss": "absolute_error",
+    "multiplicity": "holm",
+    "level": 0.05
+  },
+  "candidates": [
+    {
+      "model_id": "previous_period_naive",
+      "role": "naive_baseline",
+      "estimator": "previous_period_naive",
+      "target_treatment": "observed_value",
+      "parameters": {}
+    },
+    {
+      "model_id": "moving_average",
+      "role": "naive_baseline",
+      "estimator": "moving_average",
+      "target_treatment": "observed_value",
+      "parameters": {
+        "window": "contract.baselines.moving_average_window"
+      }
+    },
+    {
+      "model_id": "seasonal_naive",
+      "role": "naive_baseline",
+      "estimator": "seasonal_naive",
+      "target_treatment": "observed_value",
+      "parameters": {
+        "lag": "contract.time.season_length"
+      }
+    },
+    {
+      "model_id": "ridge_log1p",
+      "role": "learned_model",
+      "estimator": "ridge",
+      "target_treatment": "log1p_squared_error",
+      "parameters": {
+        "alpha": 1.0
+      }
+    },
+    {
+      "model_id": "elastic_net_log1p",
+      "role": "learned_model",
+      "estimator": "elastic_net",
+      "target_treatment": "log1p_squared_error",
+      "parameters": {
+        "alpha": 0.1,
+        "l1_ratio": 0.5,
+        "max_iter": 10000,
+        "tol": 0.0001
+      }
+    },
+    {
+      "model_id": "poisson_glm",
+      "role": "learned_model",
+      "estimator": "poisson_glm",
+      "target_treatment": "count_likelihood",
+      "parameters": {
+        "alpha": 1.0,
+        "max_iter": 1000,
+        "tol": 0.0001
+      }
+    },
+    {
+      "model_id": "poisson_spline_additive",
+      "role": "learned_model",
+      "estimator": "poisson_spline_additive",
+      "target_treatment": "count_likelihood",
+      "parameters": {
+        "alpha": 1.0,
+        "max_iter": 1000,
+        "tol": 0.0001,
+        "spline_degree": 2,
+        "spline_n_knots": 4,
+        "spline_knots": "quantile",
+        "spline_extrapolation": "constant"
+      }
+    },
+    {
+      "model_id": "negative_binomial_nb2",
+      "role": "learned_model",
+      "estimator": "negative_binomial_nb2",
+      "target_treatment": "count_likelihood",
+      "parameters": {
+        "max_iter": 500,
+        "initial_alpha": 0.5,
+        "alpha_bounds": [
+          1e-06,
+          100.0
+        ],
+        "optimizers": [
+          "newton",
+          "bfgs",
+          "lbfgs",
+          "nm"
+        ]
+      }
+    },
+    {
+      "model_id": "random_forest_log1p",
+      "role": "learned_model",
+      "estimator": "random_forest",
+      "target_treatment": "log1p_squared_error",
+      "parameters": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "min_samples_leaf": 3,
+        "max_features": 1.0,
+        "bootstrap": true,
+        "random_state": 42,
+        "n_jobs": 1
+      }
+    },
+    {
+      "model_id": "extra_trees_log1p",
+      "role": "learned_model",
+      "estimator": "extra_trees",
+      "target_treatment": "log1p_squared_error",
+      "parameters": {
+        "n_estimators": 200,
+        "max_depth": 6,
+        "min_samples_leaf": 3,
+        "max_features": 1.0,
+        "bootstrap": false,
+        "random_state": 42,
+        "n_jobs": 1
+      }
+    },
+    {
+      "model_id": "gradient_boosting_log1p",
+      "role": "learned_model",
+      "estimator": "gradient_boosting",
+      "target_treatment": "log1p_squared_error",
+      "parameters": {
+        "n_estimators": 200,
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "min_samples_leaf": 3,
+        "subsample": 0.8,
+        "random_state": 42
+      }
+    },
+    {
+      "model_id": "hist_gradient_boosting_poisson",
+      "role": "learned_model",
+      "estimator": "hist_gradient_boosting_poisson",
+      "target_treatment": "count_likelihood",
+      "parameters": {
+        "learning_rate": 0.05,
+        "max_iter": 200,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10,
+        "l2_regularization": 1.0,
+        "max_bins": 64,
+        "early_stopping": false,
+        "random_state": 42
+      }
+    },
+    {
+      "model_id": "sarimax_harmonic",
+      "role": "statistical_reference",
+      "estimator": "sarimax_harmonic",
+      "target_treatment": "log1p_state_space",
+      "parameters": {
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "trend": "c",
+        "fourier_order": 2,
+        "max_iter": 200,
+        "optimizers": [
+          "lbfgs",
+          "bfgs",
+          "nm"
+        ]
+      }
+    }
+  ],
+  "registry_sha256": "56a1230cc5ddfef1577a17ca2bc8ad30a6f465f247d7b1208a4278d73fee82ef"
+}

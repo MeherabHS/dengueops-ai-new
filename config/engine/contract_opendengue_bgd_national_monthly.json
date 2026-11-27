@@ -1,0 +1,62 @@
+{
+  "contract_schema_version": "1.0",
+  "contract_id": "opendengue_bgd_national_monthly",
+  "contract_version": "dc-v1",
+  "description": "Monthly confirmed dengue cases for Bangladesh (national), one month ahead, no covariates.",
+  "input": {
+    "adapter": "opendengue_v1_3",
+    "source": "OpenDengue V1.3, Bangladesh Admin0 monthly series (Clarke et al., Scientific Data 2024).",
+    "license": "CC BY 4.0"
+  },
+  "time": {
+    "frequency": "monthly",
+    "season_length": 12
+  },
+  "target": {
+    "column": "dengue_total",
+    "kind": "count"
+  },
+  "geography": {
+    "level": "country",
+    "id": "BGD"
+  },
+  "horizon_periods": 1,
+  "features": {
+    "target_lags": [
+      0,
+      1,
+      2
+    ],
+    "rolling_windows": [
+      6
+    ],
+    "target_feature_transform": "log1p",
+    "fourier_order": 2,
+    "covariates": []
+  },
+  "baselines": {
+    "moving_average_window": 3
+  },
+  "folds": {
+    "minimum_training_periods": 48,
+    "step_periods": 1
+  },
+  "intervals": {
+    "method": "empirical_prior_fold_errors",
+    "minimum_prior_errors": 20,
+    "alphas": [
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ]
+  },
+  "contract_sha256": "3e9d0033676740a6ce02395a27b034317e4965fc89edfff19f07004d9d2987fd"
+}

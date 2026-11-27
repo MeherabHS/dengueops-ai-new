@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dengueops/engine/candidate_registry/1.0",
+  "title": "DengueOps forecasting-engine candidate registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registry_schema_version", "registry_id", "registry_version", "description", "primary_metric",
+               "significance", "candidates", "registry_sha256"],
+  "properties": {
+    "registry_schema_version": {"const": "1.0"},
+    "registry_id": {"const": "dengueops_engine_candidates"},
+    "registry_version": {"type": "string", "pattern": "^e[0-9]+$"},
+    "description": {"type": "string", "minLength": 1},
+    "primary_metric": {"const": "mean_absolute_error"},
+    "significance": {
+      "type": "object", "additionalProperties": false, "required": ["test", "loss", "multiplicity", "level"],
+      "properties": {
+        "test": {"const": "diebold_mariano_hln"},
+        "loss": {"const": "absolute_error"},
+        "multiplicity": {"const": "holm"},
+        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 0.5}
+      }
+    },
+    "candidates": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["model_id", "role", "estimator", "target_treatment", "parameters"],
+        "properties": {
+          "model_id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+          "role": {"enum": ["naive_baseline", "learned_model", "statistical_reference"]},
+          "estimator": {"type": "string"},
+          "target_treatment": {"enum": ["observed_value", "count_likelihood", "log1p_squared_error", "log1p_state_space"]},
+          "parameters": {"type": "object"}
+        }
+      }
+    },
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

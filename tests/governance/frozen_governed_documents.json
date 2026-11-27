@@ -161,6 +161,26 @@
     {
       "path": "config/portfolio_benchmark_policy.json",
       "sha256": "f0c93debbffd1dd68b14a8a49adfc8424f9af64631f25fd13bfdfac645f8a325"
+    },
+    {
+      "path": "config/engine/dataset_contract.schema.json",
+      "sha256": "e02224d11f73ad25bd63756eb77517ab62706750292c3a7186170ceb94ab328c"
+    },
+    {
+      "path": "config/engine/candidate_registry.schema.json",
+      "sha256": "ef7e45ac4a69de4ab8b2ea6f0551f52da10093783ef10caa3de0d887b2de98bf"
+    },
+    {
+      "path": "config/engine/contract_dhaka_division_dghs_weekly.json",
+      "sha256": "7ce5ab3894158bed7724a9448d8cfb130c14389c32f6be758dea430af8da2018"
+    },
+    {
+      "path": "config/engine/contract_opendengue_bgd_national_monthly.json",
+      "sha256": "9df77d0d3b71e4261a078f1276580bc03b99e52102c4022e73785d66568c2eb6"
+    },
+    {
+      "path": "config/engine/candidate_registry_e1.json",
+      "sha256": "764c803529a523fb632ea3dd8e48524cc1a42ebcab74a461a55939b26cb2eabb"
     }
   ],
   "hashing": "SHA-256 of file bytes with CRLF normalized to LF (git storage form)."

@@ -1,5 +1,5 @@
 {
-  "registryVersion": "s-v1",
+  "registryVersion": "s-v2",
   "createdAt": "2026-11-28",
   "purpose": "Records the published scientific basis (or its absence) for every formula in config/formulas.json and every forecasting/evaluation method used by the engine. config/formulas.json is byte-pinned by governed policies and is not edited; this registry complements it.",
   "verificationNote": "Sources were identified by web search on 2026-11-27. 'web_summary_only' means the full text has not yet been read; such entries must be verified against the full text before being cited in a publication.",
@@ -503,6 +503,41 @@
       "basis": "Cost-loss relative economic value of forecasts versus never-act/always-act.",
       "sources": [
         "https://journals.plos.org/plosmedicine/article?id=10.1371%2Fjournal.pmed.1003542"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.MODEL.LOG_LINEAR_POISSON_AUTOREGRESSION",
+      "kind": "method",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Log-linear count autoregression: log-link models regress on log(1 + past counts) so they stay linear in log space (Fokianos & Tjostheim 2011, J Multivariate Anal 102(3):563-578). Used for the engine's target_feature_transform = log1p.",
+      "sources": [
+        "https://doi.org/10.1016/j.jmva.2010.11.002",
+        "https://econpapers.repec.org/RePEc:eee:jmvana:v:102:y:2011:i:3:p:563-578"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.INTERVAL.EMPIRICAL_PRIOR_ERRORS",
+      "kind": "method",
+      "evidenceClass": "peer_reviewed",
+      "scientificClaimsAllowed": true,
+      "basis": "Empirical prediction intervals from the distribution of earlier out-of-sample forecast errors (Williams & Goodman 1971, JASA 66(336):752). The engine uses only folds whose targets were observed by the origin.",
+      "sources": [
+        "https://doi.org/10.2307/2284223",
+        "https://scilit.com/publications/b4637cd6fa9f222073f61bbf49414a48"
+      ],
+      "verification": "web_summary_only"
+    },
+    {
+      "id": "METHOD.MODEL.DYNAMIC_HARMONIC_REGRESSION",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "ARMA errors with Fourier seasonal terms for long seasonal periods (Hyndman & Athanasopoulos, Forecasting: Principles and Practice, 2nd ed., section 9.5). The engine's SARIMAX statistical reference.",
+      "sources": [
+        "https://otexts.com/fpp2/dhr.html"
       ],
       "verification": "web_summary_only"
     }
