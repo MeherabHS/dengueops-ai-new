@@ -3592,8 +3592,8 @@
  "proposal": {
   "proposedVariant": "negative_binomial_nb2",
   "simplestAdequateVariant": "previous_period_naive",
-  "statement": "Proposed: negative_binomial_nb2 (lowest outer-fold MAE). 19 other candidate(s) are not significantly worse; the simplest of these is previous_period_naive. A person decides; nothing is adopted automatically.",
+  "statement": "Proposed: negative_binomial_nb2 (lowest outer-fold MAE). 19 other candidate(s) are not significantly worse after adjustment across all variants; the simplest adequate model (excluding baselines the proposal significantly beats) is previous_period_naive. A person decides; nothing is adopted automatically.",
   "adoption": "proposal_only_requires_human_decision"
  },
- "evidenceSha256": "3e9044652bbbf865bfdaca0c9af554b6688fb3c8d2b15b2d627377e9590a17d2"
+ "evidenceSha256": "d5231ea5c8af6b499cfeff754d2c433497c2f3be3af4e5171219c5d0c0e68940"
 }

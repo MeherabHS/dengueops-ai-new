@@ -4765,7 +4765,7 @@
  "evidenceCard": {
   "phaseThreshold": 2043.0,
   "phaseThresholdQuantile": 0.75,
-  "simplestAdequateVariant": "previous_period_naive",
+  "simplestAdequateVariant": "poisson_glm",
   "interpretability": [
    {
     "variantId": "gradient_boosting_log1p__tuned",
@@ -4861,17 +4861,174 @@
     "rateRatios": null
    },
    {
-    "variantId": "previous_period_naive",
-    "method": "not_applicable",
-    "note": "Baselines and SARIMAX have no feature inputs to attribute."
+    "variantId": "poisson_glm",
+    "method": "permutation_importance_on_held_out_last_block",
+    "evaluationFolds": 26,
+    "importance": [
+     {
+      "feature": "target_lag_0",
+      "maeIncreaseMean": 1778.895405,
+      "maeIncreaseStd": 350.595213
+     },
+     {
+      "feature": "season_sin_1",
+      "maeIncreaseMean": 529.894949,
+      "maeIncreaseStd": 121.335484
+     },
+     {
+      "feature": "avg_temp_c_lag_8",
+      "maeIncreaseMean": 444.224859,
+      "maeIncreaseStd": 179.371486
+     },
+     {
+      "feature": "season_cos_2",
+      "maeIncreaseMean": 255.010839,
+      "maeIncreaseStd": 101.894281
+     },
+     {
+      "feature": "humidity_pct_lag_4",
+      "maeIncreaseMean": 134.138008,
+      "maeIncreaseStd": 86.358463
+     },
+     {
+      "feature": "target_lag_3",
+      "maeIncreaseMean": 124.056452,
+      "maeIncreaseStd": 40.744271
+     },
+     {
+      "feature": "target_mean_8",
+      "maeIncreaseMean": 115.453873,
+      "maeIncreaseStd": 67.411129
+     },
+     {
+      "feature": "target_lag_1",
+      "maeIncreaseMean": 79.388827,
+      "maeIncreaseStd": 40.311234
+     },
+     {
+      "feature": "season_sin_2",
+      "maeIncreaseMean": 56.862114,
+      "maeIncreaseStd": 35.88382
+     },
+     {
+      "feature": "season_cos_1",
+      "maeIncreaseMean": 48.998749,
+      "maeIncreaseStd": 41.017616
+     },
+     {
+      "feature": "target_lag_2",
+      "maeIncreaseMean": 38.933083,
+      "maeIncreaseStd": 32.704492
+     },
+     {
+      "feature": "humidity_pct_lag_0",
+      "maeIncreaseMean": 31.123357,
+      "maeIncreaseStd": 28.662271
+     },
+     {
+      "feature": "avg_temp_c_lag_4",
+      "maeIncreaseMean": 22.808304,
+      "maeIncreaseStd": 37.256228
+     },
+     {
+      "feature": "rainfall_mm_lag_8",
+      "maeIncreaseMean": 3.193227,
+      "maeIncreaseStd": 34.183923
+     },
+     {
+      "feature": "avg_temp_c_lag_0",
+      "maeIncreaseMean": -0.503883,
+      "maeIncreaseStd": 18.911684
+     },
+     {
+      "feature": "rainfall_mm_lag_0",
+      "maeIncreaseMean": -2.76626,
+      "maeIncreaseStd": 4.65883
+     },
+     {
+      "feature": "rainfall_mm_lag_4",
+      "maeIncreaseMean": -16.377652,
+      "maeIncreaseStd": 16.812176
+     }
+    ],
+    "rateRatios": [
+     {
+      "feature": "target_lag_0",
+      "rateRatioPerSd": 7.0881
+     },
+     {
+      "feature": "target_lag_1",
+      "rateRatioPerSd": 0.8983
+     },
+     {
+      "feature": "target_lag_2",
+      "rateRatioPerSd": 0.913
+     },
+     {
+      "feature": "target_lag_3",
+      "rateRatioPerSd": 1.2036
+     },
+     {
+      "feature": "target_mean_8",
+      "rateRatioPerSd": 0.8372
+     },
+     {
+      "feature": "season_sin_1",
+      "rateRatioPerSd": 0.5348
+     },
+     {
+      "feature": "season_cos_1",
+      "rateRatioPerSd": 0.8227
+     },
+     {
+      "feature": "season_sin_2",
+      "rateRatioPerSd": 0.8964
+     },
+     {
+      "feature": "season_cos_2",
+      "rateRatioPerSd": 1.2821
+     },
+     {
+      "feature": "rainfall_mm_lag_0",
+      "rateRatioPerSd": 0.9852
+     },
+     {
+      "feature": "rainfall_mm_lag_4",
+      "rateRatioPerSd": 1.0475
+     },
+     {
+      "feature": "rainfall_mm_lag_8",
+      "rateRatioPerSd": 0.935
+     },
+     {
+      "feature": "avg_temp_c_lag_0",
+      "rateRatioPerSd": 1.2608
+     },
+     {
+      "feature": "avg_temp_c_lag_4",
+      "rateRatioPerSd": 1.633
+     },
+     {
+      "feature": "avg_temp_c_lag_8",
+      "rateRatioPerSd": 0.5461
+     },
+     {
+      "feature": "humidity_pct_lag_0",
+      "rateRatioPerSd": 1.2207
+     },
+     {
+      "feature": "humidity_pct_lag_4",
+      "rateRatioPerSd": 0.812
+     }
+    ]
    }
   ]
  },
  "proposal": {
   "proposedVariant": "gradient_boosting_log1p__tuned",
-  "simplestAdequateVariant": "previous_period_naive",
-  "statement": "Proposed: gradient_boosting_log1p__tuned (lowest outer-fold MAE). 20 other candidate(s) are not significantly worse; the simplest of these is previous_period_naive. A person decides; nothing is adopted automatically.",
+  "simplestAdequateVariant": "poisson_glm",
+  "statement": "Proposed: gradient_boosting_log1p__tuned (lowest outer-fold MAE). 20 other candidate(s) are not significantly worse after adjustment across all variants; the simplest adequate model (excluding baselines the proposal significantly beats) is poisson_glm. A person decides; nothing is adopted automatically.",
   "adoption": "proposal_only_requires_human_decision"
  },
- "evidenceSha256": "9971c9da42dfb3238debdd000f6d6fe7e5377d2649cd102a68bfb2f71a98ece9"
+ "evidenceSha256": "6f6ea9ca68210234d64c2ba17fe9c41be19cf080c49af8aa8dbffb40290cb2a1"
 }

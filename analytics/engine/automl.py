@@ -298,7 +298,11 @@ def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping
             "blockRanks": block_ranks[v],
             "topThreeBlockShare": _r(np.mean([r <= 3 for r in block_ranks[v]]), 4),
         }
-    simplest = min(adequate, key=lambda v: (variants[v]["complexityClass"], variants[v]["metrics"]["meanAbsoluteError"], order.index(v)))
+    # A baseline the proposal significantly beats in the dedicated baseline family is not "adequate"
+    # for the parsimony flag, even if the larger all-variant Holm family cannot separate it.
+    beaten = {b["variantId"] for b in versus_baselines if b["winnerSignificantlyBetter"]}
+    simplicity_pool = [v for v in adequate if v not in beaten]
+    simplest = min(simplicity_pool, key=lambda v: (variants[v]["complexityClass"], variants[v]["metrics"]["meanAbsoluteError"], order.index(v)))
 
     X, label = build_design(frame, contract)
     interpretability = []
@@ -332,7 +336,8 @@ def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping
         e.pop("_err", None)
     statement = (f"Proposed: {winner} (lowest outer-fold MAE). "
                  + ("It is significantly better than every other candidate." if len(adequate) == 1 else
-                    f"{len(adequate) - 1} other candidate(s) are not significantly worse; the simplest of these is {simplest}.")
+                    f"{len(adequate) - 1} other candidate(s) are not significantly worse after adjustment across all variants; "
+                    f"the simplest adequate model (excluding baselines the proposal significantly beats) is {simplest}.")
                  + " A person decides; nothing is adopted automatically.")
     evidence = {
         "evidenceSchemaVersion": EVIDENCE_SCHEMA_VERSION,
