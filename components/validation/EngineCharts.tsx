@@ -97,7 +97,7 @@ export function ErrorBarChart({ rows, best }: { rows: ErrorRow[]; best: string }
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 24, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--chart-grid)" horizontal={false} />
             <XAxis type="number" tickFormatter={fmt} tick={axis} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="name" width={210} tick={{ ...axis, fill: "var(--text-secondary)" }} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="name" interval={0} width={230} tick={{ ...axis, fill: "var(--text-secondary)" }} axisLine={false} tickLine={false} />
             <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--surface-muted)" }} formatter={(v) => [`${fmt(Number(v))} cases`, "Average error"]} />
             <Bar dataKey="mae" radius={[0, 6, 6, 0]} animationDuration={600}>
               {data.map((r) => <Cell key={r.id} fill={r.id === best ? "var(--chart-forecast)" : r.isBaseline ? "var(--border-strong)" : "var(--chart-range)"} />)}
