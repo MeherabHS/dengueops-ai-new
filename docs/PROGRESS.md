@@ -12,11 +12,11 @@ How to resume: see [CHECKPOINT.md](CHECKPOINT.md).
 | U | UI cleanup: 40 dead files removed; new `/` entry page; `/benchmark`; data-mode labels; ICADHI branding removed | ✅ Done (`d1c625a`, `264d76a`) |
 | 2 | Policy manifest: move hardcoded policy identities into `config/policy_manifest.json` | ✅ Done (`0631bf0`, `7525ae4`, `2ee41e4`, `b7d0fd3`) |
 | 2.5 | Engine E1–E7: dataset contract, count losses, NB fix, baselines, SARIMAX, DM/HLN + Holm, WIS/coverage; evidence on Dhaka DGHS weekly + OpenDengue monthly; governed engine_assessment job, routes, UI | ✅ Done (`5bc665d`, `6c19ec6`) |
-| 3 | 🔄 **Current.** Governed AutoML (nested rolling-origin, committed search evidence, human approval) | ⏳ |
-| 4 | Real-data forecasting and monitoring, then **screenshots and final report to the owner** | ⏳ |
+| 3 | Governed AutoML: seeded random search in nested rolling-origin evaluation, operator evidence card, proposal only | ✅ Done (`33e516c`, `7989767`) |
+| 4 | Human decision authorizes exactly one real-data forecast; empirical intervals; monitoring (outcome, revisions, PSI drift); screenshots + report delivered (https://claude.ai/artifact/5oYhMhNWDQJESUMnGeY4Kx) | ✅ Done (`fc25925`) |
 | 5 | Vector classification extension: expert annotation, hashed labelled-dataset snapshots, pretrained fine-tuning baseline; analyst-reviewed suggestions only. Blocked until a reviewed labelled dataset exists (guardrail 4). Datasets: `docs/VECTOR_CLASSIFICATION_AND_HEATMAP_PLAN.md` | ⏳ |
 | P | Technical paper: staged workflow with owner approval, only after Phase 5 (memory: paper-writing-workflow) | ⏳ |
-| Later | Heavy UI and application redesign (owner-planned; keep UI changes minimal until then) | ⏳ |
+| Next | **Complete UI and application redesign** (owner: right after Phase 4; design references in memory ui-redesign-planned). Bring real-data engine forecasts to the Overview dashboard; lead with governed forecasting, preparedness as extension | 🔄 Next |
 | Later | DGHS ingestion from the owner's existing Python scraper (Dhaka only, permit, paced); after Phase 5 and the UI redesign. See `docs/DGHS_INGESTION_NOTES.md` | ⏳ |
 
 ## Phase 2 detail
@@ -38,6 +38,13 @@ Phase 2 is complete; see MASTER_PLAN_V2 §4e. 14 data-contract hashes stay pinne
 - Leakage: by construction + tests for features, labels, preprocessing, intervals. Residual: data vintage (lag-0 climate, revised counts), selection bias (Phase 3 nested fixes), post-hoc log1p choice (documented).
 - Evidence: `evidence/engine/*.json`. Dhaka evidence contains actual weekly counts from owner-supplied data; check redistribution before any push.
 - Python test workers: 10 workers were not faster than 6 (21 min); stay at 6.
+
+## Phase 4 results
+
+- Retrospective real-data demo: as-of cut 4 weeks before 2026-W41; tuned gradient boosting forecast 4,822 for 2026-09-21; DGHS observed 4,698 (error 124, inside 90% interval). One week; illustrative, not validation.
+- Screenshots: `tmp/screenshots/phase4/` (isolated demo runtime `tmp/demo-runtime`, test session; real runtime untouched). Scripts: `tmp/screenshots/build_demo_runtime.py`, `demo_decide.mjs`, `capture.mjs` (CDP full-page capture with test session cookie).
+- Known flake: `test_product_v2_quick_forecast::test_p2_commit_rejects_...` fails with WinError 5 under 6 workers (file lock), passes alone.
+- Owner reminder: re-enable NetGuard gatekeeper (`netguard.cmd gate on`).
 
 ## Known open items
 
