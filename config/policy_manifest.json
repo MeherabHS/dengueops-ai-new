@@ -6,6 +6,10 @@
       "schema": "config/runtime_assessment_policy.schema.json",
       "deployment_id": "dhaka_south",
       "current_version": "p2-v4",
+      "document_keys": {
+        "version": "policy_version",
+        "sha256": "policy_sha256"
+      },
       "versions": {
         "p1.4d-1-v1": {
           "file": "config/deployments/dhaka_south/assessment_policy_p1.4d-1-v1.json",
@@ -70,6 +74,92 @@
             "registry_output_rule_key": "output_domain_rule",
             "requires_enabled_candidates": false,
             "geography_bound_to_deployment_profile": false
+          }
+        }
+      }
+    },
+    "decision_policy": {
+      "schema": "config/runtime_decision_policy.schema.json",
+      "deployment_id": "dhaka_south",
+      "current_version": "p2-v4",
+      "document_keys": {
+        "version": "policyVersion",
+        "sha256": "policySha256"
+      },
+      "versions": {
+        "p1.4d-3-e-v1": {
+          "file": "config/deployments/dhaka_south/decision_policy_p1.4d-3-e-v1.json",
+          "canonical_sha256": "8fece340b85951d3bee8b037c4ac79ae82636ee371a934e9371bcb4a633491a4",
+          "document_sha256": "b481ca775fd1c1927d87fa2e463bf93d199ffbe5e7977346b665a2363b64f875",
+          "candidate_registry_file": "config/candidate_models_p1.2a-v1.json",
+          "candidate_registry_sha256": "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4",
+          "assessment_binding": {
+            "version": "p1.4d-1-v1",
+            "schema_version": "1.0"
+          },
+          "traits": {
+            "validator": "phase_one",
+            "forecast_authorizing": true
+          }
+        },
+        "p2-v1": {
+          "file": "config/deployments/dhaka_south/decision_policy_p2-v1.json",
+          "canonical_sha256": "aaef2ed2afd3afe03a0aec91889f144a3274cad21aa8cef8ef772bb90cfdcb4a",
+          "document_sha256": "6ebde8d161c67ad1a4b31d79363d06093266ff48813c3771dfa3dc7da11723f1",
+          "candidate_registry_file": "config/candidate_models_p1.2a-v1.json",
+          "candidate_registry_sha256": "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4",
+          "assessment_binding": {
+            "version": "p2-v1",
+            "schema_version": "2.0"
+          },
+          "traits": {
+            "validator": "phase_two_v1",
+            "forecast_authorizing": true
+          }
+        },
+        "p2-v2": {
+          "file": "config/deployments/dhaka_south/decision_policy_p2-v2.json",
+          "canonical_sha256": "6f643f01e7e01353986af52f395b2c71cb05dc162ba7f71127c1397ce2adcf1d",
+          "document_sha256": "57df74dca473743d6e37a491c952203921381d40e409682102a65b628932804a",
+          "candidate_registry_file": "config/candidate_models_p2-v1.json",
+          "candidate_registry_sha256": "74cb3635c5e211874ee5ad23196fc95bfdfbdb5c6438cc3d060f0b9ff49acfa0",
+          "assessment_binding": {
+            "version": "p2-v2",
+            "schema_version": "2.0"
+          },
+          "traits": {
+            "validator": "phase_two_v2",
+            "forecast_authorizing": true
+          }
+        },
+        "p2-v3": {
+          "file": "config/deployments/dhaka_south/decision_policy.json",
+          "canonical_sha256": "9ad6570be27c425368ac6650687c9b2f3b4741575e8081e9f86b073613b59dba",
+          "document_sha256": "c4d2c2beee9b6609ee88ff27f8881a6a6c87fd71f39452144e52e22c99a6be2c",
+          "candidate_registry_file": "config/candidate_models.json",
+          "candidate_registry_sha256": "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226",
+          "assessment_binding": {
+            "version": "p2-v3",
+            "schema_version": "2.0"
+          },
+          "traits": {
+            "validator": "phase_two_v2",
+            "forecast_authorizing": true
+          }
+        },
+        "p2-v4": {
+          "file": "config/deployments/dhaka_south/decision_policy_p2-v4.json",
+          "canonical_sha256": "b4cb9c92d3f1fd6ef5e7cff7b5a81db24c5ecc3499cd624142bdad4cb13530b0",
+          "document_sha256": "0aed5c2bfdd6709f958a97bca3c7681b663a4448da28daa9cc1c25db7fb5c6ec",
+          "candidate_registry_file": "config/candidate_models.json",
+          "candidate_registry_sha256": "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226",
+          "assessment_binding": {
+            "version": "p2-v4",
+            "schema_version": "2.0"
+          },
+          "traits": {
+            "validator": "phase_two_v4",
+            "forecast_authorizing": false
           }
         }
       }
