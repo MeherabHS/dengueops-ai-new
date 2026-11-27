@@ -85,7 +85,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
       <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <table className="min-w-full text-sm">
           <caption className="sr-only">Engine candidates ranked by mean absolute error, with Diebold–Mariano comparison to the winner</caption>
-          <thead className="bg-muted text-left text-xs uppercase tracking-wider text-secondary">
+          <thead className="text-left text-xs uppercase tracking-wider text-secondary">
             <tr>
               <th className="px-3 py-2">#</th><th className="px-3 py-2">Model</th><th className="px-3 py-2">Type</th><th className="px-3 py-2">Target</th>
               <th className="px-3 py-2 text-right">MAE</th><th className="px-3 py-2 text-right">RMSE</th><th className="px-3 py-2 text-right">WIS</th>
