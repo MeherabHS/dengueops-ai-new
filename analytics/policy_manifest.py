@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "config" / "policy_manifest.json"
-MANIFEST_SHA256 = "9ef93593fbc2f17f4cd0d2a5306ffd1f1f446d20e5a51789cc19efc2dff04904"
+MANIFEST_SHA256 = "96f988709e4aaa5b4dfd6692f44432c8df6c8f7ebb0c8beecd6e4e0c282d2e01"
 
 
 class PolicyManifestError(ValueError):
@@ -107,11 +107,33 @@ def candidate_registry_sha256(version: str) -> str:
     return candidate_registry(version)["raw_sha256"]
 
 
-def engine_contract_entry(contract_id: str) -> Mapping[str, Any]:
+def engine_schema_entry(kind: str, version: str) -> Mapping[str, Any]:
+    """Schema file and fingerprint for an engine document kind at a schema version."""
+    schemas = load_policy_manifest().get("engine", {}).get("schemas", {})
+    if kind not in schemas or version not in schemas[kind]:
+        raise PolicyManifestError("Unknown engine schema kind or version.")
+    return schemas[kind][version]
+
+
+def engine_contract_entry(contract_id: str, version: str | None = None, sha256: str | None = None) -> Mapping[str, Any]:
+    """A governed contract version: the current one, a named version, or the version with a given fingerprint.
+
+    Earlier versions stay listed, so evidence recorded under them remains verifiable."""
     contracts = load_policy_manifest().get("engine", {}).get("contracts", {})
     if contract_id not in contracts:
         raise PolicyManifestError("Unknown engine dataset contract.")
-    return contracts[contract_id]
+    record = contracts[contract_id]
+    versions = record.get("versions", {})
+    if sha256 is not None:
+        matches = [v for v, entry in versions.items() if entry.get("contract_sha256") == sha256]
+        if len(matches) != 1:
+            raise PolicyManifestError("No governed version of this contract has that fingerprint.")
+        resolved = matches[0]
+    else:
+        resolved = record.get("current_version") if version is None else version
+    if resolved not in versions:
+        raise PolicyManifestError("Unknown engine dataset contract version.")
+    return {"contract_id": contract_id, "version": resolved, **versions[resolved]}
 
 
 def engine_registry_entry(version: str | None = None) -> Mapping[str, Any]:

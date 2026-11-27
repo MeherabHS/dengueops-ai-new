@@ -62,6 +62,12 @@ def diebold_mariano(loss_a: Sequence[float], loss_b: Sequence[float], horizon: i
     return {"n": n, "meanDifference": mean, "statistic": corrected, "pValue": p_value}
 
 
+def bonferroni_adjust(p_values: Sequence[float | None]) -> list[float | None]:
+    """Bonferroni (1936) single-step adjustment: min(1, m * p). More conservative than Holm."""
+    m = sum(p is not None for p in p_values)
+    return [None if p is None else min(1.0, m * p) for p in p_values]
+
+
 def holm_adjust(p_values: Sequence[float | None]) -> list[float | None]:
     indexed = [(p, i) for i, p in enumerate(p_values) if p is not None]
     m = len(indexed)

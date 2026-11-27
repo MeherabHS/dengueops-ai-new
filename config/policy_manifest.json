@@ -350,32 +350,80 @@
     }
   },
   "engine": {
-    "contract_schema": {
-      "file": "config/engine/dataset_contract.schema.json",
-      "document_sha256": "e02224d11f73ad25bd63756eb77517ab62706750292c3a7186170ceb94ab328c"
-    },
-    "registry_schema": {
-      "file": "config/engine/candidate_registry.schema.json",
-      "document_sha256": "ef7e45ac4a69de4ab8b2ea6f0551f52da10093783ef10caa3de0d887b2de98bf"
+    "schemas": {
+      "contract": {
+        "1.0": {
+          "file": "config/engine/dataset_contract.schema.json",
+          "document_sha256": "e02224d11f73ad25bd63756eb77517ab62706750292c3a7186170ceb94ab328c"
+        },
+        "2.0": {
+          "file": "config/engine/dataset_contract_v2.schema.json",
+          "document_sha256": "9c92e141d3f3c35c7ff4bd5e58433ee0ad4306625dc85f200face8469fbe9314"
+        }
+      },
+      "registry": {
+        "1.0": {
+          "file": "config/engine/candidate_registry.schema.json",
+          "document_sha256": "ef7e45ac4a69de4ab8b2ea6f0551f52da10093783ef10caa3de0d887b2de98bf"
+        },
+        "2.0": {
+          "file": "config/engine/candidate_registry_v2.schema.json",
+          "document_sha256": "b5de338ee6108493b626cf275da96b3ecad44280b168200ba6892716fab2b417"
+        }
+      },
+      "search_policy": {
+        "1.0": {
+          "file": "config/engine/search_policy.schema.json",
+          "document_sha256": "dcd392ccb28fdd8d4c9d8c7a85ff3f051e6ce19dfc97436d9b0678832d27695d"
+        },
+        "2.0": {
+          "file": "config/engine/search_policy_v2.schema.json",
+          "document_sha256": "f0667b2b8f3ba5c7390b7377ed7e5b0eee4cb2a16a98d3341f5b89d27fffb41c"
+        }
+      }
     },
     "contracts": {
       "dhaka_division_dghs_weekly": {
-        "file": "config/engine/contract_dhaka_division_dghs_weekly.json",
-        "version": "dc-v1",
-        "contract_sha256": "564f421ac8dc37268eccbe12d86d5bdbdfbd03024292e346c8c70e2d7a3e7c55",
-        "document_sha256": "7ce5ab3894158bed7724a9448d8cfb130c14389c32f6be758dea430af8da2018",
-        "adapter": "dengueops_canonical",
-        "geography_id": "BGD-DHAKA-DIVISION",
-        "frequency": "weekly"
+        "current_version": "dc-v2",
+        "versions": {
+          "dc-v1": {
+            "file": "config/engine/contract_dhaka_division_dghs_weekly.json",
+            "contract_sha256": "564f421ac8dc37268eccbe12d86d5bdbdfbd03024292e346c8c70e2d7a3e7c55",
+            "document_sha256": "7ce5ab3894158bed7724a9448d8cfb130c14389c32f6be758dea430af8da2018",
+            "adapter": "dengueops_canonical",
+            "geography_id": "BGD-DHAKA-DIVISION",
+            "frequency": "weekly"
+          },
+          "dc-v2": {
+            "file": "config/engine/contract_dhaka_division_dghs_weekly_dc-v2.json",
+            "contract_sha256": "d3d24a775a62c1e203ccd415bb0dac11c6ccf35eaaf6816b8de32a71b3d78c90",
+            "document_sha256": "f415c4aeb15f0587b062ccfa9889e5bc7fc07d3ede6c2adedbf188cf9c348254",
+            "adapter": "column_mapping",
+            "geography_id": "BGD-DHAKA-DIVISION",
+            "frequency": "weekly"
+          }
+        }
       },
       "opendengue_bgd_national_monthly": {
-        "file": "config/engine/contract_opendengue_bgd_national_monthly.json",
-        "version": "dc-v1",
-        "contract_sha256": "3e9d0033676740a6ce02395a27b034317e4965fc89edfff19f07004d9d2987fd",
-        "document_sha256": "9df77d0d3b71e4261a078f1276580bc03b99e52102c4022e73785d66568c2eb6",
-        "adapter": "opendengue_v1_3",
-        "geography_id": "BGD",
-        "frequency": "monthly"
+        "current_version": "dc-v2",
+        "versions": {
+          "dc-v1": {
+            "file": "config/engine/contract_opendengue_bgd_national_monthly.json",
+            "contract_sha256": "3e9d0033676740a6ce02395a27b034317e4965fc89edfff19f07004d9d2987fd",
+            "document_sha256": "9df77d0d3b71e4261a078f1276580bc03b99e52102c4022e73785d66568c2eb6",
+            "adapter": "opendengue_v1_3",
+            "geography_id": "BGD",
+            "frequency": "monthly"
+          },
+          "dc-v2": {
+            "file": "config/engine/contract_opendengue_bgd_national_monthly_dc-v2.json",
+            "contract_sha256": "e251dd0be3871ef267c9c9e611a9ec1dbca039bf66523772a12f939556cb5925",
+            "document_sha256": "c94d7314f432f64287a3d0de5ba9484b0e614fe17d6c601a75023c11ed4b15ce",
+            "adapter": "column_mapping",
+            "geography_id": "BGD",
+            "frequency": "monthly"
+          }
+        }
       }
     },
     "registries": {
@@ -383,25 +431,32 @@
         "file": "config/engine/candidate_registry_e1.json",
         "registry_sha256": "56a1230cc5ddfef1577a17ca2bc8ad30a6f465f247d7b1208a4278d73fee82ef",
         "document_sha256": "764c803529a523fb632ea3dd8e48524cc1a42ebcab74a461a55939b26cb2eabb"
+      },
+      "e2": {
+        "file": "config/engine/candidate_registry_e2.json",
+        "registry_sha256": "fc41427c66eabbe94dfbb1b9eb9ad813d3fb97e950d9bb9977db99e581bbef3b",
+        "document_sha256": "ec328e8c26d1acc60f64f558cab21a4df1d0cc192a3b274728a4b636539c1d50"
       }
     },
-    "current_registry": "e1",
+    "current_registry": "e2",
     "runtime_contracts": [
       "dhaka_division_dghs_weekly"
     ],
-    "search_policy_schema": {
-      "file": "config/engine/search_policy.schema.json",
-      "document_sha256": "dcd392ccb28fdd8d4c9d8c7a85ff3f051e6ce19dfc97436d9b0678832d27695d"
-    },
     "search_policies": {
       "a1": {
         "file": "config/engine/search_policy_a1.json",
         "search_policy_sha256": "18960cc083324d7ee8aade9aecdf0c3beb20f328cf4a8a9a0af19ce54c2d681d",
         "document_sha256": "98c02c241ffc225bab28685160dcdc363a893383d250bcaa0310f5d9ca65a516",
         "registry_version": "e1"
+      },
+      "a2": {
+        "file": "config/engine/search_policy_a2.json",
+        "search_policy_sha256": "2c25d7318d0a29bb650b11ad69d247bc9799aedce0aacb29a92564effeee7fd4",
+        "document_sha256": "8f6f7497fb90c58251172d8727e858287ebce6e1aceb1f2045af1c2fe6c65e8c",
+        "registry_version": "e2"
       }
     },
-    "current_search_policy": "a1",
+    "current_search_policy": "a2",
     "forecast_decision_policies": {
       "ed1": {
         "file": "config/engine/forecast_decision_policy_ed1.json",

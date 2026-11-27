@@ -19,28 +19,26 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
-from jsonschema import Draft202012Validator
-
 from .assess import _intervals_and_scores, _r, _versions
 from .candidates import Candidate, CandidateFailure, fitted_predictor, predict
-from .contract import ROOT, ContractError, DatasetContract, canonical_sha256, dataset_sha256
+from .contract import ContractError, DatasetContract, canonical_sha256, dataset_sha256, validate_document
 from .features import Fold, build_design, fold_plan
-from .scoring import diebold_mariano, holm_adjust
+from .settings import engine_settings, metric_value, selection_metric
 
-SCHEMA_PATH = ROOT / "config" / "engine" / "search_policy.schema.json"
-EVIDENCE_SCHEMA_VERSION = "engine-automl-evidence-1.0"
+EVIDENCE_SCHEMA_VERSION = "engine-automl-evidence-1.0"           # settings frozen by v1 documents
+EVIDENCE_SCHEMA_VERSION_DECLARED = "engine-automl-evidence-1.1"  # every setting declared by v2 documents
 
 
 def load_search_policy(path: Path, registry: Mapping[str, Any], candidates: Sequence[Candidate]) -> dict[str, Any]:
     policy = json.loads(Path(path).read_text(encoding="utf-8"))
-    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    errors = sorted(error.message for error in Draft202012Validator(schema).iter_errors(policy))
-    if errors:
-        raise ContractError("Search policy schema violation: " + "; ".join(errors))
+    if not isinstance(policy, dict):
+        raise ContractError("The search policy must be a JSON object.")
+    validate_document("search_policy", policy, "search_schema_version", "Search policy")
     if canonical_sha256(policy, "search_policy_sha256") != policy["search_policy_sha256"]:
         raise ContractError("The search policy hash does not match its content.")
     if policy["registry_version"] != registry["registry_version"]:
         raise ContractError("The search policy is bound to a different engine registry.")
+    selection_metric(policy)  # fails closed on an unsupported metric
     by_id = {c.model_id: c for c in candidates}
     if set(policy["complexity_classes"]) != set(by_id):
         raise ContractError("Every registry candidate needs exactly one declared complexity class.")
@@ -132,6 +130,7 @@ def _search_family(task: dict[str, Any]) -> dict[str, Any]:
     folds = fold_plan(frame, contract)
     actual = frame["target"].to_numpy()
     configs: list[dict[str, Any]] = task["configs"]
+    metric = task["selection_metric"]
 
     default_outer, default_failures = _evaluate(candidate, frame, X, label, folds, plan.outer, contract)
     result: dict[str, Any] = {"modelId": candidate.model_id, "tuned": len(configs) > 1,
@@ -149,17 +148,21 @@ def _search_family(task: dict[str, Any]) -> dict[str, Any]:
                 scores.append({"innerMae": None, "innerFailures": failed})
                 continue
             truth = np.array([actual[folds[i].target_index] for i in inner], dtype=float)
-            scores.append({"innerMae": float(np.mean(np.abs(truth - np.maximum(np.array(preds), 0.0)))), "innerFailures": 0})
+            errors = truth - np.maximum(np.array(preds), 0.0)
+            scores.append({"innerMae": float(np.mean(np.abs(errors))), "innerScore": metric_value(metric, errors), "innerFailures": 0})
         valid = [k for k, s in enumerate(scores) if s["innerMae"] is not None]
-        chosen = min(valid, key=lambda k: (scores[k]["innerMae"], k)) if valid else 0
+        chosen = min(valid, key=lambda k: (scores[k]["innerScore"], k)) if valid else 0
         trial = dataclasses.replace(candidate, parameters=configs[chosen])
         preds, failed = _evaluate(trial, frame, X, label, folds, block, contract)
         tuned_outer += preds
         tuned_failures += failed
-        result["blocks"].append({"chosenTrial": chosen, "chosenParameters": configs[chosen],
-                                 "chosenParametersSha256": canonical_sha256(configs[chosen]),
-                                 "innerMae": None if not valid else _r(scores[chosen]["innerMae"]),
-                                 "validTrials": len(valid), "trialInnerMae": [_r(s["innerMae"]) for s in scores]})
+        block = {"chosenTrial": chosen, "chosenParameters": configs[chosen],
+                 "chosenParametersSha256": canonical_sha256(configs[chosen]),
+                 "innerMae": None if not valid else _r(scores[chosen]["innerMae"]),
+                 "validTrials": len(valid), "trialInnerMae": [_r(s["innerMae"]) for s in scores]}
+        if metric != "mean_absolute_error":
+            block["trialInnerSelectionScore"] = [_r(s.get("innerScore")) for s in scores]
+        result["blocks"].append(block)
     result.update({"tunedOuter": tuned_outer, "tunedFailures": tuned_failures})
     return result
 
@@ -191,6 +194,9 @@ def _rate_ratios(candidate: Candidate, model: Any, columns: Sequence[str]) -> li
 
 def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping[str, Any], candidates: Sequence[Candidate],
                policy: Mapping[str, Any], workers: int = 1) -> dict[str, Any]:
+    settings = engine_settings(contract, registry)
+    sig = settings.significance
+    declared = settings.declared and policy.get("search_schema_version") == "2.0"
     folds = fold_plan(frame, contract)
     plan = nested_plan(folds, policy["nested"])
     actual = frame["target"].to_numpy(dtype=float)
@@ -203,7 +209,8 @@ def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping
     for index, candidate in enumerate(candidates):
         space = policy["search_spaces"].get(candidate.model_id)
         configs = trial_configurations(candidate, space, int(policy["trials_per_family"]), int(policy["seed"]), index)
-        tasks.append({"candidate": candidate, "frame": frame, "contract": dict(contract.document), "plan": plan, "configs": configs})
+        tasks.append({"candidate": candidate, "frame": frame, "contract": dict(contract.document), "plan": plan, "configs": configs,
+                      "selection_metric": selection_metric(policy)})
     if workers > 1:
         with ProcessPoolExecutor(max_workers=workers) as pool:
             results = list(pool.map(_search_family, tasks))
@@ -230,8 +237,10 @@ def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping
                 entry.update({"status": "complete", "failedFoldCount": 0, "negativeRawPredictionCount": int((raw < 0).sum()),
                               "metrics": {"foldCount": len(truth), "meanAbsoluteError": _r(np.mean(np.abs(errors))),
                                           "rootMeanSquaredError": _r(np.sqrt(np.mean(errors ** 2))),
-                                          **_intervals_and_scores(published, truth, outer_folds, alphas, minimum_prior)},
-                              "predictions": [_r(v, 4) for v in published], "_abs": np.abs(errors), "_err": errors})
+                                          **_intervals_and_scores(published, truth, outer_folds, alphas, minimum_prior,
+                                                                  settings.coverage_levels, declared)},
+                              "predictions": [_r(v, 4) for v in published], "_abs": np.abs(errors), "_err": errors,
+                              "_loss": sig.loss(errors)})
             variants[variant] = entry
         family = {"modelId": candidate.model_id, "tuned": result["tuned"], "blocks": result["blocks"]}
         if result["tuned"] and variants[f"{candidate.model_id}__tuned"]["status"] == "complete":
@@ -243,39 +252,46 @@ def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping
 
     order = list(variants)
     complete = [v for v in order if variants[v]["status"] == "complete"]
-    ranked = sorted(complete, key=lambda v: (variants[v]["metrics"]["meanAbsoluteError"], variants[v]["metrics"]["rootMeanSquaredError"], order.index(v)))
+    ranked = sorted(complete, key=lambda v: (*settings.rank_key(variants[v]["metrics"]), order.index(v)))
     for rank, v in enumerate(ranked, 1):
         variants[v]["rank"] = rank
-    level = float(registry["significance"]["level"])
+    level = sig.level
+
+    def adjusted(item: dict[str, Any], p: float | None) -> None:
+        if declared:
+            item["adjustedPValue"] = _r(p)
+        if sig.multiplicity_name == "holm":
+            item["holmAdjustedPValue"] = _r(p)
+
     winner = ranked[0]
     comparisons = []
     for other in ranked[1:]:
-        dm = diebold_mariano(variants[winner]["_abs"], variants[other]["_abs"], contract.horizon)
+        dm = sig.test(variants[winner]["_loss"], variants[other]["_loss"], contract.horizon)
         comparisons.append({"variantId": other, "dm": {k: _r(x) if isinstance(x, float) else x for k, x in dm.items()}})
-    for comparison, p in zip(comparisons, holm_adjust([c["dm"]["pValue"] for c in comparisons])):
-        comparison["holmAdjustedPValue"] = _r(p)
+    for comparison, p in zip(comparisons, sig.adjust([c["dm"]["pValue"] for c in comparisons])):
+        adjusted(comparison, p)
         comparison["winnerSignificantlyBetter"] = bool(p is not None and p < level and (comparison["dm"]["meanDifference"] or 0) < 0)
     adequate = [winner] + [c["variantId"] for c in comparisons if not c["winnerSignificantlyBetter"]]
     # Separate, smaller family answering "does the proposal beat the naive baselines?" (E4).
     versus_baselines = []
     if variants[winner]["role"] != "naive_baseline":
         for other in [v for v in ranked if variants[v]["role"] == "naive_baseline"]:
-            dm = diebold_mariano(variants[winner]["_abs"], variants[other]["_abs"], contract.horizon)
+            dm = sig.test(variants[winner]["_loss"], variants[other]["_loss"], contract.horizon)
             versus_baselines.append({"variantId": other, "dm": {k: _r(x) if isinstance(x, float) else x for k, x in dm.items()}})
-        for item, p in zip(versus_baselines, holm_adjust([b["dm"]["pValue"] for b in versus_baselines])):
-            item["holmAdjustedPValue"] = _r(p)
+        for item, p in zip(versus_baselines, sig.adjust([b["dm"]["pValue"] for b in versus_baselines])):
+            adjusted(item, p)
             item["winnerSignificantlyBetter"] = bool(p is not None and p < level and (item["dm"]["meanDifference"] or 0) < 0)
 
     tuning = []
     for family in families:
         tuned, default = f"{family['modelId']}__tuned", family["modelId"]
         if family["tuned"] and variants[tuned]["status"] == "complete" and variants[default]["status"] == "complete":
-            dm = diebold_mariano(variants[tuned]["_abs"], variants[default]["_abs"], contract.horizon)
+            dm = sig.test(variants[tuned]["_loss"], variants[default]["_loss"], contract.horizon)
             tuning.append({"modelId": default, "tunedMae": variants[tuned]["metrics"]["meanAbsoluteError"],
                            "defaultMae": variants[default]["metrics"]["meanAbsoluteError"],
                            "dm": {k: _r(x) if isinstance(x, float) else x for k, x in dm.items()}})
-    for item, p in zip(tuning, holm_adjust([t["dm"]["pValue"] for t in tuning])):
-        item["holmAdjustedPValue"] = _r(p)
+    for item, p in zip(tuning, sig.adjust([t["dm"]["pValue"] for t in tuning])):
+        adjusted(item, p)
         item["verdict"] = ("tuning_significantly_better" if p is not None and p < level and item["dm"]["meanDifference"] < 0
                            else "tuning_significantly_worse" if p is not None and p < level and item["dm"]["meanDifference"] > 0
                            else "no_significant_difference")
@@ -334,17 +350,20 @@ def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping
     for e in variants.values():
         e.pop("_abs", None)
         e.pop("_err", None)
-    statement = (f"Proposed: {winner} (lowest outer-fold MAE). "
+        e.pop("_loss", None)
+    lowest = {"mean_absolute_error": "MAE", "root_mean_squared_error": "RMSE"}[settings.ranking[0]]
+    statement = (f"Proposed: {winner} (lowest outer-fold {lowest}). "
                  + ("It is significantly better than every other candidate." if len(adequate) == 1 else
                     f"{len(adequate) - 1} other candidate(s) are not significantly worse after adjustment across all variants; "
                     f"the simplest adequate model (excluding baselines the proposal significantly beats) is {simplest}.")
                  + " A person decides; nothing is adopted automatically.")
     evidence = {
-        "evidenceSchemaVersion": EVIDENCE_SCHEMA_VERSION,
+        "evidenceSchemaVersion": EVIDENCE_SCHEMA_VERSION_DECLARED if declared else EVIDENCE_SCHEMA_VERSION,
         "contract": {"id": contract.document["contract_id"], "version": contract.document["contract_version"], "sha256": contract.sha256},
         "registry": {"version": registry["registry_version"], "sha256": registry["registry_sha256"]},
         "searchPolicy": {"version": policy["search_policy_version"], "sha256": policy["search_policy_sha256"],
-                         "strategy": policy["strategy"], "seed": policy["seed"], "trialsPerFamily": policy["trials_per_family"]},
+                         "strategy": policy["strategy"], "seed": policy["seed"], "trialsPerFamily": policy["trials_per_family"],
+                         **({"selectionMetric": selection_metric(policy)} if declared else {})},
         "dataset": {"sha256": dataset_sha256(frame), "rows": len(frame)},
         "nestedPlan": {"totalFolds": len(folds), "outerFoldCount": len(plan.outer), "firstOuterFold": plan.outer[0],
                        "blocks": [{"firstFold": b[0], "lastFold": b[-1], "innerFoldCount": len(i), "lastInnerTargetIndex": folds[i[-1]].target_index,
@@ -356,7 +375,10 @@ def run_automl(frame: pd.DataFrame, contract: DatasetContract, registry: Mapping
         "ranking": ranked,
         "significance": {"winner": winner, "level": level, "comparisons": comparisons, "notSignificantlyWorseThanWinner": adequate,
                          "winnerVersusBaselines": versus_baselines,
-                         "note": "Comparisons against every variant are Holm-adjusted together; the winner-versus-baselines family is adjusted separately."},
+                         **({"test": sig.test_name, "loss": sig.loss_name, "multiplicity": sig.multiplicity_name,
+                             "rankingMetrics": list(settings.ranking)} if declared else {}),
+                         "note": f"Comparisons against every variant are {sig.multiplicity_name.capitalize()}-adjusted together; "
+                                 "the winner-versus-baselines family is adjusted separately."},
         "tuningEffect": tuning,
         "evidenceCard": {"phaseThreshold": _r(threshold), "phaseThresholdQuantile": policy["phase_threshold_quantile"],
                          "simplestAdequateVariant": simplest, "interpretability": interpretability},

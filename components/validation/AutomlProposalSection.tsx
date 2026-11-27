@@ -25,10 +25,10 @@ export type AutomlSummary =
       variants: Variant[];
       ranking: string[];
       significance: {
-        winnerVersusBaselines: Array<{ variantId: string; dm: Dm; holmAdjustedPValue: number | null; winnerSignificantlyBetter: boolean }>;
+        winnerVersusBaselines: Array<{ variantId: string; dm: Dm; adjustedPValue?: number | null; holmAdjustedPValue?: number | null; winnerSignificantlyBetter: boolean }>;
         notSignificantlyWorseThanWinner: string[];
       };
-      tuningEffect: Array<{ modelId: string; tunedMae: number; defaultMae: number; holmAdjustedPValue: number | null; verdict: string }>;
+      tuningEffect: Array<{ modelId: string; tunedMae: number; defaultMae: number; adjustedPValue?: number | null; holmAdjustedPValue?: number | null; verdict: string }>;
       evidenceCard: { phaseThreshold: number; simplestAdequateVariant: string; interpretability: Interpretation[] };
       proposal: { proposedVariant: string; simplestAdequateVariant: string; statement: string };
     };
@@ -136,7 +136,7 @@ export default function AutomlProposalSection({ automl, part = "tuning" }: { aut
           {automl.significance.winnerVersusBaselines.map((b) => (
             <tr key={b.variantId}>
               <td className={td}>{modelName(b.variantId)}</td><td className={num}>{n(byId.get(b.variantId)?.metrics?.meanAbsoluteError)}</td>
-              <td className={num}>{p(b.holmAdjustedPValue)}</td>
+              <td className={num}>{p(b.adjustedPValue ?? b.holmAdjustedPValue ?? null)}</td>
               <td className={`${td} ${b.winnerSignificantlyBetter ? "text-success" : "text-secondary"}`}>{b.winnerSignificantlyBetter ? "Recommended model is better" : "No clear difference"}</td>
             </tr>
           ))}

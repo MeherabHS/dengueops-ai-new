@@ -62,7 +62,10 @@ def verify_inputs(job: dict[str, Any], workspace: Path) -> tuple[Path, Path]:
 
 
 def verify_authority(job: dict[str, Any]) -> tuple[Path, Path, Path]:
-    contract_entry = engine_contract_entry(job["contractId"])
+    try:
+        contract_entry = engine_contract_entry(job["contractId"], sha256=job["contractSha256"])
+    except ValueError as exc:
+        raise ValueError("The engine contract or registry identity failed verification.") from exc
     if job["contractId"] not in load_policy_manifest()["engine"]["runtime_contracts"]:
         raise ValueError("The dataset contract is not enabled for runtime uploads.")
     registry_entry = engine_registry_entry(job["registryVersion"])

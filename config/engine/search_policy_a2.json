@@ -1,0 +1,192 @@
+{
+  "search_schema_version": "2.0",
+  "search_policy_id": "dengueops_engine_search",
+  "search_policy_version": "a2",
+  "description": "Governed AutoML a2: identical search to a1, bound to registry e2; the selection metric is declared and read. seeded random search (registry default is trial 0) inside nested rolling-origin evaluation; complexity classes: 0 naive (no fitted parameters), 1 linear/GLM, 2 additive spline or state-space, 3 tree ensemble.",
+  "registry_version": "e2",
+  "strategy": "seeded_random_search_with_default_first",
+  "seed": 20261127,
+  "trials_per_family": 10,
+  "nested": {
+    "outer_blocks": 4,
+    "inner_window_folds": 26,
+    "inner_step": 2
+  },
+  "selection_metric": "mean_absolute_error",
+  "phase_threshold_quantile": 0.75,
+  "permutation_importance": {
+    "repeats": 10
+  },
+  "complexity_classes": {
+    "previous_period_naive": 0,
+    "moving_average": 0,
+    "seasonal_naive": 0,
+    "ridge_log1p": 1,
+    "elastic_net_log1p": 1,
+    "poisson_glm": 1,
+    "negative_binomial_nb2": 1,
+    "poisson_spline_additive": 2,
+    "sarimax_harmonic": 2,
+    "random_forest_log1p": 3,
+    "extra_trees_log1p": 3,
+    "gradient_boosting_log1p": 3,
+    "hist_gradient_boosting_poisson": 3
+  },
+  "search_spaces": {
+    "ridge_log1p": {
+      "alpha": {
+        "distribution": "log_uniform",
+        "low": 0.001,
+        "high": 100.0
+      }
+    },
+    "elastic_net_log1p": {
+      "alpha": {
+        "distribution": "log_uniform",
+        "low": 0.0001,
+        "high": 1.0
+      },
+      "l1_ratio": {
+        "distribution": "uniform",
+        "low": 0.05,
+        "high": 0.95
+      }
+    },
+    "poisson_glm": {
+      "alpha": {
+        "distribution": "log_uniform",
+        "low": 0.0001,
+        "high": 10.0
+      }
+    },
+    "poisson_spline_additive": {
+      "alpha": {
+        "distribution": "log_uniform",
+        "low": 0.001,
+        "high": 10.0
+      },
+      "spline_n_knots": {
+        "distribution": "int_uniform",
+        "low": 3,
+        "high": 8
+      }
+    },
+    "random_forest_log1p": {
+      "max_depth": {
+        "distribution": "int_uniform",
+        "low": 2,
+        "high": 10
+      },
+      "min_samples_leaf": {
+        "distribution": "int_uniform",
+        "low": 1,
+        "high": 10
+      },
+      "max_features": {
+        "distribution": "uniform",
+        "low": 0.3,
+        "high": 1.0
+      }
+    },
+    "extra_trees_log1p": {
+      "max_depth": {
+        "distribution": "int_uniform",
+        "low": 2,
+        "high": 10
+      },
+      "min_samples_leaf": {
+        "distribution": "int_uniform",
+        "low": 1,
+        "high": 10
+      },
+      "max_features": {
+        "distribution": "uniform",
+        "low": 0.3,
+        "high": 1.0
+      }
+    },
+    "gradient_boosting_log1p": {
+      "learning_rate": {
+        "distribution": "log_uniform",
+        "low": 0.01,
+        "high": 0.3
+      },
+      "max_depth": {
+        "distribution": "int_uniform",
+        "low": 2,
+        "high": 5
+      },
+      "n_estimators": {
+        "distribution": "int_uniform",
+        "low": 50,
+        "high": 400
+      },
+      "subsample": {
+        "distribution": "uniform",
+        "low": 0.5,
+        "high": 1.0
+      }
+    },
+    "hist_gradient_boosting_poisson": {
+      "learning_rate": {
+        "distribution": "log_uniform",
+        "low": 0.01,
+        "high": 0.3
+      },
+      "max_leaf_nodes": {
+        "distribution": "int_uniform",
+        "low": 7,
+        "high": 31
+      },
+      "min_samples_leaf": {
+        "distribution": "int_uniform",
+        "low": 5,
+        "high": 30
+      },
+      "l2_regularization": {
+        "distribution": "log_uniform",
+        "low": 0.001,
+        "high": 10.0
+      }
+    },
+    "sarimax_harmonic": {
+      "order": {
+        "distribution": "choice",
+        "values": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            2,
+            0,
+            2
+          ]
+        ]
+      },
+      "fourier_order": {
+        "distribution": "int_uniform",
+        "low": 1,
+        "high": 3
+      }
+    }
+  },
+  "adoption": "proposal_only_requires_human_decision",
+  "search_policy_sha256": "2c25d7318d0a29bb650b11ad69d247bc9799aedce0aacb29a92564effeee7fd4"
+}

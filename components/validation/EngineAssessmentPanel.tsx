@@ -12,7 +12,9 @@ import type { TuningSpec } from "@/lib/runtime/engine-assessment";
 
 type Metrics = { meanAbsoluteError: number; rootMeanSquaredError: number; weightedIntervalScore: number | null; coverage50: number | null; coverage90: number | null; foldCount: number };
 type Candidate = { modelId: string; role: string; targetTreatment: string; status: string; rank?: number; metrics: Metrics | null; failureReasons: Record<string, number>; beatsEveryBaseline?: boolean; negativeRawPredictionCount?: number };
-type Comparison = { modelId: string; holmAdjustedPValue: number | null; winnerSignificantlyBetter: boolean; winnerFoldWins: number; winnerFoldLosses: number };
+const MULTIPLICITY: Record<string, string> = { holm: "Holm", bonferroni: "Bonferroni" };
+const METRIC: Record<string, string> = { mean_absolute_error: "average error", root_mean_squared_error: "large-miss error (RMSE)" };
+type Comparison = { modelId: string; adjustedPValue?: number | null; holmAdjustedPValue?: number | null; winnerSignificantlyBetter: boolean; winnerFoldWins: number; winnerFoldLosses: number };
 type Evidence = {
   evidenceSha256: string;
   contract: { id: string; version: string };
@@ -21,7 +23,7 @@ type Evidence = {
   foldPlan: { foldCount: number; horizonPeriods: number };
   candidates: Candidate[];
   ranking: string[];
-  significance: { winner: string | null; level: number; comparisons: Comparison[]; notSignificantlyWorseThanWinner: string[]; summaryNote?: string };
+  significance: { winner: string | null; level: number; multiplicity?: string; loss?: string; rankingMetrics?: string[]; comparisons: Comparison[]; notSignificantlyWorseThanWinner: string[]; summaryNote?: string };
   recommendation: { technicalWinner: string | null; statement?: string; winnerSignificantlyBetterThanRunnerUp?: boolean };
   chart?: ChartSeries;
 };
@@ -179,7 +181,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
                     <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{fmt(candidate.metrics?.weightedIntervalScore)}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{pct(candidate.metrics?.coverage50)}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{pct(candidate.metrics?.coverage90)}</td>
-                    <td className="px-3 py-2.5 text-secondary">{isWinner ? "Best" : tied.has(candidate.modelId) ? `Similar (p = ${fmt(comparison?.holmAdjustedPValue, 2)})` : `Worse (p = ${fmt(comparison?.holmAdjustedPValue, 3)})`}</td>
+                    <td className="px-3 py-2.5 text-secondary">{isWinner ? "Best" : tied.has(candidate.modelId) ? `Similar (p = ${fmt(comparison?.adjustedPValue ?? comparison?.holmAdjustedPValue, 2)})` : `Worse (p = ${fmt(comparison?.holmAdjustedPValue, 3)})`}</td>
                   </tr>
                 );
               })}
@@ -204,7 +206,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
         <ol className="grid list-decimal gap-2 pl-5">
           <li>Each model forecasts past weeks one at a time, using only data that was available before that week (rolling-origin evaluation with a label embargo).</li>
           <li>Errors from earlier test weeks set the uncertainty ranges, so a range never uses information from the future.</li>
-          <li>Models are compared with Diebold–Mariano tests (Harvey–Leybourne–Newbold correction), adjusted for multiple comparisons with the Holm method at the {evidence.significance.level} level.</li>
+          <li>Models are compared with Diebold–Mariano tests (Harvey–Leybourne–Newbold correction), adjusted for multiple comparisons with the {MULTIPLICITY[evidence.significance.multiplicity ?? "holm"] ?? evidence.significance.multiplicity} method at the {evidence.significance.level} level, on {evidence.significance.loss === "squared_error" ? "squared" : "absolute"} errors. Models are ranked by {(evidence.significance.rankingMetrics ?? ["mean_absolute_error", "root_mean_squared_error"]).map((m) => METRIC[m] ?? m).join(", then ")}; these settings come from the versioned model registry.</li>
           <li>The tuning search tries a fixed number of settings per model with a fixed random seed, chooses settings on earlier weeks, and reports performance on later weeks it never saw.</li>
           <li>Nothing is adopted automatically: a person approves one model, which issues exactly one forecast.</li>
         </ol>

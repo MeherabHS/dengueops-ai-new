@@ -84,13 +84,19 @@ def test_altered_manifest_is_refused(tmp_path, monkeypatch):
 
 def test_engine_documents_match_the_manifest():
     engine = pm.load_policy_manifest()["engine"]
-    for key in ("contract_schema", "registry_schema"):
-        assert _normalized(ROOT / engine[key]["file"]) == engine[key]["document_sha256"]
-    for contract_id, entry in engine["contracts"].items():
-        document = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
-        assert document["contract_id"] == contract_id
-        assert document["contract_sha256"] == entry["contract_sha256"]
-        assert _normalized(ROOT / entry["file"]) == entry["document_sha256"]
+    for kind, versions in engine["schemas"].items():
+        for version, entry in versions.items():
+            assert _normalized(ROOT / entry["file"]) == entry["document_sha256"], (kind, version)
+            schema = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
+            assert schema["$id"].endswith(f"/{version}"), (kind, version)
+    for contract_id, record in engine["contracts"].items():
+        assert record["current_version"] in record["versions"]
+        for version, entry in record["versions"].items():
+            document = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
+            assert document["contract_id"] == contract_id and document["contract_version"] == version
+            assert document["contract_sha256"] == entry["contract_sha256"]
+            assert _normalized(ROOT / entry["file"]) == entry["document_sha256"]
+            assert document["contract_schema_version"] in engine["schemas"]["contract"]
     for version, entry in engine["registries"].items():
         document = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
         assert document["registry_version"] == version and document["registry_sha256"] == entry["registry_sha256"]
@@ -100,7 +106,6 @@ def test_engine_documents_match_the_manifest():
 
 def test_engine_search_policies_match_the_manifest():
     engine = pm.load_policy_manifest()["engine"]
-    assert _normalized(ROOT / engine["search_policy_schema"]["file"]) == engine["search_policy_schema"]["document_sha256"]
     assert engine["current_search_policy"] in engine["search_policies"]
     for version, entry in engine["search_policies"].items():
         document = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
@@ -108,3 +113,14 @@ def test_engine_search_policies_match_the_manifest():
         assert document["search_policy_sha256"] == entry["search_policy_sha256"]
         assert document["registry_version"] == entry["registry_version"] in engine["registries"]
         assert _normalized(ROOT / entry["file"]) == entry["document_sha256"]
+
+
+def test_engine_contract_versions_resolve_by_version_and_fingerprint():
+    current = pm.engine_contract_entry("dhaka_division_dghs_weekly")
+    assert current["version"] == pm.load_policy_manifest()["engine"]["contracts"]["dhaka_division_dghs_weekly"]["current_version"]
+    v1 = pm.engine_contract_entry("dhaka_division_dghs_weekly", version="dc-v1")
+    assert pm.engine_contract_entry("dhaka_division_dghs_weekly", sha256=v1["contract_sha256"])["version"] == "dc-v1"
+    with pytest.raises(pm.PolicyManifestError):
+        pm.engine_contract_entry("dhaka_division_dghs_weekly", sha256="0" * 64)
+    with pytest.raises(pm.PolicyManifestError):
+        pm.engine_schema_entry("contract", "9.9")
