@@ -27,29 +27,28 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/home.png" alt="Home page"><br><b>Home.</b> The main message, four steps and why to trust it.</td>
-    <td width="50%"><img src="docs/screenshots/forecasting.png" alt="Forecasting upload"><br><b>Forecasting.</b> Guided upload; the required columns come from the dataset contract.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/home.png"><img src="docs/screenshots/thumbs/home.png" alt="Home" width="100%"></a><br><b>Home.</b> The main message, four steps and why to trust it.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/forecasting.png"><img src="docs/screenshots/thumbs/forecasting.png" alt="Forecasting" width="100%"></a><br><b>Forecasting.</b> Guided upload; the required columns come from the dataset contract.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/assessment.png" alt="Assessment summary"><br><b>Evidence: summary.</b> The approved forecast with 50%/90% ranges and how the model did on past weeks, with captions written from each run's numbers.</td>
-    <td><img src="docs/screenshots/model-card.png" alt="Model detail card"><br><b>Model card.</b> Click any model: accuracy on unseen weeks, its own backtest, and how it was tuned.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/assessment.png"><img src="docs/screenshots/thumbs/assessment.png" alt="Evidence: summary" width="100%"></a><br><b>Evidence: summary.</b> The approved forecast with 50%/90% ranges and how the model did on past weeks.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/model-card.png"><img src="docs/screenshots/thumbs/model-card.png" alt="Model card" width="100%"></a><br><b>Model card.</b> Click any model: accuracy on unseen weeks, its own backtest, how it was tuned.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/tuning.png" alt="Tuning page"><br><b>Tuning (view only).</b> How the AutoML search works, every hyperparameter and range, and how tuning is kept honest.</td>
-    <td><img src="docs/screenshots/overview-dark.png" alt="Overview in dark mode"><br><b>Overview, dark theme.</b> The latest approved forecast for everyone.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/tuning.png"><img src="docs/screenshots/thumbs/tuning.png" alt="Tuning (view only)" width="100%"></a><br><b>Tuning (view only).</b> How the AutoML search works, every hyperparameter and range.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/overview-dark.png"><img src="docs/screenshots/thumbs/overview-dark.png" alt="Overview, dark theme" width="100%"></a><br><b>Overview, dark theme.</b> The latest approved forecast for everyone.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/preparedness.png" alt="Preparedness scenario"><br><b>Preparedness.</b> Expected occupied beds (Little's law) against listed dengue beds.</td>
-    <td><img src="docs/screenshots/preparedness-hospitals.png" alt="Preparedness hospitals"><br><b>Hospitals.</b> DGHS dengue designations and bed counts, each with its source; synthetic values labelled.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/preparedness.png"><img src="docs/screenshots/thumbs/preparedness.png" alt="Preparedness" width="100%"></a><br><b>Preparedness.</b> Expected occupied beds (Little's law) against listed dengue beds.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/preparedness-hospitals.png"><img src="docs/screenshots/thumbs/preparedness-hospitals.png" alt="Hospitals" width="100%"></a><br><b>Hospitals.</b> DGHS dengue designations and bed counts, each with its source.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/validation-engine.png" alt="Validation engine methodology"><br><b>Methodology: validation engine.</b> Three layers, each from the dataset contract.</td>
-    <td><img src="docs/screenshots/governance.png" alt="Governance engine methodology"><br><b>Methodology: governance engine.</b> Rules as data, fingerprints, fail-closed, guardrails.</td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="docs/screenshots/phone.png" alt="Phone layout" width="260"><br><b>Phone layout.</b> Every page works at 390 px.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/validation-engine.png"><img src="docs/screenshots/thumbs/validation-engine.png" alt="Methodology: validation engine" width="100%"></a><br><b>Methodology: validation engine.</b> Three layers, each driven by the dataset contract.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/governance.png"><img src="docs/screenshots/thumbs/governance.png" alt="Methodology: governance engine" width="100%"></a><br><b>Methodology: governance engine.</b> Rules as data, fingerprints, fail-closed, guardrails.</td>
   </tr>
 </table>
+
+<sub>Click a screenshot for the full page.</sub>
 
 ## Results on real Dhaka data
 
