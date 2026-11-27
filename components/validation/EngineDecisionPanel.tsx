@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { featureName, modelName } from "@/lib/model-labels";
+import { ForecastChart, type ChartSeries } from "./EngineCharts";
 
 type Interval = { alpha: number; coverage: number; lower: number; upper: number };
 type Monitoring = {
@@ -47,7 +48,7 @@ export function RangeBar({ intervals, point }: { intervals: Interval[]; point: n
   );
 }
 
-export function EngineForecastCard({ forecast, decision }: { forecast: EngineForecast; decision: EngineDecision }) {
+export function EngineForecastCard({ forecast, decision, chart }: { forecast: EngineForecast; decision: EngineDecision; chart?: ChartSeries | null }) {
   const latest = forecast.monitoring[0];
   return (
     <section aria-labelledby="forecast-heading" className="card sheet-in grid gap-5 p-6">
@@ -62,6 +63,7 @@ export function EngineForecastCard({ forecast, decision }: { forecast: EngineFor
           <p>Data up to {fmtDate(forecast.lastObservedPeriod)}</p>
         </div>
       </div>
+      {chart ? <ForecastChart chart={chart} forecast={forecast} /> : null}
       <RangeBar intervals={forecast.intervals} point={forecast.pointForecast} />
       {latest ? (
         <div className="flex gap-3 rounded-xl bg-surface-muted p-4 text-sm">
