@@ -3,9 +3,10 @@ import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import path from "node:path";
 import {RuntimePublicError} from "./errors";
+import { manifestPolicySha256 } from "./policy-manifest";
 
-export const MODEL_DEGRADATION_POLICY_SHA="2c132daecd0a0f8579de101a540be52bff063da9cd96600419bd55331f30b9a7" as const;
-export const ACCEPTED_MONITORING_POLICY_SHA="cc3b533b7cfc16b841401b7a60f6308632526f58d5685578d7f368dec96a09d9" as const;
+export const MODEL_DEGRADATION_POLICY_SHA=manifestPolicySha256("model_degradation_evidence_policy", "p2-v3");
+export const ACCEPTED_MONITORING_POLICY_SHA=manifestPolicySha256("forecast_outcome_policy", "p2-v3");
 export interface ModelDegradationPolicy{schema_version:"2.0";policy_id:"RUNTIME.MODEL_DEGRADATION.EVIDENCE";policy_version:"p2-v3";policy_status:"active";policy_sha256:typeof MODEL_DEGRADATION_POLICY_SHA;deployment_id:"dhaka_south";accepted_monitoring_policy:{policy_id:"RUNTIME.FORECAST_OUTCOME.MONITORING";policy_version:"p2-v3";policy_sha256:typeof ACCEPTED_MONITORING_POLICY_SHA;schema_version:"2.1"};accepted_source_families:["quick_forecast_p1","quick_forecast_p2","approved_forecast_p1","approved_forecast_p2"];degradationThresholdStatus:"not_governed";degradationThresholds:null;materialWorseningClassificationAllowed:false;statisticalSufficiencyStatus:"not_governed";lifecycleRecommendationAllowed:false;lifecycleActionProduced:false;monitoring_window:{windowSampleGovernanceStatus:"not_governed";windowOutcomeCount:null;production_status:"window_size_not_governed"};[key:string]:unknown}
 function canonical(value:unknown):string{if(Array.isArray(value))return`[${value.map(canonical).join(",")}]`;if(value&&typeof value==="object")return`{${Object.entries(value as Record<string,unknown>).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,v])=>`${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;return JSON.stringify(value)}
 function invalid():never{throw new RuntimePublicError("model_degradation_policy_invalid","configuration","The governed model-degradation evidence policy is unavailable or invalid.",503)}

@@ -30,8 +30,8 @@ def test_every_manifest_entry_matches_its_governed_document():
     for family_name, family in manifest["families"].items():
         assert family["current_version"] in family["versions"], family_name
         assert (ROOT / family["schema"]).is_file(), family_name
-        keys = family["document_keys"]
         for version, entry in family["versions"].items():
+            keys = entry.get("document_keys", family.get("document_keys"))
             path = ROOT / entry["file"]
             document = json.loads(path.read_text(encoding="utf-8"))
             assert document[keys["version"]] == version, (family_name, version)
@@ -48,6 +48,16 @@ def test_every_manifest_entry_matches_its_governed_document():
             if binding is not None:
                 bound = manifest["families"]["assessment_policy"]["versions"][binding["version"]]
                 assert document["allowedAssessmentPolicySha256"] == bound["canonical_sha256"], (family_name, version)
+
+
+def test_candidate_registries_match_their_bytes():
+    manifest = pm.load_policy_manifest()
+    for version, entry in manifest["candidate_registries"].items():
+        raw = (ROOT / entry["file"]).read_bytes()
+        registry = json.loads(raw.decode("utf-8"))
+        assert hashlib.sha256(raw).hexdigest() == entry["raw_sha256"], version
+        assert registry["candidate_registry_version"] == entry["registry_version"] == version
+        assert registry["feature_order_sha256"] == entry["feature_order_sha256"], version
 
 
 def test_resolver_fails_closed_on_unknown_identity():

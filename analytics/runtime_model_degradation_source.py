@@ -13,12 +13,13 @@ from model_degradation_metrics import canonical_sha256, ordered_outcome_set_hash
 from runtime_commit import sha256_file
 from runtime_context import ROOT, require_absolute_directory, require_within
 from runtime_forecast_outcome_source import ForecastSourceError, verify_forecast_source
+from policy_manifest import policy_identity, policy_sha256
 
-MONITORING_SHA = "cc3b533b7cfc16b841401b7a60f6308632526f58d5685578d7f368dec96a09d9"
+MONITORING_SHA = policy_sha256("forecast_outcome_policy", "p2-v3")
 MONITORING_POLICY = ("RUNTIME.FORECAST_OUTCOME.MONITORING", "p2-v3", MONITORING_SHA)
-PREVIOUS_MONITORING_POLICY = ("RUNTIME.FORECAST_OUTCOME.MONITORING", "p2-v2", "5c3e1f7f14ab6a0a2fbc28639411a0269224b6f71746a315b9c6e159a6eacca6")
+PREVIOUS_MONITORING_POLICY = policy_identity("forecast_outcome_policy", "p2-v2")
 ALLOWED_SOURCE_FAMILIES = {"quick_forecast_p1", "quick_forecast_p2", "approved_forecast_p1", "approved_forecast_p2"}
-HISTORICAL_MONITORING_SHA = "c73461e211e334733309232806fa2d41c2e5fdce7aa5e096d065e13e7525eaab"
+HISTORICAL_MONITORING_SHA = policy_sha256("forecast_outcome_policy", "p2-v1")
 HISTORICAL_MONITORING_POLICY = ("RUNTIME.FORECAST_OUTCOME.MONITORING", "p2-v1", HISTORICAL_MONITORING_SHA)
 HISTORICAL_SOURCE_FAMILIES = {"quick_forecast_p1", "approved_forecast_p1", "approved_forecast_p2"}
 

@@ -4,14 +4,15 @@ import {readFile} from "node:fs/promises";
 import path from "node:path";
 import {RuntimePublicError} from "./errors";
 import {validateStrictJsonSchema} from "./strict-json-schema";
+import { manifestPolicySha256, manifestRegistrySha256 } from "./policy-manifest";
 
 
 
-export const MODEL_LIFECYCLE_POLICY_SHA="570a931bc2e98ca5cada78c5fe891e699e43e7c9f513b8df2257c06f1261b7bb" as const;
+export const MODEL_LIFECYCLE_POLICY_SHA=manifestPolicySha256("model_lifecycle_policy", "p2-v1");
 export const LIFECYCLE_RF_PARAMETER_SHA="ac37d2d2947de2f6004d39ecdfa3290c5d65901b796f1eb1fd248ad658e1b1e0" as const;
 export const LIFECYCLE_FEATURE_ORDER_SHA="aeccbe517da452e1132f08c02599418523fb003280b11ff9cda66cfb3aa55a85" as const;
-export const LIFECYCLE_CANDIDATE_REGISTRY_SHA="2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4" as const;
-export const LIFECYCLE_QUICK_POLICY_SHA="5e6bcb68e5f29a50f8d377892d7786cc1932b3435e8a0b709a363d6c2e42bb9a" as const;
+export const LIFECYCLE_CANDIDATE_REGISTRY_SHA=manifestRegistrySha256("p1.2a-v1");
+export const LIFECYCLE_QUICK_POLICY_SHA=manifestPolicySha256("quick_forecast_policy", "p1.4f-v1");
 export const LIFECYCLE_QUICK_POLICY_RAW_SHA="02e31f11addfb5e59e1b3d276148bface284383dcd404e2a6370e27cd8e7dd45" as const;
 export const LIFECYCLE_PROFILE_SHA="53fe1fb09aea994c34a5b3d6839b60092c777030445b8ec46c32520675a7233a" as const;
 function canonical(v:unknown):string{if(Array.isArray(v))return`[${v.map(canonical).join(",")}]`;if(v&&typeof v==="object")return`{${Object.entries(v as Record<string,unknown>).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>`${JSON.stringify(k)}:${canonical(x)}`).join(",")}}`;return JSON.stringify(v)}

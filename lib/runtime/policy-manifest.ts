@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { RuntimePublicError } from "./errors";
@@ -6,7 +7,7 @@ import { RuntimePublicError } from "./errors";
 // config/policy_manifest.json is the single source of governed policy identities.
 // Its normalized SHA-256 is pinned here and in analytics/policy_manifest.py, so a
 // policy document edited together with its manifest entry still fails closed.
-export const POLICY_MANIFEST_SHA256 = "0d0bc8da4e155b968725e0a2d4de9b5653e89b5fc7804da25a03a99d7ea7f86d";
+export const POLICY_MANIFEST_SHA256 = "ed78d217b04c15639453b199872900376e354f9228ce4534f93a85801e550c0d";
 
 export interface PolicyManifestVersion {
   file: string;
@@ -63,4 +64,34 @@ export async function policyFamily(repositoryRoot: string, family: string): Prom
 export async function policyEntry(repositoryRoot: string, family: string, version: string): Promise<PolicyManifestVersion | null> {
   const record = await policyFamily(repositoryRoot, family);
   return Object.hasOwn(record.versions, version) ? record.versions[version] : null;
+}
+
+let syncManifest: PolicyManifest | null = null;
+
+// Synchronous, pin-verified access for module-level identity constants. The
+// repository root is the process working directory, as in lib/runtime/config.ts.
+function manifestSync(): PolicyManifest {
+  if (syncManifest) return syncManifest;
+  const document = readFileSync(path.join(process.cwd(), "config", "policy_manifest.json"), "utf8");
+  const digest = createHash("sha256").update(document.replace(/\r\n/g, "\n")).digest("hex");
+  if (digest !== POLICY_MANIFEST_SHA256) {
+    throw new RuntimePublicError("policy_manifest_invalid", "configuration", "The policy manifest identity failed verification.", 409);
+  }
+  syncManifest = JSON.parse(document) as PolicyManifest;
+  return syncManifest;
+}
+
+/** Canonical SHA-256 of a governed policy version, from the verified manifest. */
+export function manifestPolicySha256(family: string, version: string): string {
+  const record = manifestSync().families[family];
+  const entry = record && Object.hasOwn(record.versions, version) ? record.versions[version] : undefined;
+  if (!entry) throw new RuntimePublicError("policy_manifest_invalid", "configuration", "Unknown governed policy identity.", 409);
+  return entry.canonical_sha256;
+}
+
+/** Raw-byte SHA-256 of a candidate registry version, from the verified manifest. */
+export function manifestRegistrySha256(version: string): string {
+  const registries = (manifestSync() as PolicyManifest & { candidate_registries?: Record<string, { raw_sha256: string }> }).candidate_registries ?? {};
+  if (!Object.hasOwn(registries, version)) throw new RuntimePublicError("policy_manifest_invalid", "configuration", "Unknown candidate registry identity.", 409);
+  return registries[version].raw_sha256;
 }

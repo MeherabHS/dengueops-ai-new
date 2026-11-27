@@ -2,12 +2,13 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { RuntimePublicError } from "./errors";
+import { manifestPolicySha256 } from "./policy-manifest";
 
 const POLICY_ID="RUNTIME.FORECAST_OUTCOME.MONITORING" as const;
-const P1_SHA="0121c2fad28b7b8e9080df52698593d1cab677febf4fa668e11f6f19541fb249" as const;
-const P2_SHA="c73461e211e334733309232806fa2d41c2e5fdce7aa5e096d065e13e7525eaab" as const;
-const P21_SHA="5c3e1f7f14ab6a0a2fbc28639411a0269224b6f71746a315b9c6e159a6eacca6" as const;
-const P22_SHA="cc3b533b7cfc16b841401b7a60f6308632526f58d5685578d7f368dec96a09d9" as const;
+const P1_SHA=manifestPolicySha256("forecast_outcome_policy", "p1.4g-v1");
+const P2_SHA=manifestPolicySha256("forecast_outcome_policy", "p2-v1");
+const P21_SHA=manifestPolicySha256("forecast_outcome_policy", "p2-v2");
+const P22_SHA=manifestPolicySha256("forecast_outcome_policy", "p2-v3");
 export type ForecastSourceFamily="quick_forecast_p1"|"quick_forecast_p2"|"approved_forecast_p1"|"approved_forecast_p2";
 type Common={policy_id:typeof POLICY_ID;policy_status:"active";policy_sha256:string;deployment_id:"dhaka_south";geography:{level:"city";id:"BGD-DHAKA-SOUTH";name:"Dhaka South"};timezone:"Asia/Dhaka";observation_scope:{source_type:"synthetic_benchmark";source_id:"dhaka_south_synthetic_benchmark";operator_type:"trusted_internal_unverified"};formula_registry:{version:string;sha256:string;referenced_formula_ids:string[]}};
 export type Phase1ForecastOutcomePolicy=Common&{schema_version:"1.0";policy_version:"p1.4g-v1";forecast_scope:Record<string,unknown>};

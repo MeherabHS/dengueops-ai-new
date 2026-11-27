@@ -17,12 +17,13 @@ from runtime_assessment_policy import load_and_validate_assessment_policy
 from runtime_forecast_outcome_source import verify_forecast_source
 from runtime_model_degradation_source import verify_model_degradation_source
 from model_degradation_metrics import canonical_sha256
+from policy_manifest import policy_identity
 
-ASSESSMENT_POLICY = ("RUNTIME.DATASET_ASSESSMENT.GOVERNANCE", "p2-v1", "04c620ebe42526a74f1fe7054e3281df36bb587b363c027a3a675a86ee70efff")
-DECISION_POLICY = ("RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION", "p2-v1", "aaef2ed2afd3afe03a0aec91889f144a3274cad21aa8cef8ef772bb90cfdcb4a")
-MONITORING_POLICY = ("RUNTIME.FORECAST_OUTCOME.MONITORING", "p2-v1", "c73461e211e334733309232806fa2d41c2e5fdce7aa5e096d065e13e7525eaab")
-DEGRADATION_POLICY = ("RUNTIME.MODEL_DEGRADATION.EVIDENCE", "p2-v1", "bb13b8ec1991c0587656bf4f202334dddb115135d3ac055fee21b5f5e44f3321")
-QUICK_POLICY = ("RUNTIME.QUICK_FORECAST.COMPATIBILITY", "p1.4f-v1", "5e6bcb68e5f29a50f8d377892d7786cc1932b3435e8a0b709a363d6c2e42bb9a")
+ASSESSMENT_POLICY = policy_identity("assessment_policy", "p2-v1")
+DECISION_POLICY = policy_identity("decision_policy", "p2-v1")
+MONITORING_POLICY = policy_identity("forecast_outcome_policy", "p2-v1")
+DEGRADATION_POLICY = policy_identity("model_degradation_evidence_policy", "p2-v1")
+QUICK_POLICY = policy_identity("quick_forecast_policy", "p1.4f-v1")
 MODEL_FAMILIES = {"previous_week_naive":"PreviousWeekNaive","moving_average_4w":"MovingAverage4W","seasonal_naive_52w":"SeasonalNaive52W","ridge_regression":"Ridge","poisson_regression":"PoissonRegressor","random_forest":"RandomForestRegressor","gradient_boosting":"GradientBoostingRegressor"}
 
 

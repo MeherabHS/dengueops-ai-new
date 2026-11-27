@@ -5,12 +5,13 @@ from pathlib import Path
 from typing import Any, Mapping
 from jsonschema import Draft202012Validator, FormatChecker
 from runtime_context import ROOT
+from policy_manifest import policy_sha256
 
 POLICY_ID="RUNTIME.FORECAST_OUTCOME.MONITORING"
-P1_VERSION="p1.4g-v1"; P1_SHA="0121c2fad28b7b8e9080df52698593d1cab677febf4fa668e11f6f19541fb249"
-P2_VERSION="p2-v1"; P2_SHA="c73461e211e334733309232806fa2d41c2e5fdce7aa5e096d065e13e7525eaab"
-P21_VERSION="p2-v2"; P21_SHA="5c3e1f7f14ab6a0a2fbc28639411a0269224b6f71746a315b9c6e159a6eacca6"
-P22_VERSION="p2-v3"; P22_SHA="cc3b533b7cfc16b841401b7a60f6308632526f58d5685578d7f368dec96a09d9"
+P1_VERSION="p1.4g-v1"; P1_SHA=policy_sha256("forecast_outcome_policy", "p1.4g-v1")
+P2_VERSION="p2-v1"; P2_SHA=policy_sha256("forecast_outcome_policy", "p2-v1")
+P21_VERSION="p2-v2"; P21_SHA=policy_sha256("forecast_outcome_policy", "p2-v2")
+P22_VERSION="p2-v3"; P22_SHA=policy_sha256("forecast_outcome_policy", "p2-v3")
 SCHEMA=ROOT/"config/runtime_forecast_outcome_policy.schema.json"
 class ForecastOutcomePolicyError(ValueError): pass
 

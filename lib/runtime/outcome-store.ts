@@ -3,7 +3,8 @@ import { lstat, readFile } from "node:fs/promises";
 import path from "node:path";
 import { RuntimePublicError } from "./errors";
 import { forecastOutcomePaths, monitoringPaths } from "./paths";
-const P1="0121c2fad28b7b8e9080df52698593d1cab677febf4fa668e11f6f19541fb249",P2="c73461e211e334733309232806fa2d41c2e5fdce7aa5e096d065e13e7525eaab",P21="5c3e1f7f14ab6a0a2fbc28639411a0269224b6f71746a315b9c6e159a6eacca6",P22="cc3b533b7cfc16b841401b7a60f6308632526f58d5685578d7f368dec96a09d9";
+import { manifestPolicySha256 } from "./policy-manifest";
+const P1=manifestPolicySha256("forecast_outcome_policy", "p1.4g-v1"),P2=manifestPolicySha256("forecast_outcome_policy", "p2-v1"),P21=manifestPolicySha256("forecast_outcome_policy", "p2-v2"),P22=manifestPolicySha256("forecast_outcome_policy", "p2-v3");
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const sha256=(value:Buffer|string)=>createHash("sha256").update(value).digest("hex");
 function canonical(value:unknown):string{if(Array.isArray(value))return`[${value.map(canonical).join(",")}]`;if(value&&typeof value==="object")return`{${Object.entries(value as Record<string,unknown>).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;return JSON.stringify(value);}

@@ -10,11 +10,12 @@ from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 from model_factory import load_and_validate_candidate_registry
 from runtime_model_lifecycle_policy import POLICY_SHA256, canonical_sha256, load_model_lifecycle_policy
+from policy_manifest import candidate_registry_sha256, policy_sha256
 
 PROFILE_SHA = "53fe1fb09aea994c34a5b3d6839b60092c777030445b8ec46c32520675a7233a"
-REGISTRY_SHA = "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4"
+REGISTRY_SHA = candidate_registry_sha256("p1.2a-v1")
 FEATURE_SHA = "aeccbe517da452e1132f08c02599418523fb003280b11ff9cda66cfb3aa55a85"
-QUICK_SHA = "5e6bcb68e5f29a50f8d377892d7786cc1932b3435e8a0b709a363d6c2e42bb9a"
+QUICK_SHA = policy_sha256("quick_forecast_policy", "p1.4f-v1")
 PARAMETER_SHA = "ac37d2d2947de2f6004d39ecdfa3290c5d65901b796f1eb1fd248ad658e1b1e0"
 
 

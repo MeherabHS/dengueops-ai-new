@@ -20,11 +20,12 @@ from sklearn_poisson_gam import (
     SklearnPoissonGAM,
 )
 from statsmodels_negative_binomial import StatsmodelsNegativeBinomialNB2
+from policy_manifest import candidate_registry_sha256
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY_PATH = ROOT / "config" / "candidate_models.json"
 HISTORICAL_REGISTRY_PATH = ROOT / "config" / "candidate_models_p1.2a-v1.json"
-HISTORICAL_REGISTRY_SHA256 = "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4"
+HISTORICAL_REGISTRY_SHA256 = candidate_registry_sha256("p1.2a-v1")
 REGISTRY_SCHEMA_PATH = ROOT / "config" / "candidate_models.schema.json"
 FORBIDDEN_TUNING_FIELDS = {
     "parameter_grid", "search_space", "cross_validation_selector", "trial_count",
