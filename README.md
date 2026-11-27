@@ -75,16 +75,21 @@ Weekly hospitalized dengue cases for Dhaka Division (including Dhaka city), 2022
 
 ```mermaid
 flowchart LR
-  A[Weekly cases + climate CSV] --> B[Web app: upload]
-  B --> C[Validation engine<br/>dataset contract]
-  C --> D[Forecasting engine<br/>13 models, rolling origin]
-  D --> E[AutoML search<br/>nested, seeded]
-  E --> F[(Evidence store<br/>write once, SHA-256)]
-  F --> G[Officer approves<br/>one model]
-  G --> H[One forecast + ranges]
-  H --> I[Monitoring<br/>outcome, revisions, drift]
-  H --> J[Preparedness scenario<br/>Little's law]
-  P[[Governance engine: versioned, fingerprinted policy files]] -.-> C & D & E & G & J
+  A["Weekly cases and climate CSV"] --> B["Web app: upload"]
+  B --> C["Validation engine: dataset contract"]
+  C --> D["Forecasting engine: 13 models, rolling origin"]
+  D --> E["AutoML search: nested, seeded"]
+  E --> F[("Evidence store: write once, SHA-256")]
+  F --> G["Officer approves one model"]
+  G --> H["One forecast with ranges"]
+  H --> I["Monitoring: outcome, revisions, drift"]
+  H --> J["Preparedness: bed-occupancy scenario"]
+  P["Governance engine: versioned, fingerprinted policy files"]
+  P -.-> C
+  P -.-> D
+  P -.-> E
+  P -.-> G
+  P -.-> J
 ```
 
 | Component | Technology | Responsibility | Key code |
