@@ -1,0 +1,64 @@
+"""config/policy_manifest.json is the single source of governed policy identities."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from analytics import policy_manifest as pm
+from analytics.runtime_assessment_policy import canonical_policy_sha256
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _normalized(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def test_manifest_pin_is_identical_in_python_and_typescript():
+    ts = (ROOT / "lib" / "runtime" / "policy-manifest.ts").read_text(encoding="utf-8")
+    match = re.search(r'POLICY_MANIFEST_SHA256 = "([0-9a-f]{64})"', ts)
+    assert match, "TypeScript manifest pin not found"
+    assert match.group(1) == pm.MANIFEST_SHA256 == _normalized(pm.MANIFEST_PATH)
+
+
+def test_every_manifest_entry_matches_its_governed_document():
+    manifest = pm.load_policy_manifest()
+    for family_name, family in manifest["families"].items():
+        assert family["current_version"] in family["versions"], family_name
+        assert (ROOT / family["schema"]).is_file(), family_name
+        for version, entry in family["versions"].items():
+            path = ROOT / entry["file"]
+            document = json.loads(path.read_text(encoding="utf-8"))
+            assert document["policy_version"] == version, (family_name, version)
+            assert document["policy_sha256"] == entry["canonical_sha256"], (family_name, version)
+            assert canonical_policy_sha256(document) == entry["canonical_sha256"], (family_name, version)
+            assert _normalized(path) == entry["document_sha256"], (family_name, version)
+            registry = entry.get("candidate_registry_file")
+            if registry is not None:
+                assert (ROOT / registry).is_file(), (family_name, version)
+
+
+def test_resolver_fails_closed_on_unknown_identity():
+    with pytest.raises(pm.PolicyManifestError):
+        pm.policy_entry("assessment_policy", "p9-v9")
+    with pytest.raises(pm.PolicyManifestError):
+        pm.policy_family("no_such_family")
+    with pytest.raises(pm.PolicyManifestError):
+        pm.policy_trait("assessment_policy", None, "undeclared_trait")
+
+
+def test_altered_manifest_is_refused(tmp_path, monkeypatch):
+    altered = tmp_path / "policy_manifest.json"
+    altered.write_bytes(pm.MANIFEST_PATH.read_bytes().replace(b'"p2-v4"', b'"p2-v3"', 1))
+    monkeypatch.setattr(pm, "MANIFEST_PATH", altered)
+    pm.load_policy_manifest.cache_clear()
+    try:
+        with pytest.raises(pm.PolicyManifestError):
+            pm.load_policy_manifest()
+    finally:
+        monkeypatch.undo()
+        pm.load_policy_manifest.cache_clear()

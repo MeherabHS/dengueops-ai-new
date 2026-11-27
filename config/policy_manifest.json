@@ -1,0 +1,78 @@
+{
+  "manifest_version": "pm-v1",
+  "description": "Single source of truth for governed policy documents: file, canonical SHA-256, normalized document SHA-256, bindings and version traits. Hashes are verified, never trusted.",
+  "families": {
+    "assessment_policy": {
+      "schema": "config/runtime_assessment_policy.schema.json",
+      "deployment_id": "dhaka_south",
+      "current_version": "p2-v4",
+      "versions": {
+        "p1.4d-1-v1": {
+          "file": "config/deployments/dhaka_south/assessment_policy_p1.4d-1-v1.json",
+          "canonical_sha256": "dbf9d4cc4713bbb9d114b2dab916d0f20b3004ac14b37ca663c3caecefcea0af",
+          "document_sha256": "92804c258940008770464516f01d5e03ead38d63a6b853b3f71b624bfa4355b0",
+          "candidate_registry_file": "config/candidate_models_p1.2a-v1.json",
+          "traits": {
+            "phase_two": false,
+            "registry_schema_validated": false,
+            "registry_output_rule_key": "negative_prediction_policy",
+            "requires_enabled_candidates": true,
+            "geography_bound_to_deployment_profile": true
+          }
+        },
+        "p2-v1": {
+          "file": "config/deployments/dhaka_south/assessment_policy_p2-v1.json",
+          "canonical_sha256": "04c620ebe42526a74f1fe7054e3281df36bb587b363c027a3a675a86ee70efff",
+          "document_sha256": "636aecf3f8482283b384e8a20553c61d7263c688476ddbefd34e99c57db8df6b",
+          "candidate_registry_file": "config/candidate_models_p1.2a-v1.json",
+          "traits": {
+            "phase_two": true,
+            "registry_schema_validated": false,
+            "registry_output_rule_key": "negative_prediction_policy",
+            "requires_enabled_candidates": true,
+            "geography_bound_to_deployment_profile": true
+          }
+        },
+        "p2-v2": {
+          "file": "config/deployments/dhaka_south/assessment_policy_p2-v2.json",
+          "canonical_sha256": "569faeca27a4715e72085ac97c78b00f83351bd7783fc156f5bd8f626cab28b8",
+          "document_sha256": "64e9dd20275b8a42d1d2ca240813985813495894aa2305891467e9a11bccf804",
+          "candidate_registry_file": "config/candidate_models_p2-v1.json",
+          "traits": {
+            "phase_two": true,
+            "registry_schema_validated": true,
+            "registry_output_rule_key": "output_domain_rule",
+            "requires_enabled_candidates": false,
+            "geography_bound_to_deployment_profile": true
+          }
+        },
+        "p2-v3": {
+          "file": "config/deployments/dhaka_south/assessment_policy_p2-v3.json",
+          "canonical_sha256": "16856b96ea22f378fd619e0485ce3448c7d676250b9025625d2551724f05f1e7",
+          "document_sha256": "3a4b5ab782d760c87aab383d741e7f6a770823194b84ccd2718e14a42f7ce07b",
+          "candidate_registry_file": "config/candidate_models.json",
+          "traits": {
+            "phase_two": true,
+            "registry_schema_validated": true,
+            "registry_output_rule_key": "output_domain_rule",
+            "requires_enabled_candidates": false,
+            "geography_bound_to_deployment_profile": true
+          }
+        },
+        "p2-v4": {
+          "file": "config/deployments/dhaka_south/assessment_policy.json",
+          "canonical_sha256": "f287f598ef9c60b98bcc68b500c411d7b176c36385981b578791fe749c9ac732",
+          "document_sha256": "63003fafdbee194dcc028efec1765103d3c0b910b8ba12c9d0601e40dac0a08a",
+          "candidate_registry_file": "config/candidate_models.json",
+          "traits": {
+            "phase_two": true,
+            "registry_schema_validated": true,
+            "registry_output_rule_key": "output_domain_rule",
+            "requires_enabled_candidates": false,
+            "geography_bound_to_deployment_profile": false
+          }
+        }
+      }
+    }
+  }
+}
