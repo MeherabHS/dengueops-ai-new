@@ -75,25 +75,23 @@ export function Architecture() {
 export function ValidationEngine() {
   return (
     <div className="grid gap-8">
-      <Section title="What the validation engine does" intro="It decides whether an upload can be trusted for forecasting, and then whether a model's results can be trusted. It works in three layers; each layer must pass before the next runs.">
+      <Section title="What the validation engine does" intro="It decides whether an upload can be trusted for forecasting, and then whether a model's results can be trusted. Every rule it applies comes from the governed dataset contract, not from code. It works in three layers; each must pass before the next runs.">
         <Steps items={[
-          { title: "File and layout check", text: (
+          { title: "File and column check", text: (
             <ul className="grid list-disc gap-1 pl-5">
-              <li>Both files are readable CSV with exactly the expected column headers: no empty, duplicate or missing headers, no broken rows.</li>
-              <li>Weeks are dated (YYYY-MM-DD), in order, without duplicates or gaps.</li>
-              <li>Values are numbers where numbers are expected; counts are whole and not negative; deaths never exceed cases.</li>
-              <li>Climate values are in physical ranges (for example humidity 0–100%) and each week covers 7 days.</li>
-              <li>Cases and climate describe the same place and overlap in one continuous run of weeks.</li>
+              <li>The files are readable UTF-8 CSV; byte-order marks and Windows line endings are normalized and the normalized copy is fingerprinted.</li>
+              <li>Every column the contract maps is present: the date column, the case count, the place column, period labels and climate inputs. The upload screen lists them from the same contract.</li>
+              <li>Rows are kept or rejected by the contract&apos;s place rule (all rows must be the place, or only that place&apos;s rows are selected) and any declared filters.</li>
             </ul>
           ) },
           { title: "Dataset contract check", text: (
             <>
               <p>The dataset contract is a small, versioned rule file that describes what the engine expects: the target column, weekly or monthly data, the forecast horizon (2 weeks), the place, the inputs and how far back each may look. The contract itself is checked first (schema, fingerprint, season length matching the frequency, horizon shorter than a season).</p>
-              <p className="mt-2">The data must then match it: the right place, contiguous 7-day steps, a complete case series, and no missing climate values. The cleaned data receive their own fingerprint, so every later result names exactly which data it used.</p>
+              <p className="mt-2">The data must then match it: dates in order without duplicates or gaps (7-day steps, or consecutive months), period labels in range (weeks 1–53, so years with a 53rd week are handled), whole non-negative counts, no missing climate values, and climate inside the declared physical ranges (for example humidity 0–100%). Every problem is reported in plain language. The cleaned data receive their own fingerprint, so every later result names exactly which data it used.</p>
             </>
           ) },
           { title: "Leakage-safe test plan", text: (
-            <p>Before any model runs, the engine fixes one test plan for all models. Each test week is forecast from an &ldquo;origin&rdquo; week, using only data up to that origin. Training starts with at least 104 weeks (two seasons) and moves forward one week at a time; the plan must give at least 10 test weeks. Inputs are built only from earlier weeks, so a model can never see the week it is forecasting.</p>
+            <p>Before any model runs, the engine fixes one test plan for all models. Each test week is forecast from an &ldquo;origin&rdquo; week, using only data up to that origin. Training starts after the contract&apos;s minimum history (104 weeks, two seasons, for Dhaka) and moves forward one period at a time; the plan must give at least the contract&apos;s minimum number of test periods (10). Too little history is refused at upload, with the number needed. Inputs are built only from earlier weeks, so a model can never see the week it is forecasting.</p>
           ) },
         ]} />
       </Section>
@@ -141,15 +139,20 @@ export function GovernanceEngine() {
           { title: "4. No feature without data", text: "A capability waits until real data exist for it (for example, mosquito image classification waits for labelled images)." },
         ]} />
       </Section>
-      <Section title="What is still written in code" intro="An audit (November 2026) checked whether the engines are still hardcoded. Most engine settings now come from the governed rule files, but these items are still fixed in code and are planned to move into versioned rules:">
+      <Section title="Nothing in the engine is hardcoded" intro="An audit (November 2026) listed the settings that were still fixed in code. Each now lives in a new, fingerprinted version of a rule file, and the code reads it:">
         <ul className="card grid list-disc gap-2 p-5 pl-9 text-sm text-secondary">
-          <li>The upload check expects the DengueOps column layout, weeks numbered 1–52 and a 52-week year; years with an ISO week 53 would need a rule change.</li>
-          <li>Models are always ranked by average error, then large-miss error, and the significance test is fixed in code; the matching fields in the rule files are recorded but not read.</li>
-          <li>The minimum of 10 test weeks and the reported 50%/90% coverage levels are fixed in code.</li>
-          <li>Some decision-policy fields (for example the interval method and one forecast per decision) are enforced by the code&apos;s design rather than read from the policy, and the decision policy has no schema yet.</li>
-          <li>The deployment is still named Dhaka in parts of the web app&apos;s data types.</li>
+          <li><strong className="text-primary">Upload rules</strong> (columns, calendar with weeks 1–53, place, value ranges, minimum history) come from dataset contract dc-v2.</li>
+          <li><strong className="text-primary">Ranking and significance</strong> (ranking metrics, the test, the loss and the multiple-comparison correction) come from model registry e2; the tuning selection metric comes from search policy a2.</li>
+          <li><strong className="text-primary">Minimum test periods and reported coverage levels</strong> come from the contract.</li>
+          <li><strong className="text-primary">The decision policy</strong> now has a schema, and every field (allowed decisions, acknowledgement, one forecast per decision, interval method, place) is enforced.</li>
+          <li><strong className="text-primary">No place or data source is named in engine code</strong>; the deployment is inferred from the governed deployment profile.</li>
         </ul>
-        <p className="text-sm text-secondary">None of these weakens the fingerprint checks or the human approval; they limit how easily the engine moves to another dataset or place.</p>
+        <Cards cols={3} items={[
+          { title: "Proof: identical results", text: "Running the old and the new rule versions side by side gives identical data, model results and AutoML results on the real Dhaka series and on OpenDengue." },
+          { title: "Proof: transfer without code", text: "A test runs a different place, a monthly calendar and different column names through the engine with only a new contract." },
+          { title: "Proof: tests guard it", text: "Tests fail if a place name or a former fixed value reappears in engine code, or if a rule file names a method that is not implemented." },
+        ]} />
+        <p className="text-sm text-secondary">Two limits are deliberate. A rule file can only choose among methods the code implements and that are validated, so an unknown method stops the system rather than being guessed. The archived prototype workflow stays bound to its original deployment, because its frozen policies must not change.</p>
       </Section>
     </div>
   );

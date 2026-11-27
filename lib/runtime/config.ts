@@ -1,5 +1,22 @@
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { RuntimePublicError } from "./errors";
+
+/** The deployment to use when none is configured: the single governed deployment profile in config/deployments.
+ * With several profiles the choice must be explicit (DENGUEOPS_DEFAULT_DEPLOYMENT_ID); no place is assumed in code. */
+function governedDeployment(repositoryRoot: string): string {
+  let names: string[] = [];
+  try {
+    names = readdirSync(path.join(repositoryRoot, "config", "deployments"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(entry.name)).map((entry) => entry.name);
+  } catch {
+    names = [];
+  }
+  if (names.length !== 1) {
+    throw new RuntimePublicError("deployment_not_configured", "configuration", "Set DENGUEOPS_DEFAULT_DEPLOYMENT_ID: the deployment cannot be inferred.", 503);
+  }
+  return names[0];
+}
 
 export interface RuntimeConfig {
   repositoryRoot: string;
@@ -110,6 +127,6 @@ export function loadRuntimeConfig(requirePython = true): RuntimeConfig {
     internalMonitoringOperatorId,
     forecastOutcomeTimeoutSeconds: positiveInteger(process.env.DENGUEOPS_FORECAST_OUTCOME_TIMEOUT_SECONDS, 120, "DENGUEOPS_FORECAST_OUTCOME_TIMEOUT_SECONDS"),
     internalModelLifecycleEnabled,internalModelLifecycleSecret,internalModelLifecycleOperatorId,
-    defaultDeploymentId: process.env.DENGUEOPS_DEFAULT_DEPLOYMENT_ID?.trim() || "dhaka_south",
+    defaultDeploymentId: process.env.DENGUEOPS_DEFAULT_DEPLOYMENT_ID?.trim() || governedDeployment(repositoryRoot),
   };
 }

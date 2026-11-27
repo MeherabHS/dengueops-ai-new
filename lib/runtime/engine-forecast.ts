@@ -22,6 +22,29 @@ function collection(runtimeRoot: string, name: string): string {
   return assertContained(root, path.join(root, name));
 }
 
+interface ForecastDecisionPolicy {
+  schema_version: string; policy_version: string; policy_sha256: string; reason_min_length: number; allowed_decisions: string[];
+  alternative_requires_acknowledgement: boolean; forecasts_per_decision: number; interval_method: string; automatic_adoption: boolean;
+  data_scope: { geography_id: string };
+}
+
+// Mirrors config/engine/forecast_decision_policy.schema.json for the fields this route enforces; the Python
+// runtime validates the full schema before any forecast is computed.
+function wellFormedPolicy(policy: ForecastDecisionPolicy): boolean {
+  return policy.schema_version === "1.0" && Array.isArray(policy.allowed_decisions) && policy.allowed_decisions.length > 0
+    && policy.allowed_decisions.every((d) => d === "approve_proposal" || d === "approve_alternative")
+    && Number.isInteger(policy.reason_min_length) && policy.reason_min_length >= 0
+    && typeof policy.alternative_requires_acknowledgement === "boolean"
+    && policy.forecasts_per_decision === 1 && policy.automatic_adoption === false
+    && policy.interval_method === "empirical_outer_fold_errors" && typeof policy.data_scope?.geography_id === "string";
+}
+
+async function assessmentGeography(repositoryRoot: string, contract: Json): Promise<string | null> {
+  const manifest = await loadPolicyManifest(repositoryRoot) as unknown as { engine?: { contracts?: Record<string, { versions: Record<string, { contract_sha256: string; geography_id: string }> }> } };
+  const versions = manifest.engine?.contracts?.[String(contract.id)]?.versions ?? {};
+  return Object.values(versions).find((entry) => entry.contract_sha256 === contract.sha256)?.geography_id ?? null;
+}
+
 async function forecastPolicy(repositoryRoot: string) {
   const manifest = await loadPolicyManifest(repositoryRoot) as unknown as { engine?: { forecast_decision_policies?: Record<string, { file: string; policy_sha256: string; document_sha256: string }>; current_forecast_decision_policy?: string } };
   const engine = manifest.engine;
@@ -32,8 +55,10 @@ async function forecastPolicy(repositoryRoot: string) {
   if (sha256(bytes.toString("utf8").replace(/\r\n/g, "\n")) !== entry.document_sha256) {
     throw new RuntimePublicError("forecast_policy_invalid", "configuration", "The forecast decision policy failed verification.", 503);
   }
-  const policy = JSON.parse(bytes.toString("utf8")) as { policy_version: string; policy_sha256: string; reason_min_length: number; allowed_decisions: string[] };
-  if (policy.policy_sha256 !== entry.policy_sha256) throw new RuntimePublicError("forecast_policy_invalid", "configuration", "The forecast decision policy failed verification.", 503);
+  const policy = JSON.parse(bytes.toString("utf8")) as ForecastDecisionPolicy;
+  if (policy.policy_sha256 !== entry.policy_sha256 || !wellFormedPolicy(policy)) {
+    throw new RuntimePublicError("forecast_policy_invalid", "configuration", "The forecast decision policy failed verification.", 503);
+  }
   return policy;
 }
 
@@ -85,7 +110,13 @@ export async function decideAndForecast(config: RuntimeConfig, engineAssessmentI
   if (!complete.includes(body.variantId)) throw new RuntimePublicError("variant_not_eligible", "validation", "Only a complete candidate of this assessment can be approved.", 400);
   const proposed = automlJson.status === "complete" ? String((automlJson.proposal as Json).proposedVariant) : String((evidence.recommendation as Json).technicalWinner);
   const decision = body.variantId === proposed ? "approve_proposal" : "approve_alternative";
-  if (decision === "approve_alternative" && body.acknowledgeAlternative !== true) {
+  if (!policy.allowed_decisions.includes(decision)) {
+    throw new RuntimePublicError("decision_not_allowed_by_policy", "validation", "This kind of decision is not allowed by the forecast decision policy.", 400);
+  }
+  if (await assessmentGeography(config.repositoryRoot, commit.contract as Json) !== policy.data_scope.geography_id) {
+    throw new RuntimePublicError("assessment_outside_policy_scope", "validation", "This assessment's place is outside the forecast decision policy's data scope.", 409);
+  }
+  if (decision === "approve_alternative" && policy.alternative_requires_acknowledgement && body.acknowledgeAlternative !== true) {
     throw new RuntimePublicError("alternative_not_acknowledged", "validation", "Approving a variant other than the proposal requires an explicit acknowledgement.", 400);
   }
   const directory = assertContained(collection(config.runtimeRoot, "engine-decisions"), path.join(collection(config.runtimeRoot, "engine-decisions"), engineAssessmentId));

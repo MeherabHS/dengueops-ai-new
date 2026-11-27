@@ -25,7 +25,16 @@ from tests.test_runtime_assessment_commit import build_ready_assessment_runtime
 cases,climate=division_upload(180)
 runtime,workspace,pending,job=build_ready_assessment_runtime(Path(sys.argv[1]),assessment_policy_version="p2-v4",dengue_bytes=cases,climate_bytes=climate)
 pending.unlink()
-print(json.dumps(dict(runtime=str(runtime),workspaceId=job["workspaceId"],validationRecordSha256=job["validationRecordSha256"])))
+import argparse,hashlib
+import runtime_engine_validate
+ws=Path(runtime)/"workspaces"/job["workspaceId"]
+orig=ws/"inputs"/"original"
+runtime_engine_validate.validate(argparse.Namespace(workspace_root=str(ws),workspace_id=job["workspaceId"],created_at="2026-11-27T00:00:00Z",
+  contract_id="dhaka_division_dghs_weekly",deployment_id="dhaka_south",dengue_input=str(orig/"dengue.csv"),climate_input=str(orig/"climate.csv"),
+  canonical_dengue_output=str(ws/"inputs"/"canonical"/"dengue_cases.csv"),canonical_climate_output=str(ws/"inputs"/"canonical"/"climate_data.csv"),
+  validation_output=str(ws/"metadata"/"validation.json")))
+sha=hashlib.sha256((ws/"metadata"/"validation.json").read_bytes()).hexdigest()
+print(json.dumps(dict(runtime=str(runtime),workspaceId=job["workspaceId"],validationRecordSha256=sha)))
 `, base], { cwd: root, timeout: 120_000, windowsHide: true });
     const fixture = JSON.parse(built.stdout.trim().split(/\r?\n/).at(-1));
     const env = { ...process.env, DENGUEOPS_SESSION_SECRET: "engine-assessment-isolated-session-secret", DENGUEOPS_RUNTIME_ROOT: fixture.runtime, DENGUEOPS_PYTHON_EXECUTABLE: python, TEST_FIXTURE: JSON.stringify(fixture) };

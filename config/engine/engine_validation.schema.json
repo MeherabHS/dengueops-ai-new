@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dengueops/engine/engine_validation/1.0",
+  "title": "DengueOps contract-driven upload validation record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "workspaceId", "datasetId", "deploymentId", "workflowMode", "status", "createdAt", "updatedAt",
+               "contract", "files", "counts", "eligibility", "issues"],
+  "properties": {
+    "schemaVersion": {"const": "engine-validation-1.0"},
+    "workspaceId": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "datasetId": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "deploymentId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
+    "workflowMode": {"const": "engine_assessment"},
+    "status": {"enum": ["ready", "invalid"]},
+    "createdAt": {"type": "string", "minLength": 1},
+    "updatedAt": {"type": "string", "minLength": 1},
+    "contract": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version", "sha256"],
+      "properties": {"id": {"type": "string", "pattern": "^[a-z0-9_]+$"}, "version": {"type": "string", "pattern": "^dc-v[0-9]+$"},
+                     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+    },
+    "files": {
+      "type": "object", "additionalProperties": false, "required": ["original", "canonical"],
+      "properties": {
+        "original": {"$ref": "#/$defs/filePair"},
+        "canonical": {"$ref": "#/$defs/filePair"}
+      }
+    },
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["caseRows", "climateRows", "overlapWeeks", "labelledRows", "testPeriods"],
+      "properties": {
+        "caseRows": {"type": "integer", "minimum": 0}, "climateRows": {"type": "integer", "minimum": 0},
+        "overlapWeeks": {"type": "integer", "minimum": 0}, "labelledRows": {"type": "integer", "minimum": 0},
+        "testPeriods": {"type": "integer", "minimum": 0}
+      }
+    },
+    "eligibility": {
+      "type": "object", "additionalProperties": false, "required": ["engineAssessment"],
+      "properties": {
+        "engineAssessment": {
+          "type": "object", "additionalProperties": false,
+          "required": ["eligible", "testPeriods", "minimumTestPeriods", "tuningSearchPossible"],
+          "properties": {"eligible": {"type": "boolean"}, "testPeriods": {"type": "integer", "minimum": 0},
+                         "minimumTestPeriods": {"type": "integer", "minimum": 1}, "tuningSearchPossible": {"type": "boolean"}}
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["code", "category", "severity", "message"],
+        "properties": {
+          "code": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+          "category": {"enum": ["file", "contract", "eligibility"]},
+          "severity": {"enum": ["error", "warning"]},
+          "message": {"type": "string", "minLength": 1},
+          "field": {"type": "string"}
+        }
+      }
+    },
+    "acceptedPeriod": {
+      "type": "object", "additionalProperties": false, "required": ["start", "end"],
+      "properties": {"start": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}, "end": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}}
+    }
+  },
+  "$defs": {
+    "filePair": {
+      "type": "object", "additionalProperties": false, "required": ["dengueSha256", "climateSha256"],
+      "properties": {"dengueSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                     "climateSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+    }
+  }
+}
