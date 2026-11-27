@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "config" / "policy_manifest.json"
-MANIFEST_SHA256 = "92ebebffea2b8223677a59f6a6457d0ba6742065cc4943252ded7850b4d77437"
+MANIFEST_SHA256 = "9ef93593fbc2f17f4cd0d2a5306ffd1f1f446d20e5a51789cc19efc2dff04904"
 
 
 class PolicyManifestError(ValueError):

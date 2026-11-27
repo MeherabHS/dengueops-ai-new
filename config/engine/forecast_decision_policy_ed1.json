@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "dengueops_engine_forecast_decision",
+  "policy_version": "ed1",
+  "description": "Phase 4: a Super User approves one variant of a committed engine assessment of real retrospective Dhaka Division DGHS data; each approval authorizes exactly one forecast with empirical outer-fold intervals. Monitoring scores forecasts against newer validated uploads.",
+  "data_scope": {
+    "assessment_data_class": "real_retrospective_surveillance",
+    "geography_id": "BGD-DHAKA-DIVISION",
+    "scope_record": "docs/DECISION_ENGINE_FORECAST_SCOPE.md"
+  },
+  "allowed_decisions": [
+    "approve_proposal",
+    "approve_alternative"
+  ],
+  "reason_min_length": 0,
+  "alternative_requires_acknowledgement": true,
+  "forecasts_per_decision": 1,
+  "interval_method": "empirical_outer_fold_errors",
+  "monitoring": {
+    "recent_window_periods": 13,
+    "psi_bins": 10,
+    "psi_interpretation": "descriptive_only_thresholds_not_validated"
+  },
+  "prohibited_uses": [
+    "automatic_model_adoption",
+    "bed_demand_or_deficit_directives",
+    "clinical_guidance"
+  ],
+  "automatic_adoption": false,
+  "policy_sha256": "cb4046a2d7beb32ccc6d5e31e2d70462378d4eed386deba5527c9ed515f54cdd"
+}

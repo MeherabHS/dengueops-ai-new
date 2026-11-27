@@ -83,11 +83,28 @@ const get=async()=>{const r=await (detail.default||detail).GET(new Request("http
 const verified=await get();
 const listed=await (list.default||list).GET(new Request("http://localhost:3000/x",{headers}));
 const listBody=await listed.json();
+const decisionRoute=await import("./app/api/runtime/engine-assessments/[engineAssessmentId]/decision/route.ts");
+const forecastRoute=await import("./app/api/runtime/engine-forecasts/[forecastId]/route.ts");
+const monitoringRoute=await import("./app/api/runtime/engine-forecasts/[forecastId]/monitoring/route.ts");
+const mutate={...headers,origin:"http://localhost:3000","content-type":"application/json"};
+const decide=async(body)=>{const r=await (decisionRoute.default||decisionRoute).POST(new Request("http://localhost:3000/x",{method:"POST",headers:mutate,body:JSON.stringify(body)}),ctx);return {status:r.status,body:await r.json()};};
+const reviewed=verified.body.reviewedEvidenceSha256, proposal=verified.body.automl.proposal.proposedVariant;
+const alternative=verified.body.automl.ranking.find(v=>v!==proposal);
+const reason="Approved after reviewing outer-fold significance and the evidence card.";
+const noAck=await decide({variantId:alternative,reason,expectedEvidenceSha256:reviewed});
+const stale=await decide({variantId:proposal,reason,expectedEvidenceSha256:"0".repeat(64)});
+const approved=await decide({variantId:proposal,reason,expectedEvidenceSha256:reviewed});
+const again=await decide({variantId:proposal,reason,expectedEvidenceSha256:reviewed});
+const fid=approved.body.forecast?.forecastId,fctx={params:Promise.resolve({forecastId:fid})};
+const monitored=await (monitoringRoute.default||monitoringRoute).POST(new Request("http://localhost:3000/x",{method:"POST",headers:mutate,body:JSON.stringify({workspaceId:JSON.parse(process.env.TEST_FIXTURE).workspaceId,validationRecordSha256:JSON.parse(process.env.TEST_FIXTURE).validationRecordSha256})}),fctx);
+const monitoredBody=await monitored.json();
+const forecastRead=await (await (forecastRoute.default||forecastRoute).GET(new Request("http://localhost:3000/x",{headers}),fctx)).json();
+const phase4={noAck,stale,approved,again,monitored:{status:monitored.status,body:monitoredBody},forecastRead};
 await appendFile(process.env.DENGUEOPS_RUNTIME_ROOT+"/engine-assessments/"+id+"/artifacts/evidence.json"," ");
 const afterTamper=await get();
 const listAfter=await (await (list.default||list).GET(new Request("http://localhost:3000/x",{headers}))).json();
-console.log(JSON.stringify({verified,listBody,afterTamper,listAfter}));
-`], { cwd: root, timeout: 60_000, windowsHide: true, env: { ...env, ENGINE_ID: start.first.body.engineAssessmentId } });
+console.log(JSON.stringify({verified,listBody,afterTamper,listAfter,phase4}));
+`], { cwd: root, timeout: 300_000, windowsHide: true, env: { ...env, ENGINE_ID: start.first.body.engineAssessmentId } });
     const result = JSON.parse(read.stdout.trim().split(/\r?\n/).at(-1));
     assert.equal(result.verified.status, 200, JSON.stringify(result.verified));
     const evidence = result.verified.body.evidence;
@@ -105,7 +122,20 @@ console.log(JSON.stringify({verified,listBody,afterTamper,listAfter}));
     assert.equal(result.afterTamper.status, 409);
     assert.equal(result.afterTamper.body.error.code, "engine_assessment_integrity_failed");
     assert.equal(result.listAfter.items.length, 0, "unverifiable evidence is excluded from listings");
+
+    // Phase 4: governed decision -> exactly one forecast -> monitoring.
+    const p4 = result.phase4;
+    assert.equal(p4.noAck.body.error.code, "alternative_not_acknowledged");
+    assert.equal(p4.stale.body.error.code, "engine_evidence_changed");
+    assert.equal(p4.approved.status, 201, JSON.stringify(p4.approved).slice(0, 400));
+    assert.equal(p4.approved.body.decision.decision, "approve_proposal");
+    assert.ok(p4.approved.body.forecast.pointForecast >= 0 && p4.approved.body.forecast.intervals.length > 0);
+    assert.equal(p4.again.status, 409, "one decision per engine assessment");
+    assert.equal(p4.monitored.status, 201, JSON.stringify(p4.monitored).slice(0, 400));
+    assert.equal(p4.monitored.body.report.outcome.status, "target_not_yet_observed");
+    assert.equal(p4.monitored.body.report.revisions.revisedPeriods, 0);
+    assert.equal(p4.forecastRead.forecast.monitoring.length, 1);
   } finally {
-    await rm(base, { recursive: true, force: true });
+    if (process.env.KEEP_ENGINE_TEST_RUNTIME) console.log("kept", base); else await rm(base, { recursive: true, force: true });
   }
 });

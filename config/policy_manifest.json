@@ -401,6 +401,14 @@
         "registry_version": "e1"
       }
     },
-    "current_search_policy": "a1"
+    "current_search_policy": "a1",
+    "forecast_decision_policies": {
+      "ed1": {
+        "file": "config/engine/forecast_decision_policy_ed1.json",
+        "policy_sha256": "cb4046a2d7beb32ccc6d5e31e2d70462378d4eed386deba5527c9ed515f54cdd",
+        "document_sha256": "0bb4cae86ae88f3141a31f579f1a89467bed6af0149fc46347a34b6b2508f636"
+      }
+    },
+    "current_forecast_decision_policy": "ed1"
   }
 }
