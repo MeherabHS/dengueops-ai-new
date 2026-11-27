@@ -133,7 +133,8 @@ test("tampered, expired, and non-super-user sessions fail closed; sign-out clear
     const login = await signIn(instance);
     const cookie = login.headers.get("set-cookie");
     const validToken = cookie.match(/^dengueops_session=([^;]+)/)[1];
-    const tampered = `${validToken.slice(0, -1)}${validToken.endsWith("A") ? "B" : "A"}`;
+    const middle = Math.floor(validToken.length / 2);
+    const tampered = `${validToken.slice(0, middle)}${validToken[middle] === "A" ? "B" : "A"}${validToken.slice(middle + 1)}`;
     const now = Math.floor(Date.now() / 1000);
     const expired = signedToken({ sub: username, role: "super_user", iat: now - 28801, exp: now - 1, v: 1 });
     const elevated = signedToken({ sub: username, role: "administrator", iat: now, exp: now + 28800, v: 1 });

@@ -11,7 +11,7 @@ const quickPanel = await read("components/forecast/QuickForecastRunPanel.tsx");
 const quickRoute = await read("app/api/runtime/runs/quick/route.ts");
 const contracts = await read("lib/runtime/contracts.ts");
 const assessmentWorkflowSource = await read("components/forecast/ForecastRunWorkflow.tsx");
-const forecastPage = await read("app/forecast/page.tsx");
+const forecastPage = await read("app/archive/assessment/page.tsx");
 
 test("validation route remains Node-only, multipart, bounded, and shell-free", () => {
   assert.match(route, /export const runtime = "nodejs"/);

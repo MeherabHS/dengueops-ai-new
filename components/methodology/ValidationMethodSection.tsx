@@ -104,8 +104,8 @@ export default function ValidationMethodSection() {
                 <tr key={m.model_key} className={m.is_selected ? "bg-sky-50" : ""}>
                   <td className="px-4 py-2.5 font-medium text-slate-800">{m.model_name}</td>
                   <td className="px-4 py-2.5">
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                      m.is_selected ? "bg-sky-100 text-sky-700" : "bg-slate-100 text-slate-600"
+                    <span className={`text-xs font-medium ${
+ m.is_selected ?"bg-sky-100 text-sky-700" : "bg-slate-100 text-slate-600"
                     }`}>
                       {m.is_selected ? "Primary ML" : "Baseline"}
                     </span>
@@ -115,7 +115,7 @@ export default function ValidationMethodSection() {
                   <td className="px-4 py-2.5 font-mono text-slate-700">{m.mape.toFixed(1)}%</td>
                   <td className="px-4 py-2.5">
                     {m.is_selected && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
                         <Trophy className="h-3 w-3" /> Best
                       </span>
                     )}

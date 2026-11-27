@@ -115,11 +115,11 @@ function StepCard({ step, isLast }: { step: WorkflowStep; isLast: boolean }) {
                 Step {step.number}
               </span>
               {step.ownerRole === "technical" ? (
-                <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">
+                <span className="text-xs font-medium text-violet-700">
                   Technical staff
                 </span>
               ) : (
-                <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-medium text-orange-700">
+                <span className="text-xs font-medium text-orange-700">
                   Operational staff
                 </span>
               )}
@@ -161,7 +161,7 @@ export default function OperationalWorkflowCard({ compact = false }: Props) {
       {/* Header */}
       <div className="flex items-center gap-2 bg-[#1e3a5f] px-5 py-3">
         <Cpu className="h-4 w-4 text-sky-300 flex-shrink-0" />
-        <p className="text-sm font-semibold text-white">
+        <p className="text-sm font-semibold text-primary">
           Operational Workflow — Who Does What
         </p>
         <span className="ml-auto text-xs text-sky-400 hidden sm:block">
@@ -198,7 +198,7 @@ export default function OperationalWorkflowCard({ compact = false }: Props) {
         {/* Role legend */}
         <div className="flex flex-wrap gap-3 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="rounded-full bg-violet-100 px-2 py-0.5 font-medium text-violet-700">
+            <span className="font-medium text-violet-700">
               Technical staff
             </span>
             <span className="text-slate-500">
@@ -206,7 +206,7 @@ export default function OperationalWorkflowCard({ compact = false }: Props) {
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="rounded-full bg-orange-100 px-2 py-0.5 font-medium text-orange-700">
+            <span className="font-medium text-orange-700">
               Operational staff
             </span>
             <span className="text-slate-500">

@@ -31,7 +31,7 @@ export default function AssumptionsHero() {
         {BADGES.map((b) => (
           <span
             key={b}
-            className="inline-block rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-semibold text-sky-700"
+            className="inline-block text-[11px] font-semibold text-sky-700"
           >
             {b}
           </span>

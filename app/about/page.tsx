@@ -53,7 +53,7 @@ export default function AboutPage() {
       {/* ── Intended audience ── */}
       <SectionHeader title="Intended Audience & Role Design" />
       <div className="rounded-xl border border-[#1e3a5f] bg-[#0f172a] px-5 py-4 shadow-sm mb-4">
-        <p className="text-sm font-semibold text-white mb-2">
+        <p className="text-sm font-semibold text-primary mb-2">
           RMSE and model metrics are not intended for public users.
         </p>
         <p className="text-xs text-sky-300 leading-relaxed">
@@ -167,7 +167,7 @@ export default function AboutPage() {
       </div>
 
       {/* ── Core Statement ── */}
-      <div className="rounded-xl bg-[#0f172a] p-6 text-white mb-8">
+      <div className="rounded-xl bg-[#0f172a] p-6 text-primary mb-8">
         <p className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
           Core Contribution Statement
         </p>
@@ -181,7 +181,7 @@ export default function AboutPage() {
       <div className="flex gap-3 flex-wrap">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-on-accent hover:bg-sky-400 transition-colors"
         >
           Open Dashboard <ArrowRight className="h-4 w-4" />
         </Link>

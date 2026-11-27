@@ -98,7 +98,7 @@ export default function DataInputLayer() {
                 <p className="text-xs text-slate-600 mb-1">{d.purpose}</p>
                 <p className="text-[10px] font-mono text-slate-400">Fields: {d.fields}</p>
               </div>
-              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 flex-shrink-0">
+              <span className="text-xs font-semibold text-slate-600 flex-shrink-0">
                 {d.status}
               </span>
             </div>
@@ -129,7 +129,7 @@ export default function DataInputLayer() {
                     <td className="px-4 py-3 font-semibold text-slate-800">{row.dataset}</td>
                     <td className="px-4 py-3 text-slate-600">{row.purpose}</td>
                     <td className="px-4 py-3">
-                      <span className="rounded-full bg-amber-100 text-amber-700 px-2 py-0.5 text-[10px] font-medium">
+                      <span className="text-amber-700 text-xs font-medium">
                         {row.prototype}
                       </span>
                     </td>

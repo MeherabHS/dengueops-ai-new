@@ -1,0 +1,18 @@
+import Link from "next/link";
+import DataModeLabel from "@/components/layout/DataModeLabel";
+import RuntimeAssessmentWorkflow from "@/components/validation/RuntimeAssessmentWorkflow";
+import ForecastOutcomeMonitoringSummary from "@/components/validation/ForecastOutcomeMonitoringSummary";
+import ModelDegradationEvidenceSummary from "@/components/validation/ModelDegradationEvidenceSummary";
+import ModelLifecycleSummary from "@/components/validation/ModelLifecycleSummary";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { ArchivedNotice } from "@/components/layout/PageHeader";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export default async function ArchivedEvidencePage({ searchParams }: { searchParams: Promise<{ assessmentId?: string | string[]; engineAssessmentId?: string | string[] }> }) {
+  const query = await searchParams;
+  const supplied = Array.isArray(query.assessmentId) ? null : query.assessmentId;
+  const assessmentId = supplied && UUID.test(supplied) ? supplied : null;
+  const invalid = supplied != null && assessmentId == null;
+  return <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><ArchivedNotice>Evidence from the classic assessment workflow and the synthetic operational deployment: model assignment, assessments, outcome monitoring and degradation evidence.</ArchivedNotice><header className="mb-7 rounded-2xl border border-border bg-surface p-6"><div className="flex flex-wrap gap-2"><DataModeLabel mode="runtime_evidence"/><StatusBadge label="Prototype only" variant="warning"/></div><h1 className="mt-4 text-3xl font-bold text-primary">Classic evidence</h1><p className="mt-2 max-w-3xl text-sm text-secondary">Review current runtime authority, uploaded assessment evidence, outcome monitoring, and historical evidence as separate families.</p></header>{invalid?<section className="mb-8 rounded-xl border border-destructive/30 bg-destructive/10 p-5"><h2 className="font-semibold text-destructive">Invalid assessment identifier</h2><p className="mt-2 text-sm text-secondary">The assessment query must contain one server-generated UUID. No runtime path was accessed.</p></section>:null}<section aria-labelledby="current-runtime-authority-heading"><h2 id="current-runtime-authority-heading" className="sr-only">Current runtime authority</h2><ModelLifecycleSummary/></section><section className="mb-10" aria-labelledby="uploaded-assessment-evidence-heading"><p className="text-xs font-semibold uppercase tracking-wider text-accent">Uploaded assessment evidence</p><h2 id="uploaded-assessment-evidence-heading" className="mt-1 mb-5 text-2xl font-bold text-primary">Uploaded assessment evidence</h2>{assessmentId?<RuntimeAssessmentWorkflow assessmentId={assessmentId}/>:<p className="rounded-xl border border-border bg-surface p-5 text-sm text-secondary">Open a governed assessment to review its technical winner, decision, and qualification evidence. Assessment evidence does not establish current runtime authority.</p>}</section><ForecastOutcomeMonitoringSummary/><ModelDegradationEvidenceSummary/><section aria-labelledby="historical-benchmark-heading"><p className="text-xs font-semibold uppercase tracking-wider text-warning">Historical benchmark evidence</p><h2 id="historical-benchmark-heading" className="mt-1 mb-2 text-2xl font-bold text-primary">Historical benchmark evidence</h2><p className="text-sm text-secondary">Deterministic synthetic benchmark evidence is kept on its own page so it is never mixed with runtime or real-data evidence. It is not current operational authority. <Link href="/benchmark" className="font-semibold text-accent underline">Open the synthetic benchmark</Link>.</p></section></div>;
+}

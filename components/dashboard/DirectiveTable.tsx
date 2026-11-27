@@ -22,7 +22,7 @@ export default function DirectiveTable({ directives }: Props) {
         <div key={d.facility_id} className="overflow-hidden rounded-xl border border-border bg-surface">
           <div className="flex items-center justify-between bg-surface-raised px-4 py-3">
             <div>
-              <span className="text-sm font-bold text-white">{d.zone_name}</span>
+              <span className="text-sm font-bold text-primary">{d.zone_name}</span>
               <span className="ml-2 text-xs text-sky-300">{d.facility_name}</span>
             </div>
             <span className="text-xs text-sky-200">

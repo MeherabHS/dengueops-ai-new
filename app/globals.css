@@ -1,29 +1,97 @@
 @import "tailwindcss";
 
+/* Design tokens. Light is the default; dark follows the system setting unless the user picks a theme
+   (data-theme on <html>). iOS-inspired palette: grouped grey backgrounds, white or layered-grey cards,
+   one blue accent, system status colours reserved for states and always paired with text. */
 :root {
-  --page-background: #07111f;
-  --surface-elevated: #0d1b2d;
-  --surface-raised: #12243a;
-  --surface-muted: #101e31;
-  --border-subtle: #233752;
-  --text-primary: #f1f7fb;
-  --text-secondary: #a9bbcc;
-  --text-muted: #71869d;
-  --accent: #22d3ee;
-  --focus: #67e8f9;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --destructive: #fb7185;
-  --informational: #38bdf8;
-  --chart-observed: #dbeafe;
-  --chart-forecast: #22d3ee;
-  --chart-range: #155e75;
-  --navy: #07111f;
-  --navy-mid: #12243a;
-  --cyan: #22d3ee;
-  --slate: #5b6b7d;
+  --page-background: #f2f2f7;
+  --surface-elevated: #ffffff;
+  --surface-raised: #fbfbfd;
+  --surface-muted: #f2f2f7;
+  --border-subtle: #e3e3e8;
+  --border-strong: #c7c7cc;
+  --text-primary: #1d1d1f;
+  --text-secondary: #515154;
+  --text-muted: #6e6e73;
+  --accent: #0066cc;
+  --accent-strong: #0055aa;
+  --on-accent: #ffffff;
+  --focus: #0071e3;
+  --success: #1f8a3b;
+  --warning: #b25c00;
+  --destructive: #d70015;
+  --informational: #0066cc;
+  --chart-observed: #3a3a3c;
+  --chart-forecast: #0066cc;
+  --chart-range: #cfe2f7;
+  --chart-grid: #ececf0;
+  --navy: #1d1d1f;
+  --navy-mid: #3a3a3c;
+  --cyan: #0066cc;
+  --slate: #6e6e73;
   --bg: var(--page-background);
   --card: var(--surface-elevated);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page-background: #000000;
+    --surface-elevated: #1c1c1e;
+    --surface-raised: #2c2c2e;
+    --surface-muted: #141416;
+    --border-subtle: #2e2e31;
+    --border-strong: #48484a;
+    --text-primary: #f5f5f7;
+    --text-secondary: #aeaeb2;
+    --text-muted: #8e8e93;
+    --accent: #3b9bff;
+    --accent-strong: #64b0ff;
+    --on-accent: #06192e;
+    --focus: #4aa3ff;
+    --success: #32d74b;
+    --warning: #ff9f0a;
+    --destructive: #ff453a;
+    --informational: #3b9bff;
+    --chart-observed: #e5e5ea;
+    --chart-forecast: #3b9bff;
+    --chart-range: #0b3a66;
+    --chart-grid: #2c2c2e;
+    --navy: #f5f5f7;
+    --navy-mid: #aeaeb2;
+    --cyan: #3b9bff;
+    --slate: #8e8e93;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page-background: #000000;
+  --surface-elevated: #1c1c1e;
+  --surface-raised: #2c2c2e;
+  --surface-muted: #141416;
+  --border-subtle: #2e2e31;
+  --border-strong: #48484a;
+  --text-primary: #f5f5f7;
+  --text-secondary: #aeaeb2;
+  --text-muted: #8e8e93;
+  --accent: #3b9bff;
+  --accent-strong: #64b0ff;
+  --on-accent: #06192e;
+  --focus: #4aa3ff;
+  --success: #32d74b;
+  --warning: #ff9f0a;
+  --destructive: #ff453a;
+  --informational: #3b9bff;
+  --chart-observed: #e5e5ea;
+  --chart-forecast: #3b9bff;
+  --chart-range: #0b3a66;
+  --chart-grid: #2c2c2e;
+  --navy: #f5f5f7;
+  --navy-mid: #aeaeb2;
+  --cyan: #3b9bff;
+  --slate: #8e8e93;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -40,14 +108,18 @@
   --color-muted: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-border-strong: var(--border-strong);
+  --color-chart-grid: var(--chart-grid);
   --color-focus: var(--focus);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
   --color-informational: var(--informational);
   --color-info: var(--informational);
-  --color-accent-soft: color-mix(in srgb, var(--accent) 10%, white);
-  --color-info-soft: color-mix(in srgb, var(--informational) 8%, white);
+  --color-accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface-elevated));
+  --color-info-soft: color-mix(in srgb, var(--informational) 9%, var(--surface-elevated));
   --color-chart-observed: var(--chart-observed);
   --color-chart-forecast: var(--chart-forecast);
   --color-chart-range: var(--chart-range);
@@ -56,20 +128,28 @@
 body {
   background-color: var(--page-background);
   color: var(--text-primary);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+table { font-variant-numeric: tabular-nums; }
+.tabular, .tabular-nums { font-variant-numeric: tabular-nums; }
+
 ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 
-@keyframes metric-enter {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* Numbers render at rest; no entrance animation on data. */
+.metric-enter { animation: none; }
 
-.metric-enter { animation: metric-enter 420ms ease-out both; }
-
-/* Compatibility treatment for evidence components that predate semantic tokens. */
+/* Compatibility treatment for components that predate semantic tokens. */
+.bg-\[\#0f172a\], .bg-slate-950, .bg-slate-800 { background-color: var(--surface-raised) !important; }
+.border-\[\#1e3a5f\] { border-color: var(--border-subtle) !important; }
+.text-sky-300, .text-sky-400, .text-sky-500, .text-sky-600 { color: var(--accent) !important; }
+.text-slate-300 { color: var(--text-secondary) !important; }
+.bg-sky-500, .bg-sky-600 { background-color: var(--accent) !important; color: var(--on-accent) !important; }
+.border-sky-200, .border-sky-500 { border-color: color-mix(in srgb, var(--accent) 35%, var(--border-subtle)) !important; }
 .bg-white, .bg-slate-50 { background-color: var(--surface-elevated) !important; }
 .bg-slate-900 { background-color: var(--surface-raised) !important; }
 .text-slate-900, .text-slate-800, .text-slate-700 { color: var(--text-primary) !important; }
@@ -85,7 +165,7 @@ body {
 .text-red-700, .text-red-800, .text-red-900 { color: var(--destructive) !important; }
 
 :focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -118,4 +198,20 @@ body {
 /* Print utility */
 @media print {
   .no-print { display: none !important; }
+}
+
+/* Motion: short, purposeful transitions; disabled under prefers-reduced-motion (rule above). */
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.panel-in { animation: panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(16px) scale(0.99); } to { opacity: 1; transform: none; } }
+.sheet-in { animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.card { background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02); }
+:root[data-theme="dark"] .card { box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .panel-in, .sheet-in { animation: none !important; } }
+
+/* No all-caps "eyebrow" capsules: small labels read as normal sentence-case text. */
+.uppercase.tracking-wider, .uppercase.tracking-wide, .uppercase.tracking-widest {
+  text-transform: none;
+  letter-spacing: normal;
 }

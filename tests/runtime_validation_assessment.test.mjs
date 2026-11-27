@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("Validation accepts only a UUID and separates uploaded from historical evidence", async () => {
-  const source = await read("app/validation/page.tsx");
+  const source = await read("app/archive/evidence/page.tsx");
   assert.match(source, /searchParams: Promise/);
   assert.match(source, /await searchParams/);
   assert.match(source, /UUID\.test/);

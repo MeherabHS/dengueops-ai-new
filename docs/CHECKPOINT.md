@@ -34,6 +34,9 @@ Private working notes (kept outside the repository) also hold: the guardrails, t
 - Python: `.venv\Scripts\python.exe` (CPython 3.12.15, pinned in `requirements-lock.txt`). The reference interpreter is the uv CPython 3.12 build.
 - Line endings: `.gitattributes` uses `eol=lf`; the machine has `core.autocrlf=true`. Write files from Python with `write_bytes(... "\n")`, never `write_text` (which writes CRLF on Windows). About 30 files show as modified only because of CRLF; they are not real changes, so leave them out of commits (`git diff --ignore-cr-at-eol --name-only` lists real changes).
 - **NetGuard** (owner's firewall, `C:\ProgramData\NetGuard\netguard.cmd`): its Gatekeeper blocks node and python child processes as false positives (`process.env`, `f.set(`). The owner ran `gate off` and `trust G:\dengueops-ai-main` for testing. If Node tests time out at 30–60 s, check `netguard.cmd gatelog` and ask the owner. Don't change it yourself.
+  Owner routine (2026-11-27): the owner turns the gate **off** at the start of a working session
+  (`cmd //c "C:\ProgramData\NetGuard\netguard.cmd gate off"`) and back **on** at the end. Remind the owner to run
+  `... gate on` before ending each session.
 
 ## 4. Verification gate (run serially, never overlap the Python and Node suites)
 

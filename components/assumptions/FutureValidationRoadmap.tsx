@@ -82,7 +82,7 @@ export default function FutureValidationRoadmap() {
           <div className="flex items-start gap-3">
             <Quote className="h-5 w-5 text-sky-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm text-white leading-relaxed mb-2">
+              <p className="text-sm text-primary leading-relaxed mb-2">
                 The value of DengueOps AI is not that it already represents a live city-wide
                 deployment. Its value is that it demonstrates a{" "}
                 <span className="font-semibold text-sky-300">transparent, auditable, and extensible</span>{" "}

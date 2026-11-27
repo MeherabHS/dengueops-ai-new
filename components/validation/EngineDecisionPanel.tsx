@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { featureName, modelName } from "@/lib/model-labels";
 
 type Interval = { alpha: number; coverage: number; lower: number; upper: number };
 type Monitoring = {
@@ -18,40 +20,82 @@ export type EngineForecast = {
 export type EngineDecision = { decision: string; variantId: string; proposedVariant: string; reason: string; operator: string; decidedAt: string };
 
 const n = (v: number | null | undefined, d = 0) => (v == null ? "—" : v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d }));
+const fmtDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+
+/** Horizontal range bar: nested 90/80/50% intervals with the point forecast marked. */
+export function RangeBar({ intervals, point }: { intervals: Interval[]; point: number }) {
+  const bands = [0.1, 0.2, 0.5].map((a) => intervals.find((i) => Math.abs(i.alpha - a) < 1e-9)).filter((i): i is Interval => Boolean(i));
+  if (!bands.length) return null;
+  const lo = Math.min(...bands.map((b) => b.lower), point);
+  const hi = Math.max(...bands.map((b) => b.upper), point);
+  const pad = (hi - lo) * 0.08 || 1;
+  const x = (v: number) => ((v - (lo - pad)) / (hi - lo + 2 * pad)) * 100;
+  const shade = ["bg-accent/20", "bg-accent/35", "bg-accent/60"];
+  return (
+    <div>
+      <div className="relative h-7 rounded-full bg-surface-muted" role="img"
+        aria-label={`Forecast ${n(point)} cases; ${bands.map((b) => `${Math.round(b.coverage * 100)}% range ${n(b.lower)} to ${n(b.upper)}`).join("; ")}`}>
+        {bands.map((b, i) => (
+          <span key={b.alpha} className={`absolute inset-y-1 rounded-full ${shade[i]}`} style={{ left: `${x(b.lower)}%`, width: `${Math.max(1, x(b.upper) - x(b.lower))}%` }} />
+        ))}
+        <span className="absolute inset-y-0 w-0.5 rounded bg-primary" style={{ left: `${x(point)}%` }} />
+      </div>
+      <div className="mt-2 grid gap-1 text-xs text-secondary sm:grid-cols-3">
+        {[...bands].reverse().map((b) => <span key={b.alpha} className="tabular-nums">{Math.round(b.coverage * 100)}% range: {n(b.lower)}–{n(b.upper)}</span>)}
+      </div>
+    </div>
+  );
+}
 
 export function EngineForecastCard({ forecast, decision }: { forecast: EngineForecast; decision: EngineDecision }) {
-  const shown = forecast.intervals.filter((i) => [0.5, 0.2, 0.1].some((a) => Math.abs(i.alpha - a) < 1e-9)).sort((a, b) => a.coverage - b.coverage);
+  const latest = forecast.monitoring[0];
   return (
-    <div className="space-y-4 rounded-xl border border-accent/30 bg-surface p-5">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">Approved forecast · real retrospective DGHS data</p>
-        <p className="mt-2 text-3xl font-bold text-primary">{n(forecast.pointForecast)} <span className="text-base font-medium text-secondary">hospitalized cases</span></p>
-        <p className="mt-1 text-sm text-secondary">Week starting {forecast.targetPeriod} ({forecast.horizonPeriods} weeks after the latest observed week, {forecast.lastObservedPeriod}). Median {n(forecast.median)}.</p>
-      </div>
-      <table className="text-sm">
-        <caption className="sr-only">Forecast intervals</caption>
-        <tbody>{shown.map((i) => <tr key={i.alpha}><td className="pr-4 text-secondary">{Math.round(i.coverage * 100)}% interval</td><td className="tabular-nums">{n(i.lower)} – {n(i.upper)}</td></tr>)}</tbody>
-      </table>
-      <p className="text-xs text-secondary">
-        {decision.decision === "approve_proposal" ? "Approved the AutoML proposal" : `Approved an alternative to the proposal (${decision.proposedVariant})`}: {forecast.variantId}, by {decision.operator} on {new Date(decision.decidedAt).toLocaleString()}. Reason: “{decision.reason}”.
-        Fitted on {forecast.trainingRows} labelled weeks; intervals from {forecast.errorSampleSize} earlier out-of-sample errors.
-      </p>
-      <ul className="list-disc pl-5 text-xs text-secondary">{forecast.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
-      {forecast.monitoring.length ? (
-        <div className="rounded-lg border border-border p-3 text-sm">
-          <p className="font-semibold text-primary">Monitoring against newer uploads</p>
-          {forecast.monitoring.map((m) => (
-            <div key={m.monitorId} className="mt-2 text-secondary">
-              <p>{new Date(m.committedAt).toLocaleString()}: {m.outcome.status === "scored"
-                ? `observed ${n(m.outcome.actual)}, absolute error ${n(m.outcome.absoluteError)}; inside 90% interval: ${m.outcome.insideInterval?.["0.9"] ? "yes" : "no"}`
-                : "target week not yet observed"}. Revised overlapping weeks: {m.revisions.revisedPeriods} of {m.revisions.overlappingPeriods} (max change {n(m.revisions.maxAbsoluteRevision)}).</p>
-              <p className="text-xs">Drift (PSI, descriptive only): {m.drift.variables.map((v) => `${v.variable} ${v.psi == null ? "—" : v.psi.toFixed(2)}`).join(" · ")}</p>
-            </div>
-          ))}
+    <section aria-labelledby="forecast-heading" className="card sheet-in grid gap-5 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 id="forecast-heading" className="text-sm font-medium text-secondary">Approved forecast · week of {fmtDate(forecast.targetPeriod)}</h2>
+          <p className="mt-1 text-5xl font-semibold tracking-tight text-primary tabular-nums">{n(forecast.pointForecast)}</p>
+          <p className="mt-1 text-secondary">dengue hospitalizations expected in Dhaka Division</p>
         </div>
-      ) : <p className="text-xs text-secondary">Not yet monitored. Upload newer data in the forecast workflow to score this forecast.</p>}
-      <p className="font-mono text-xs break-all text-secondary">Forecast SHA-256: {forecast.forecastSha256}</p>
-    </div>
+        <div className="text-right text-sm text-secondary">
+          <p>Model: <span className="font-medium text-primary">{modelName(forecast.variantId)}</span></p>
+          <p>Data up to {fmtDate(forecast.lastObservedPeriod)}</p>
+        </div>
+      </div>
+      <RangeBar intervals={forecast.intervals} point={forecast.pointForecast} />
+      {latest ? (
+        <div className="flex gap-3 rounded-xl bg-surface-muted p-4 text-sm">
+          {latest.outcome.status === "scored"
+            ? (latest.outcome.insideInterval?.["0.9"] ? <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-hidden="true" /> : <XCircle className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />)
+            : <Clock className="h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />}
+          <div>
+            <p className="font-medium text-primary">
+              {latest.outcome.status === "scored"
+                ? `Actual: ${n(latest.outcome.actual)} cases. Off by ${n(latest.outcome.absoluteError)}; ${latest.outcome.insideInterval?.["0.9"] ? "within" : "outside"} the 90% range.`
+                : "The forecast week has not been reported yet."}
+            </p>
+            <p className="mt-0.5 text-secondary">
+              {latest.revisions.revisedPeriods ? `${latest.revisions.revisedPeriods} earlier weeks were revised in the newer data (largest change ${n(latest.revisions.maxAbsoluteRevision)}).` : "No earlier weeks were revised in the newer data."}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <p className="rounded-xl bg-surface-muted p-4 text-sm text-secondary">
+          Next step: when newer weeks are published, upload them in <a href="/forecast" className="font-medium text-accent hover:underline">Forecasting</a> and choose
+          “Score earlier forecasts with this data” to check this forecast against the real count.
+        </p>
+      )}
+      <details className="text-sm text-secondary">
+        <summary className="cursor-pointer font-medium text-primary">Decision and limitations</summary>
+        <div className="mt-3 grid gap-2">
+          <p>{decision.decision === "approve_proposal" ? "Approved the recommended model" : `Approved an alternative to the recommended model (${modelName(decision.proposedVariant)})`} on {new Date(decision.decidedAt).toLocaleString()}{decision.reason ? `: “${decision.reason}”` : "."}</p>
+          <p>Trained on {forecast.trainingRows} weeks; the ranges come from {forecast.errorSampleSize} earlier forecast errors.</p>
+          <ul className="list-disc pl-5">{forecast.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+          {latest ? <p>Data drift (descriptive): {latest.drift.variables.map((v) => `${featureName(v.variable)} ${v.psi == null ? "—" : v.psi.toFixed(2)}`).join(", ")}.</p> : null}
+          <p className="font-mono text-xs break-all">Forecast record {forecast.forecastSha256}</p>
+        </div>
+      </details>
+    </section>
   );
 }
 
@@ -65,36 +109,46 @@ export default function EngineDecisionPanel({ engineAssessmentId, reviewedEviden
   const alternative = variantId !== proposed;
   const submit = async () => {
     setState({ status: "saving" });
-    const response = await fetch(`/api/runtime/engine-assessments/${engineAssessmentId}/decision`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ variantId, reason, acknowledgeAlternative: alternative && acknowledged, expectedEvidenceSha256: reviewedEvidenceSha256 }),
-    });
-    const body = await response.json();
-    if (!response.ok || !body.ok) { setState({ status: "failed", message: body?.error?.message ?? "The decision could not be recorded." }); return; }
-    onRecorded();
+    try {
+      const response = await fetch(`/api/runtime/engine-assessments/${engineAssessmentId}/decision`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantId, reason, acknowledgeAlternative: alternative && acknowledged, expectedEvidenceSha256: reviewedEvidenceSha256 }),
+      });
+      const body = await response.json();
+      if (!response.ok || !body.ok) { setState({ status: "failed", message: body?.error?.message ?? "The decision could not be recorded." }); return; }
+      onRecorded();
+    } catch {
+      setState({ status: "failed", message: "The decision could not be recorded. Check your connection and try again." });
+    }
   };
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface p-5 text-sm">
-      <p className="text-lg font-bold text-primary">Decide and forecast</p>
-      <p className="text-secondary">Approve one variant. Your decision (and reason, if given) is recorded and fingerprinted, and authorize exactly one forecast. Nothing is adopted without this step.</p>
-      <label className="block"><span className="text-xs font-semibold text-secondary">Variant</span>
-        <select className="mt-1 w-full rounded-lg border border-border bg-background p-2" value={variantId} onChange={(e) => setVariantId(e.target.value)}>
-          {variants.map((v) => <option key={v} value={v}>{v}{v === proposed ? " (proposed)" : ""}</option>)}
+    <section aria-labelledby="approve-heading" className="card grid gap-4 p-6 text-sm">
+      <div>
+        <h2 id="approve-heading" className="text-lg font-semibold text-primary">Approve a model</h2>
+        <p className="mt-1 text-secondary">Approving issues one forecast for the next two weeks. Your decision is recorded and cannot be changed afterwards.</p>
+      </div>
+      <label className="grid gap-1.5" htmlFor="engine-variant">
+        <span className="font-medium text-primary">Model</span>
+        <select id="engine-variant" className="h-11 rounded-xl border border-border bg-surface px-3 text-primary" value={variantId} onChange={(e) => setVariantId(e.target.value)}>
+          {variants.map((v) => <option key={v} value={v}>{modelName(v)}{v === proposed ? " — recommended" : ""}</option>)}
         </select>
       </label>
-      <label className="block"><span className="text-xs font-semibold text-secondary">Reason (optional)</span>
-        <textarea className="mt-1 w-full rounded-lg border border-border bg-background p-2" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+      <label className="grid gap-1.5" htmlFor="engine-reason">
+        <span className="font-medium text-primary">Note <span className="font-normal text-secondary">(optional)</span></span>
+        <textarea id="engine-reason" className="rounded-xl border border-border bg-surface p-3 text-primary" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
       </label>
       {alternative ? (
-        <label className="flex items-start gap-2 text-secondary"><input type="checkbox" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} />
-          I am approving a variant other than the AutoML proposal and accept responsibility for this choice.</label>
+        <label className="flex items-start gap-2.5 rounded-xl bg-warning/10 p-3 text-primary" htmlFor="engine-ack">
+          <input id="engine-ack" type="checkbox" className="mt-0.5 h-4 w-4" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} />
+          <span>I am choosing a model other than the recommended one and take responsibility for this choice.</span>
+        </label>
       ) : null}
-      <div className="flex items-center gap-3">
-        <Button onClick={submit} disabled={state.status === "saving" || (alternative && !acknowledged)}>
-          {state.status === "saving" ? "Recording and forecasting…" : "Approve and forecast"}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button className="min-h-11 rounded-xl px-5" onClick={submit} disabled={state.status === "saving" || (alternative && !acknowledged)}>
+          {state.status === "saving" ? "Approving and forecasting…" : "Approve and forecast"}
         </Button>
-        {state.status === "failed" ? <span className="text-destructive">{state.message}</span> : null}
+        {state.status === "failed" ? <span role="alert" className="text-destructive">{state.message}</span> : null}
       </div>
-    </div>
+    </section>
   );
 }

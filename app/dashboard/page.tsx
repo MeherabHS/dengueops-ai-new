@@ -16,6 +16,9 @@ import type {OverviewViewModel} from "@/lib/dashboard-view-model";
 import { formatDhakaDateTime } from "@/lib/formatters";
 import { getLatestDashboard } from "@/lib/runtime/client";
 import { useDashboardLiveRefresh } from "@/components/overview/useDashboardLiveRefresh";
+import LatestForecastHero from "@/components/overview/LatestForecastHero";
+import DemoSection from "@/components/overview/DemoSection";
+import PageHeader from "@/components/layout/PageHeader";
 
 function evidenceLabel(value:string):string{return value.split("_").map(part=>part.charAt(0).toUpperCase()+part.slice(1)).join(" ")}
 function recommendationText(state:OverviewViewModel["monitoring"]["recommendation"]["state"]):string{
@@ -67,6 +70,9 @@ export default function DashboardPage() {
   const committedAt = formatDhakaDateTime(vm.latestRun.timestamp);
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <PageHeader title="Overview" description="The latest approved dengue forecast for Dhaka Division and how it compares with what was reported." />
+      <LatestForecastHero />
+      <DemoSection>
       <section
         className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
         aria-labelledby="overview-title"
@@ -78,25 +84,24 @@ export default function DashboardPage() {
           <div>
             <div className="flex flex-wrap gap-2">
               <StatusBadge label="Dhaka" variant="info" />
-              <StatusBadge label="Current governed policy" variant="warning" />
               <StatusBadge label={vm.latestRun.status} variant="success" />
             </div>
             <h1
               id="overview-title"
               className="mt-4 text-3xl font-bold text-primary"
             >
-              Overview
+              Latest demonstration run
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-secondary">
-              Latest validated and committed two-week forecast with separate
-              preparedness planning indicators.
+              Demonstration deployment: the latest committed two-week forecast and preparedness
+              indicators from the bundled synthetic data.
             </p>
             <p className="mt-2 text-xs text-text-muted">
               Committed {committedAt}
             </p>
           </div>
-          <Button href="/forecast/run" className="self-start lg:self-auto">
-            Run Forecast <ArrowRight className="h-4 w-4" />
+          <Button href="/forecast" className="self-start lg:self-auto">
+            Start forecasting <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
       </section>
@@ -255,6 +260,7 @@ export default function DashboardPage() {
         <div className="rounded-2xl border border-border bg-surface p-5"><h2 className="font-semibold text-primary">Preparedness evidence boundary</h2><p className="mt-2 text-sm text-secondary">Formula-derived planning estimates use the exact-current forecast and current governed inventory. Current live availability remains Not reported.</p></div>
         <LatestRunCard run={vm.latestRun} />
       </section>
+      </DemoSection>
     </div>
   );
 }

@@ -36,7 +36,7 @@ const [
   read("components/forecast/ModelLeaderboard.tsx"),
   read("components/forecast/ForecastRunStepper.tsx"),
   read("components/forecast/DatasetValidationSummary.tsx"),
-  read("app/forecast/page.tsx"),
+  read("app/archive/assessment/page.tsx"),
   read("lib/runtime/contracts.ts"),
   read("lib/runtime/client.ts"),
   read("app/api/runtime/jobs/[jobId]/route.ts"),
@@ -76,7 +76,7 @@ test("assignment completion exposes three distinct recurring workflow actions", 
   ]) assert.equal((workflow.match(new RegExp(label, "g")) ?? []).length, 1);
   assert.match(workflow, /href="\/forecast\/run\?source=assessed"/);
   assert.match(workflow, /href="\/forecast\/run\?source=new"/);
-  assert.match(workflow, /href="\/forecast\?intent=reassess"/);
+  assert.match(workflow, /href="\/archive\/assessment\?intent=reassess"/);
   assert.doesNotMatch(workflow, />Use newer datasets<\/Link>/);
   assert.match(workflow, /The current assignment remains active until another governed assignment is successfully published/);
 });

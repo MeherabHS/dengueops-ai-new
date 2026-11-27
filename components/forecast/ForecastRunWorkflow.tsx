@@ -486,7 +486,7 @@ export default function ForecastRunWorkflow({ entryIntent = "resume" }: { entryI
       {state.step === "ranking" ? <div className="space-y-5">
         <ModelSuitabilitySummary assessment={state.assessment} />
         {state.workspaceId && state.serverValidation.status === "ready" ? <EngineAssessmentStarter workspaceId={state.workspaceId} validationRecordSha256={state.serverValidation.response.validationRecordSha256} /> : null}
-        {state.assessment ? <p className="text-sm text-ink-muted">Full committed evidence for this assessment: <Link className="font-semibold text-accent underline" href={`/validation?assessmentId=${state.assessment.assessmentId}`}>open in Evidence</Link>.</p> : null}
+        {state.assessment ? <p className="text-sm text-ink-muted">Full committed evidence for this assessment: <Link className="font-semibold text-accent underline" href={`/archive/evidence?assessmentId=${state.assessment.assessmentId}`}>open in Evidence</Link>.</p> : null}
         <div className="flex justify-end"><Button disabled={!state.assessment?.technicalWinnerModelId || !decisionPolicyAvailable} onClick={() => update((current) => ({ ...current, step: "decision" }))}>Review governed decision</Button></div>
       </div> : null}
 
@@ -521,9 +521,9 @@ export default function ForecastRunWorkflow({ entryIntent = "resume" }: { entryI
         <h2 className="text-xl font-semibold text-ink">Model assessment and assignment complete</h2>
         <p className="mt-2 text-sm text-ink-muted"><span className="font-medium text-ink">Current governed model: {modelLabel(state.assignment.current.selectedCandidateId)}.</span> The current assignment remains active until another governed assignment is successfully published. No operational forecast was started.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/forecast/run?source=assessed" className="inline-flex rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-focus">Run forecast with assessed dataset</Link>
+          <Link href="/forecast/run?source=assessed" className="inline-flex rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent outline-none focus-visible:ring-2 focus-visible:ring-focus">Run forecast with assessed dataset</Link>
           <Link href="/forecast/run?source=new" className="inline-flex rounded-lg border border-border-subtle bg-surface px-4 py-2 text-sm font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus">Forecast with newer data</Link>
-          <Link href="/forecast?intent=reassess" className="inline-flex rounded-lg border border-border-subtle bg-surface px-4 py-2 text-sm font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus">Reassess models with updated data</Link>
+          <Link href="/archive/assessment?intent=reassess" className="inline-flex rounded-lg border border-border-subtle bg-surface px-4 py-2 text-sm font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus">Reassess models with updated data</Link>
         </div>
         <details className="mt-4"><summary className="cursor-pointer text-xs font-semibold text-accent outline-none focus-visible:ring-2 focus-visible:ring-focus">Technical assignment evidence</summary><dl className="mt-2 space-y-1 text-xs text-ink-muted"><div><dt className="inline font-medium text-ink">Assignment ID: </dt><dd className="inline break-all font-mono">{state.assignment.current.assignmentId}</dd></div><div><dt className="inline font-medium text-ink">Assignment pointer SHA-256: </dt><dd className="inline break-all font-mono">{state.assignment.current.assignmentPointerSha256}</dd></div></dl></details>
       </div> : null}

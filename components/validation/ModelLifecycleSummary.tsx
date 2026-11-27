@@ -45,7 +45,7 @@ export default function ModelLifecycleSummary() {
           <button type="button" onClick={refresh} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-primary">
             Refresh evidence
           </button>
-          <Link href="/forecast" className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-primary">
+          <Link href="/archive/assessment" className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-primary">
             Return to model assignment
           </Link>
           <details className="w-full rounded-lg border border-border bg-surface p-3 text-xs text-secondary">

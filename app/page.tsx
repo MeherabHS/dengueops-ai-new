@@ -1,74 +1,78 @@
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, Database, FlaskConical } from "lucide-react";
-import { PROJECT_TITLE, PROJECT_SUBTITLE } from "@/lib/constants";
+import { BarChart3, CheckCircle2, ClipboardCheck, LineChart, ShieldCheck, Upload } from "lucide-react";
+import { PROJECT_TITLE } from "@/lib/constants";
 
 export const metadata = {
-  title: `${PROJECT_TITLE} — governed dengue forecasting`,
-  description: "Governed, evidence-bound dengue forecasting and preparedness research platform for Dhaka.",
+  title: `${PROJECT_TITLE}: dengue forecasting for Dhaka`,
+  description: "Two-week dengue hospitalization forecasts for Dhaka Division, with the evidence behind every forecast and a person approving each one.",
 };
 
-const WORKFLOW = [
-  { step: "Upload", detail: "Dengue and climate history is validated in an isolated workspace." },
-  { step: "Assess", detail: "Every registered model is compared on one precommitted rolling-origin plan." },
-  { step: "Decide", detail: "A person approves the technical winner or a justified alternative. Nothing is adopted automatically." },
-  { step: "Forecast", detail: "Only an authorized, verified model produces a forecast, with its uncertainty stated." },
-  { step: "Monitor", detail: "Observed outcomes are scored against forecasts to detect degradation." },
+const STEPS = [
+  { icon: Upload, title: "Upload", text: "Add the latest weekly dengue and climate data." },
+  { icon: BarChart3, title: "Compare", text: "Thirteen models forecast past weeks; the system tests which is genuinely better." },
+  { icon: ClipboardCheck, title: "Approve", text: "A public-health officer reviews the evidence and approves one model." },
+  { icon: LineChart, title: "Forecast and check", text: "One forecast is issued with its range, then scored when the real count arrives." },
 ];
 
-const PRINCIPLES = [
-  { icon: ShieldCheck, title: "Fail-closed", text: "Missing, stale or tampered evidence stops the workflow instead of being silently accepted." },
-  { icon: Database, title: "Evidence-bound", text: "Every assessment, decision and forecast is committed once and verified by content hash before use." },
-  { icon: CheckCircle2, title: "Human-authorized", text: "The system proposes; a Super User decides. Model choices are never adopted automatically." },
-  { icon: FlaskConical, title: "Scientifically grounded", text: "Methods without a validated basis are labelled and kept out of scientific claims." },
+const TRUST = [
+  "Every forecast traces to a named, recorded approval.",
+  "Models are tested on weeks they never saw, against simple rules.",
+  "Uncertainty is shown as a range, and checked against reality.",
+  "Every result is saved once and verified before it is shown.",
 ];
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
-      <section>
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">Research prototype · not for clinical use</p>
-        <h1 className="mt-3 text-4xl font-bold text-primary">{PROJECT_TITLE}</h1>
-        <p className="mt-3 max-w-3xl text-lg text-secondary">{PROJECT_SUBTITLE}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/dashboard" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90">Open overview</Link>
-          <Link href="/forecast" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted">Assess a dataset</Link>
-          <Link href="/validation" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted">Review evidence</Link>
+    <div className="mx-auto grid max-w-6xl gap-16 px-4 py-14 sm:px-6 lg:px-8">
+      <section className="grid gap-6">
+        <p className="text-sm font-medium text-accent">Dengue forecasting · Dhaka Division</p>
+        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-primary sm:text-5xl">
+          See next fortnight&apos;s dengue hospitalizations before they arrive.
+        </h1>
+        <p className="max-w-2xl text-lg text-secondary">
+          {PROJECT_TITLE} forecasts weekly dengue hospitalizations two weeks ahead, shows how reliable each forecast is,
+          and keeps a person in charge of every decision.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/dashboard" className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-on-accent hover:bg-accent-strong">View the latest forecast</Link>
+          <Link href="/methodology" className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-primary hover:bg-surface-muted">How it works</Link>
         </div>
       </section>
 
-      <section aria-labelledby="workflow-heading">
-        <h2 id="workflow-heading" className="text-2xl font-bold text-primary">Governed workflow</h2>
-        <ol className="mt-5 grid gap-4 md:grid-cols-5">
-          {WORKFLOW.map((item, index) => (
-            <li key={item.step} className="rounded-xl border border-border bg-surface p-4">
-              <p className="text-xs font-semibold text-accent">Step {index + 1}</p>
-              <p className="mt-1 font-semibold text-primary">{item.step}</p>
-              <p className="mt-2 text-sm text-secondary">{item.detail}</p>
+      <section aria-labelledby="steps-heading" className="grid gap-6">
+        <h2 id="steps-heading" className="text-2xl font-semibold text-primary">From data to a forecast you can trust</h2>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="card grid content-start gap-3 p-5">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+              <p className="font-semibold text-primary">{title}</p>
+              <p className="text-sm text-secondary">{text}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section aria-labelledby="principles-heading">
-        <h2 id="principles-heading" className="text-2xl font-bold text-primary">What makes it governed</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
-          {PRINCIPLES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex gap-3 rounded-xl border border-border bg-surface p-5">
-              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-              <div><p className="font-semibold text-primary">{title}</p><p className="mt-1 text-sm text-secondary">{text}</p></div>
-            </div>
-          ))}
+      <section aria-labelledby="trust-heading" className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-start">
+        <div>
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent"><ShieldCheck className="h-5 w-5" aria-hidden="true" /></span>
+          <h2 id="trust-heading" className="mt-4 text-2xl font-semibold text-primary">Built to be checked</h2>
+          <p className="mt-2 text-secondary">Forecasts inform planning only when people can see why they should trust them.</p>
         </div>
+        <ul className="card divide-y divide-border">
+          {TRUST.map((item) => (
+            <li key={item} className="flex gap-3 p-4 text-primary"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />{item}</li>
+          ))}
+        </ul>
       </section>
 
-      <section aria-labelledby="data-scope-heading" className="rounded-2xl border border-warning/25 bg-warning/10 p-6">
-        <h2 id="data-scope-heading" className="text-xl font-bold text-primary">Current data scope</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-secondary">
-          <li>Dataset assessment and model-selection decisions accept real retrospective DGHS surveillance for Dhaka Division (2022–2026).</li>
-          <li>Each page labels its data source. Bundled demonstration data are synthetic and live on the <Link href="/benchmark" className="font-semibold text-accent underline">synthetic benchmark</Link> page.</li>
-          <li>Outputs are research evidence, not epidemiological validation, institutional approval or clinical guidance.</li>
-        </ul>
-        <p className="mt-4 text-sm text-secondary">Read the <Link href="/methodology" className="font-semibold text-accent underline">methodology</Link>, <Link href="/assumptions" className="font-semibold text-accent underline">assumptions</Link> and <Link href="/ethics" className="font-semibold text-accent underline">ethics statement</Link>.</p>
+      <section className="rounded-2xl bg-surface-muted p-6 text-sm text-secondary ring-1 ring-border">
+        <p className="font-semibold text-primary">Research prototype</p>
+        <p className="mt-1 max-w-3xl">
+          Forecasts use retrospective DGHS surveillance for Dhaka Division and are advisory. They are not clinical guidance and need review by
+          qualified public-health staff. Demonstration pages built on synthetic data are labelled as such. Read the{" "}
+          <Link href="/methodology" className="font-medium text-accent hover:underline">methodology</Link>, <Link href="/assumptions" className="font-medium text-accent hover:underline">assumptions</Link> and{" "}
+          <Link href="/ethics" className="font-medium text-accent hover:underline">ethics statement</Link>.
+        </p>
       </section>
     </div>
   );

@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AutomlProposalSection, { type AutomlSummary } from "./AutomlProposalSection";
 import EngineDecisionPanel, { EngineForecastCard, type EngineDecision, type EngineForecast } from "./EngineDecisionPanel";
+import { modelName, ROLE_LABEL } from "@/lib/model-labels";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import { BacktestChart, ErrorBarChart, type ChartSeries } from "./EngineCharts";
 
 type Metrics = { meanAbsoluteError: number; rootMeanSquaredError: number; weightedIntervalScore: number | null; coverage50: number | null; coverage90: number | null; foldCount: number };
 type Candidate = { modelId: string; role: string; targetTreatment: string; status: string; rank?: number; metrics: Metrics | null; failureReasons: Record<string, number>; beatsEveryBaseline?: boolean; negativeRawPredictionCount?: number };
@@ -18,13 +21,17 @@ type Evidence = {
   ranking: string[];
   significance: { winner: string | null; level: number; comparisons: Comparison[]; notSignificantlyWorseThanWinner: string[]; summaryNote?: string };
   recommendation: { technicalWinner: string | null; statement?: string; winnerSignificantlyBetterThanRunnerUp?: boolean };
+  chart?: ChartSeries;
 };
 type ListItem = { engineAssessmentId: string; committedAt: string; contract: { id: string }; technicalWinner: string | null };
 
 const fmt = (value: number | null | undefined, digits = 1) => (value == null ? "—" : value.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }));
 const pct = (value: number | null | undefined) => (value == null ? "—" : `${Math.round(value * 100)}%`);
-const ROLE: Record<string, string> = { naive_baseline: "Baseline", learned_model: "Learned", statistical_reference: "Statistical reference" };
-const TREATMENT: Record<string, string> = { observed_value: "Observed value", count_likelihood: "Count likelihood", log1p_squared_error: "log1p target", log1p_state_space: "log1p state space" };
+type Tab = "summary" | "models" | "tuning" | "drivers" | "method";
+const TABS: Array<{ value: Tab; label: string }> = [
+  { value: "summary", label: "Summary" }, { value: "models", label: "Models" }, { value: "tuning", label: "Tuning" },
+  { value: "drivers", label: "Drivers" }, { value: "method", label: "Method" },
+];
 
 export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAssessmentId: string | null }) {
   const [evidence, setEvidence] = useState<Evidence | null>(null);
@@ -33,6 +40,18 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
   const [forecast, setForecast] = useState<EngineForecast | null>(null);
   const [reviewedSha, setReviewedSha] = useState<string>("");
   const [refresh, setRefresh] = useState(0);
+  const [tab, setTab] = useState<Tab>("summary");
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const fromHash = window.location.hash.slice(1);
+      if (TABS.some((t) => t.value === fromHash)) setTab(fromHash as Tab);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  const chooseTab = (next: Tab) => {
+    setTab(next);
+    try { window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${next}`); } catch { /* optional */ }
+  };
   const [items, setItems] = useState<ListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,92 +69,137 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
     return () => { active = false; };
   }, [engineAssessmentId, refresh]);
 
-  if (error) return <p className="rounded-xl border border-border bg-surface p-5 text-sm text-secondary">{error}</p>;
+  if (error) return <p className="rounded-md border border-border bg-surface p-5 text-sm text-secondary">{error}</p>;
   if (!engineAssessmentId) {
-    if (!items) return <p className="text-sm text-secondary">Loading engine assessments…</p>;
-    if (items.length === 0) return <p className="rounded-xl border border-border bg-surface p-5 text-sm text-secondary">No engine assessment has been committed yet. Start one from the forecast workflow after a dataset validates.</p>;
+    if (!items) return <p className="text-sm text-secondary">Loading assessments…</p>;
+    if (items.length === 0) return <p className="rounded-md border border-border bg-surface p-5 text-sm text-secondary">No assessment yet. Start one from Forecasting after uploading data.</p>;
     return (
-      <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
-        {items.map((item) => (
-          <li key={item.engineAssessmentId} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-            <span className="text-secondary">{new Date(item.committedAt).toLocaleString()} · {item.contract.id}</span>
-            <span className="text-primary">Lowest error: <strong>{item.technicalWinner ?? "—"}</strong></span>
-            <Link className="font-semibold text-accent underline" href={`/validation?engineAssessmentId=${item.engineAssessmentId}`}>Open</Link>
-          </li>
-        ))}
-      </ul>
+      <div className="overflow-x-auto rounded-md border border-border bg-surface">
+        <table className="min-w-full text-sm">
+          <caption className="sr-only">Model assessments</caption>
+          <thead className="border-b border-border text-left text-xs text-secondary">
+            <tr><th className="px-4 py-2.5 font-medium">Assessed</th><th className="px-4 py-2.5 font-medium">Most accurate model</th><th className="px-4 py-2.5"><span className="sr-only">Open</span></th></tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {items.map((item) => (
+              <tr key={item.engineAssessmentId}>
+                <td className="px-4 py-2.5 text-secondary">{new Date(item.committedAt).toLocaleString()}</td>
+                <td className="px-4 py-2.5 text-primary">{modelName(item.technicalWinner)}</td>
+                <td className="px-4 py-2.5 text-right"><Link className="font-medium text-accent hover:underline" href={`/validation?engineAssessmentId=${item.engineAssessmentId}`}>Open</Link></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   }
-  if (!evidence) return <p className="text-sm text-secondary">Loading engine evidence…</p>;
+  if (!evidence) return <p className="text-sm text-secondary">Loading assessment…</p>;
 
   const comparisons = new Map(evidence.significance.comparisons.map((c) => [c.modelId, c]));
   const tied = new Set(evidence.significance.notSignificantlyWorseThanWinner);
   const ranked = evidence.ranking.map((id) => evidence.candidates.find((c) => c.modelId === id)!).filter(Boolean);
   const failed = evidence.candidates.filter((c) => c.status !== "complete");
+  const winner = evidence.significance.winner;
+  const runnerUp = evidence.significance.comparisons[0]?.modelId;
+  const proposal = automl && automl.status === "complete" ? automl.proposal.proposedVariant : winner ?? "";
+
+  const complete = automl && automl.status === "complete" ? automl : null;
+  const backtest = (complete as (typeof complete & { chart?: ChartSeries | null }) | null)?.chart ?? evidence.chart ?? null;
+  const errorRows = ranked.filter((c) => c.metrics).map((c) => ({ id: c.modelId, mae: c.metrics!.meanAbsoluteError, isBaseline: c.role === "naive_baseline" }));
+  const beatsBaselines = complete ? complete.significance.winnerVersusBaselines.every((b) => b.winnerSignificantlyBetter) : null;
+  const panel = (id: Tab, content: React.ReactNode) => tab === id ? (
+    <div role="tabpanel" id={`assessment-panel-${id}`} aria-labelledby={`assessment-tab-${id}`} className="panel-in grid gap-6">{content}</div>
+  ) : null;
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-border bg-surface p-5">
-        <p className="text-sm text-secondary">
-          {evidence.dataset.rows} periods ({evidence.dataset.firstPeriod} to {evidence.dataset.lastPeriod}) · {evidence.foldPlan.foldCount} rolling-origin folds · {evidence.foldPlan.horizonPeriods}-period horizon · contract {evidence.contract.id} {evidence.contract.version} · registry {evidence.registry.version}
-        </p>
-        <p className="mt-3 font-medium text-primary">{evidence.recommendation.statement}</p>
-        <p className="mt-2 text-xs text-secondary">This is a proposal. A person decides; nothing is adopted automatically.</p>
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl label="Assessment sections" idPrefix="assessment" options={TABS} value={tab} onChange={chooseTab} />
+        <p className="text-sm text-secondary">{evidence.dataset.firstPeriod.slice(0, 7)} to {evidence.dataset.lastPeriod.slice(0, 7)} · {evidence.dataset.rows} weeks</p>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-        <table className="min-w-full text-sm">
-          <caption className="sr-only">Engine candidates ranked by mean absolute error, with Diebold–Mariano comparison to the winner</caption>
-          <thead className="text-left text-xs uppercase tracking-wider text-secondary">
-            <tr>
-              <th className="px-3 py-2">#</th><th className="px-3 py-2">Model</th><th className="px-3 py-2">Type</th><th className="px-3 py-2">Target</th>
-              <th className="px-3 py-2 text-right">MAE</th><th className="px-3 py-2 text-right">RMSE</th><th className="px-3 py-2 text-right">WIS</th>
-              <th className="px-3 py-2 text-right">50% cov.</th><th className="px-3 py-2 text-right">90% cov.</th>
-              <th className="px-3 py-2 text-right">Holm p vs winner</th><th className="px-3 py-2">Versus winner</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {ranked.map((candidate) => {
-              const comparison = comparisons.get(candidate.modelId);
-              const isWinner = candidate.modelId === evidence.significance.winner;
-              return (
-                <tr key={candidate.modelId} className={isWinner ? "bg-accent/5" : undefined}>
-                  <td className="px-3 py-2 text-secondary">{candidate.rank}</td>
-                  <td className="px-3 py-2 font-medium text-primary">{candidate.modelId}</td>
-                  <td className="px-3 py-2 text-secondary">{ROLE[candidate.role] ?? candidate.role}</td>
-                  <td className="px-3 py-2 text-secondary">{TREATMENT[candidate.targetTreatment] ?? candidate.targetTreatment}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt(candidate.metrics?.meanAbsoluteError)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt(candidate.metrics?.rootMeanSquaredError)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt(candidate.metrics?.weightedIntervalScore)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{pct(candidate.metrics?.coverage50)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{pct(candidate.metrics?.coverage90)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{isWinner ? "—" : fmt(comparison?.holmAdjustedPValue, 3)}</td>
-                  <td className="px-3 py-2 text-secondary">{isWinner ? "Lowest MAE" : tied.has(candidate.modelId) ? "Not significantly worse" : "Significantly worse"}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {failed.length ? (
-        <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm">
-          <p className="font-semibold text-primary">Candidates that did not complete every fold (disqualified)</p>
-          <ul className="mt-2 list-disc pl-5 text-secondary">
-            {failed.map((c) => <li key={c.modelId}>{c.modelId}: {Object.entries(c.failureReasons).map(([reason, count]) => `${reason} (${count})`).join(", ")}</li>)}
-          </ul>
+
+      {panel("summary", <>
+        {decision && forecast ? <EngineForecastCard forecast={forecast} decision={decision} /> : (
+          <section aria-labelledby="summary-heading" className="card sheet-in grid gap-2 p-6">
+            <h2 id="summary-heading" className="text-sm font-medium text-secondary">Recommended model</h2>
+            <p className="text-3xl font-semibold tracking-tight text-primary">{modelName(proposal)}</p>
+            <p className="max-w-2xl text-secondary">
+              It had the lowest error when forecasting past weeks it had not seen.
+              {" "}{evidence.recommendation.winnerSignificantlyBetterThanRunnerUp ? `It is clearly ahead of ${modelName(runnerUp)}.` : `Its lead over ${modelName(runnerUp)} is within statistical uncertainty.`}
+            </p>
+          </section>
+        )}
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <div className="card p-4"><dt className="text-sm text-secondary">Beats simple rules</dt><dd className={`mt-1 text-xl font-semibold ${beatsBaselines ? "text-success" : "text-primary"}`}>{beatsBaselines == null ? "—" : beatsBaselines ? "Yes, all three" : "Not all"}</dd></div>
+          <div className="card p-4"><dt className="text-sm text-secondary">Models compared</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-primary">{evidence.candidates.length}{complete ? ` + ${complete.families.filter((f) => f.tuned).length} tuned` : ""}</dd></div>
+          <div className="card p-4"><dt className="text-sm text-secondary">Past weeks tested</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-primary">{evidence.foldPlan.foldCount}</dd></div>
+        </dl>
+        {backtest ? <BacktestChart chart={backtest} /> : null}
+        {decision && forecast ? null : (
+          <EngineDecisionPanel engineAssessmentId={engineAssessmentId} reviewedEvidenceSha256={reviewedSha}
+            proposed={proposal} variants={complete ? complete.ranking : evidence.ranking}
+            onRecorded={() => setRefresh((value) => value + 1)} />
+        )}
+      </>)}
+
+      {panel("models", <section aria-labelledby="comparison-heading" className="grid gap-3">
+        <div>
+          <h2 id="comparison-heading" className="text-lg font-semibold text-primary">Model comparison</h2>
+          <p className="mt-1 text-sm text-secondary">Each model forecast {evidence.foldPlan.foldCount} past weeks using only the data available at the time. Lower error is better; coverage shows how often the stated range contained the real count.</p>
         </div>
-      ) : null}
-      <details className="rounded-xl border border-border bg-surface p-4 text-xs text-secondary">
-        <summary className="cursor-pointer font-semibold text-primary">Method</summary>
-        <p className="mt-2">Expanding-window rolling origins with a label embargo; empirical intervals use only errors from earlier folds whose targets were already observed. Weighted interval score per Bracher et al. (2021). Diebold–Mariano tests on absolute error with the Harvey–Leybourne–Newbold correction, Holm-adjusted at level {evidence.significance.level}. {evidence.significance.summaryNote}</p>
-        <p className="mt-2 font-mono break-all">Evidence SHA-256: {evidence.evidenceSha256}</p>
-      </details>
-      {automl ? <AutomlProposalSection automl={automl} /> : null}
-      {decision && forecast ? <EngineForecastCard forecast={forecast} decision={decision} /> : engineAssessmentId && !decision ? (
-        <EngineDecisionPanel engineAssessmentId={engineAssessmentId} reviewedEvidenceSha256={reviewedSha}
-          proposed={automl && automl.status === "complete" ? automl.proposal.proposedVariant : evidence.recommendation.technicalWinner ?? ""}
-          variants={automl && automl.status === "complete" ? automl.ranking : evidence.ranking}
-          onRecorded={() => setRefresh((value) => value + 1)} />
-      ) : null}
+        {winner ? <ErrorBarChart rows={errorRows} best={winner} /> : null}
+        <div className="card overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <caption className="sr-only">Models ranked by mean absolute error</caption>
+            <thead className="border-b border-border text-left text-xs text-secondary">
+              <tr>
+                <th className="px-3 py-2.5 font-medium">Rank</th><th className="px-3 py-2.5 font-medium">Model</th><th className="px-3 py-2.5 font-medium">Type</th>
+                <th className="px-3 py-2.5 text-right font-medium">Mean abs. error</th><th className="px-3 py-2.5 text-right font-medium">RMSE</th>
+                <th className="px-3 py-2.5 text-right font-medium">Interval score</th><th className="px-3 py-2.5 text-right font-medium">50% coverage</th>
+                <th className="px-3 py-2.5 text-right font-medium">90% coverage</th><th className="px-3 py-2.5 font-medium">Compared with the best</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {ranked.map((candidate) => {
+                const comparison = comparisons.get(candidate.modelId);
+                const isWinner = candidate.modelId === winner;
+                return (
+                  <tr key={candidate.modelId} className={isWinner ? "bg-accent-soft" : undefined}>
+                    <td className="px-3 py-2.5 tabular-nums text-secondary">{candidate.rank}</td>
+                    <td className="px-3 py-2.5 font-medium text-primary">{modelName(candidate.modelId)}</td>
+                    <td className="px-3 py-2.5 text-secondary">{ROLE_LABEL[candidate.role] ?? candidate.role}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-primary">{fmt(candidate.metrics?.meanAbsoluteError)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{fmt(candidate.metrics?.rootMeanSquaredError)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{fmt(candidate.metrics?.weightedIntervalScore)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{pct(candidate.metrics?.coverage50)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{pct(candidate.metrics?.coverage90)}</td>
+                    <td className="px-3 py-2.5 text-secondary">{isWinner ? "Best" : tied.has(candidate.modelId) ? `Similar (p = ${fmt(comparison?.holmAdjustedPValue, 2)})` : `Worse (p = ${fmt(comparison?.holmAdjustedPValue, 3)})`}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {failed.length ? (
+          <p className="rounded-xl bg-warning/10 p-3 text-sm text-primary">Excluded because they could not forecast every test week: {failed.map((c) => modelName(c.modelId)).join(", ")}.</p>
+        ) : null}
+      </section>)}
+
+      {panel("tuning", automl ? <AutomlProposalSection automl={automl} part="tuning" /> : <p className="card p-5 text-sm text-secondary">No tuning search was recorded for this assessment.</p>)}
+      {panel("drivers", automl ? <AutomlProposalSection automl={automl} part="drivers" /> : <p className="card p-5 text-sm text-secondary">No driver analysis was recorded for this assessment.</p>)}
+
+      {panel("method", <section aria-labelledby="method-heading" className="card grid gap-3 p-6 text-sm text-secondary">
+        <h2 id="method-heading" className="text-lg font-semibold text-primary">How this assessment works</h2>
+        <ol className="grid list-decimal gap-2 pl-5">
+          <li>Each model forecasts past weeks one at a time, using only data that was available before that week (rolling-origin evaluation with a label embargo).</li>
+          <li>Errors from earlier test weeks set the uncertainty ranges, so a range never uses information from the future.</li>
+          <li>Models are compared with Diebold–Mariano tests (Harvey–Leybourne–Newbold correction), adjusted for multiple comparisons with the Holm method at the {evidence.significance.level} level.</li>
+          <li>The tuning search tries a fixed number of settings per model with a fixed random seed, chooses settings on earlier weeks, and reports performance on later weeks it never saw.</li>
+          <li>Nothing is adopted automatically: a person approves one model, which issues exactly one forecast.</li>
+        </ol>
+        <p>Interval score is the weighted interval score (Bracher et al., 2021). Lower is better.</p>
+        <p className="font-mono text-xs break-all">Dataset contract {evidence.contract.id} {evidence.contract.version} · model registry {evidence.registry.version} · evidence {evidence.evidenceSha256}</p>
+      </section>)}
     </div>
   );
 }
