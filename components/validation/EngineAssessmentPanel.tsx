@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import AutomlProposalSection, { type AutomlSummary } from "./AutomlProposalSection";
 import EngineDecisionPanel, { EngineForecastCard, type EngineDecision, type EngineForecast } from "./EngineDecisionPanel";
 import { modelName, ROLE_LABEL } from "@/lib/model-labels";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { BacktestChart, ErrorBarChart, type ChartSeries } from "./EngineCharts";
+import ModelDetailCard from "./ModelDetailCard";
+import type { TuningSpec } from "@/lib/runtime/engine-assessment";
 
 type Metrics = { meanAbsoluteError: number; rootMeanSquaredError: number; weightedIntervalScore: number | null; coverage50: number | null; coverage90: number | null; foldCount: number };
 type Candidate = { modelId: string; role: string; targetTreatment: string; status: string; rank?: number; metrics: Metrics | null; failureReasons: Record<string, number>; beatsEveryBaseline?: boolean; negativeRawPredictionCount?: number };
@@ -40,6 +42,9 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
   const [forecast, setForecast] = useState<EngineForecast | null>(null);
   const [reviewedSha, setReviewedSha] = useState<string>("");
   const [refresh, setRefresh] = useState(0);
+  const [tuning, setTuning] = useState<TuningSpec | null>(null);
+  const [openModel, setOpenModel] = useState<string | null>(null);
+  const closeModel = useCallback(() => setOpenModel(null), []);
   const [tab, setTab] = useState<Tab>("summary");
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -63,7 +68,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
         const body = await response.json();
         if (!active) return;
         if (!response.ok || !body.ok) { setError(body?.error?.message ?? "Engine evidence is unavailable."); return; }
-        if (engineAssessmentId) { setEvidence(body.evidence as Evidence); setAutoml((body.automl ?? null) as AutomlSummary | null); setDecision(body.decision ?? null); setForecast(body.forecast ?? null); setReviewedSha(String(body.reviewedEvidenceSha256 ?? "")); } else setItems(body.items as ListItem[]);
+        if (engineAssessmentId) { setEvidence(body.evidence as Evidence); setAutoml((body.automl ?? null) as AutomlSummary | null); setDecision(body.decision ?? null); setForecast(body.forecast ?? null); setReviewedSha(String(body.reviewedEvidenceSha256 ?? "")); setTuning(body.tuning ?? null); } else setItems(body.items as ListItem[]);
       })
       .catch(() => active && setError("Engine evidence is unavailable."));
     return () => { active = false; };
@@ -146,7 +151,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
       {panel("models", <section aria-labelledby="comparison-heading" className="grid gap-3">
         <div>
           <h2 id="comparison-heading" className="text-lg font-semibold text-primary">Model comparison</h2>
-          <p className="mt-1 text-sm text-secondary">What this shows: which model forecast best. Each model forecast {evidence.foldPlan.foldCount} past weeks using only the data available at the time. Lower error is better; coverage shows how often the stated range contained the real count.</p>
+          <p className="mt-1 text-sm text-secondary">Select a model to see its own results and how it was tuned. What this shows: which model forecast best. Each model forecast {evidence.foldPlan.foldCount} past weeks using only the data available at the time. Lower error is better; coverage shows how often the stated range contained the real count.</p>
         </div>
         {winner ? <ErrorBarChart rows={errorRows} best={winner} /> : null}
         <div className="card overflow-x-auto">
@@ -167,7 +172,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
                 return (
                   <tr key={candidate.modelId} className={isWinner ? "bg-accent-soft" : undefined}>
                     <td className="px-3 py-2.5 tabular-nums text-secondary">{candidate.rank}</td>
-                    <td className="px-3 py-2.5 font-medium text-primary">{modelName(candidate.modelId)}</td>
+                    <td className="px-3 py-2.5"><button type="button" onClick={() => setOpenModel(candidate.modelId)} className="text-left font-medium text-accent hover:underline">{modelName(candidate.modelId)}</button></td>
                     <td className="px-3 py-2.5 text-secondary">{ROLE_LABEL[candidate.role] ?? candidate.role}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums text-primary">{fmt(candidate.metrics?.meanAbsoluteError)}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums text-secondary">{fmt(candidate.metrics?.rootMeanSquaredError)}</td>
@@ -185,6 +190,11 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
           <p className="rounded-xl bg-warning/10 p-3 text-sm text-primary">Excluded because they could not forecast every test week: {failed.map((c) => modelName(c.modelId)).join(", ")}.</p>
         ) : null}
       </section>)}
+
+      {openModel ? (
+        <ModelDetailCard modelId={openModel} candidate={evidence.candidates.find((c) => c.modelId === openModel)} automl={automl} tuning={tuning}
+          chart={(backtest as (ChartSeries & { allSeries?: Record<string, number[]> }) | null)} onClose={closeModel} />
+      ) : null}
 
       {panel("tuning", automl ? <AutomlProposalSection automl={automl} part="tuning" /> : <p className="card p-5 text-sm text-secondary">No tuning search was recorded for this assessment.</p>)}
       {panel("drivers", automl ? <AutomlProposalSection automl={automl} part="drivers" /> : <p className="card p-5 text-sm text-secondary">No driver analysis was recorded for this assessment.</p>)}

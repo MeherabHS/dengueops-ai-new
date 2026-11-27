@@ -37,6 +37,7 @@ export const PUBLIC_NAV_LINKS: NavLink[] = [
 
 export const SECONDARY_NAV_LINKS: NavLink[] = [
   { href: "/methodology", label: "Methodology" },
+  { href: "/tuning", label: "Tuning" },
   { href: "/assumptions", label: "Assumptions" },
   { href: "/ethics", label: "Ethics" },
   { href: "/about", label: "About" },
