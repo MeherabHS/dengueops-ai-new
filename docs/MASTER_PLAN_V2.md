@@ -181,6 +181,12 @@ synthetic suite unchanged.
 - Selection-bias control: search on inner folds; report the selected configuration on outer folds
   it never saw (nested rolling-origin). Leaderboard shows the inner/outer gap.
 - Output is a *proposal* that enters the existing decision workflow; a person approves.
+- Operator evidence card per model (owner request 2026-11-27), all on held-out outer folds:
+  past behaviour (actual vs forecast with intervals, error in outbreak vs quiet weeks by a declared
+  threshold, coverage over time, rank stability); simplicity (declared complexity class and a
+  "simplest adequate model" flag among models not significantly worse than the winner: parsimony /
+  one-standard-error principle, advisory only); interpretability (permutation importance, Breiman 2001;
+  GLM/NB coefficients as rate ratios). Design basis: `docs/AUTOML_RELATED_WORK.md`.
 - Gate: reproducible search (same seed → same evidence hashes), no outer-fold leakage, no automatic adoption.
 
 ### Phase 4 — Real-data forecasting and monitoring

@@ -429,7 +429,22 @@ export interface OperationalPreparednessJobRecord {
   schemaVersion:"1.0";jobKind:"operational_preparedness";jobId:string;preparednessId:string;deploymentId:"dhaka_south";workflowMode:"operational_preparedness";authoritySnapshotSha256:string;
   status:RuntimeJobStatus;progress:string;createdAt:string;claimedAt:string|null;startedAt:string|null;updatedAt:string;completedAt:string|null;heartbeatAt:string|null;workerId:string|null;processId:number|null;timeoutSeconds:number;retryCount:0;error:{code:string;message:string;retryable:boolean}|null;committedPreparednessId:string|null;
 }
-export type RuntimeJobRecord = QuickForecastJobRecord | DatasetAssessmentJobRecord | ApprovedForecastJobRecord | ForecastOutcomeJobRecord | DegradationEvidenceJobRecord | ModelLifecycleJobRecord | OperationalPreparednessJobRecord;
+export interface EngineAssessmentJobRecord extends RuntimeJobBase {
+  jobKind: "engine_assessment";
+  engineAssessmentId: string;
+  workspaceId: string;
+  datasetId: string;
+  deploymentId: string;
+  workflowMode: "engine_assessment";
+  validationRecordSha256: string;
+  contractId: string;
+  contractSha256: string;
+  registryVersion: string;
+  registrySha256: string;
+  committedEngineAssessmentId: string | null;
+}
+
+export type RuntimeJobRecord = QuickForecastJobRecord | DatasetAssessmentJobRecord | ApprovedForecastJobRecord | ForecastOutcomeJobRecord | DegradationEvidenceJobRecord | ModelLifecycleJobRecord | OperationalPreparednessJobRecord | EngineAssessmentJobRecord;
 export type StartOperationalPreparednessResponse={ok:true;jobId:string|null;preparednessId:string;status:RuntimeJobStatus;statusUrl:string|null;recovered:boolean;authoritySnapshotSha256:string}|RuntimeErrorResponse;
 
 export type StartQuickForecastResponse =
@@ -461,6 +476,7 @@ export type ApprovedForecastJobStatusResponse =
   | (ApprovedForecastJobStatusBase & {status:Exclude<RuntimeJobStatus,"completed">;committedRunId:null;approvedForecastCommitSha256?:never});
 
 export type JobStatusResponse =
+  | { ok: true; jobKind: "engine_assessment"; jobId: string; engineAssessmentId: string; status: RuntimeJobStatus; progress: string; createdAt: string; startedAt: string | null; updatedAt: string; completedAt: string | null; retryable: boolean; error: RuntimeJobRecord["error"]; committedEngineAssessmentId: string | null }
   | ({ ok: true; jobKind: "quick_forecast"; jobId: string; runId: string; status: RuntimeJobStatus; progress: string; createdAt: string; startedAt: string | null; updatedAt: string; completedAt: string | null; retryable: boolean; error: RuntimeJobRecord["error"]; committedRunId: string | null; activeModelAuthority?:CurrentActiveModelAuthority })
   | ({ ok: true; jobKind: "dataset_assessment"; jobId: string; assessmentId: string; status: RuntimeJobStatus; progress: string; createdAt: string; startedAt: string | null; updatedAt: string; completedAt: string | null; retryable: boolean; error: RuntimeJobRecord["error"]; committedAssessmentId: string | null; verifiedCandidateCount?: number })
   | ApprovedForecastJobStatusResponse

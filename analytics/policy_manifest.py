@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "config" / "policy_manifest.json"
-MANIFEST_SHA256 = "ed78d217b04c15639453b199872900376e354f9228ce4534f93a85801e550c0d"
+MANIFEST_SHA256 = "863b9b5da6a44d6d5c714680a1eddd560a96289e2891afc5639b921fdc5d05b7"
 
 
 class PolicyManifestError(ValueError):
@@ -105,3 +105,18 @@ def candidate_registry(version: str) -> Mapping[str, Any]:
 
 def candidate_registry_sha256(version: str) -> str:
     return candidate_registry(version)["raw_sha256"]
+
+
+def engine_contract_entry(contract_id: str) -> Mapping[str, Any]:
+    contracts = load_policy_manifest().get("engine", {}).get("contracts", {})
+    if contract_id not in contracts:
+        raise PolicyManifestError("Unknown engine dataset contract.")
+    return contracts[contract_id]
+
+
+def engine_registry_entry(version: str | None = None) -> Mapping[str, Any]:
+    engine = load_policy_manifest().get("engine", {})
+    resolved = engine.get("current_registry") if version is None else version
+    if resolved not in engine.get("registries", {}):
+        raise PolicyManifestError("Unknown engine registry version.")
+    return {"version": resolved, **engine["registries"][resolved]}

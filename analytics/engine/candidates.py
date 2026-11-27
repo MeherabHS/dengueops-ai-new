@@ -155,7 +155,7 @@ def _sarimax(candidate: Candidate, frame: pd.DataFrame, fold: Fold, contract: Da
     k = int(p["fourier_order"])
     dates = frame["period_start"]
     if contract.frequency == "weekly":
-        future = [dates.iloc[fold.origin] + pd.Timedelta(days=7 * step) for step in range(1, contract.horizon + 1)]
+        future = [dates.iloc[fold.origin] + pd.DateOffset(days=7 * step) for step in range(1, contract.horizon + 1)]
     else:
         future = [dates.iloc[fold.origin] + pd.DateOffset(months=step) for step in range(1, contract.horizon + 1)]
 

@@ -36,6 +36,7 @@ COLLECTIONS = {
     "operational_preparedness": ("operational-preparedness", "preparednessId"),
     "quick_forecast": ("runs", "runId"),
     "approved_forecast": ("runs", "runId"),
+    "engine_assessment": ("engine-assessments", "engineAssessmentId"),
 }
 
 
@@ -49,7 +50,7 @@ def runtime_root_from_environment() -> Path:
 
 
 def ensure_structure(root: Path) -> None:
-    for relative in ("jobs/pending", "jobs/running", "jobs/completed", "jobs/failed", "staging", "runs", "assessment-staging", "assessments", "outcome-staging", "forecast-outcomes", "degradation-staging", "degradation-evidence", "lifecycle-staging", "model-lifecycle", "operational-preparedness-staging", "operational-preparedness", "decisions", "assessment-decisions", "authorizations", "authorization-state", "deployments", "locks"):
+    for relative in ("jobs/pending", "jobs/running", "jobs/completed", "jobs/failed", "staging", "runs", "assessment-staging", "assessments", "outcome-staging", "forecast-outcomes", "degradation-staging", "degradation-evidence", "lifecycle-staging", "model-lifecycle", "operational-preparedness-staging", "operational-preparedness", "engine-assessment-staging", "engine-assessments", "decisions", "assessment-decisions", "authorizations", "authorization-state", "deployments", "locks"):
         (root / relative).mkdir(parents=True, exist_ok=True)
 
 
@@ -72,9 +73,10 @@ def load_job(path: Path) -> dict[str, Any]:
         "degradation_evidence",
         "model_lifecycle",
         "operational_preparedness",
+        "engine_assessment",
     }:
         raise ValueError("Invalid runtime job record.")
-    identity_field = "assessmentId" if kind == "dataset_assessment" else "outcomeId" if kind == "forecast_outcome" else "evidenceId" if kind == "degradation_evidence" else "lifecycleDecisionId" if kind == "model_lifecycle" else "preparednessId" if kind == "operational_preparedness" else "runId"
+    identity_field = "engineAssessmentId" if kind == "engine_assessment" else "assessmentId" if kind == "dataset_assessment" else "outcomeId" if kind == "forecast_outcome" else "evidenceId" if kind == "degradation_evidence" else "lifecycleDecisionId" if kind == "model_lifecycle" else "preparednessId" if kind == "operational_preparedness" else "runId"
     fields = ("jobId", identity_field) if kind in {"forecast_outcome", "degradation_evidence", "model_lifecycle", "operational_preparedness"} else ("jobId", "workspaceId", identity_field)
     for field in fields:
         uuid.UUID(str(value[field]))
@@ -226,6 +228,7 @@ def _completion(job: dict[str, Any]) -> dict[str, Any]:
         "assessmentId": "committedAssessmentId", "outcomeId": "committedOutcomeId",
         "evidenceId": "committedEvidenceId", "lifecycleDecisionId": "committedLifecycleDecisionId",
         "preparednessId": "committedPreparednessId", "runId": "committedRunId",
+        "engineAssessmentId": "committedEngineAssessmentId",
     }[identity_field]
     finished = now()
     return {"status": "completed", "progress": "completed", "updatedAt": finished,
@@ -310,8 +313,8 @@ def recover_stale_jobs(root: Path) -> None:
                 continue
             terminate_abandoned_pid(int(job.get("processId") or -1))
             kind = job.get("jobKind", "quick_forecast")
-            identity = job["assessmentId"] if kind == "dataset_assessment" else job["outcomeId"] if kind == "forecast_outcome" else job["evidenceId"] if kind == "degradation_evidence" else job["lifecycleDecisionId"] if kind=="model_lifecycle" else job["preparednessId"] if kind=="operational_preparedness" else job["runId"]
-            staging = root / ("assessment-staging" if kind == "dataset_assessment" else "outcome-staging" if kind == "forecast_outcome" else "degradation-staging" if kind == "degradation_evidence" else "lifecycle-staging" if kind=="model_lifecycle" else "operational-preparedness-staging" if kind=="operational_preparedness" else "staging") / identity
+            identity = job["engineAssessmentId"] if kind == "engine_assessment" else job["assessmentId"] if kind == "dataset_assessment" else job["outcomeId"] if kind == "forecast_outcome" else job["evidenceId"] if kind == "degradation_evidence" else job["lifecycleDecisionId"] if kind=="model_lifecycle" else job["preparednessId"] if kind=="operational_preparedness" else job["runId"]
+            staging = root / ("engine-assessment-staging" if kind == "engine_assessment" else "assessment-staging" if kind == "dataset_assessment" else "outcome-staging" if kind == "forecast_outcome" else "degradation-staging" if kind == "degradation_evidence" else "lifecycle-staging" if kind=="model_lifecycle" else "operational-preparedness-staging" if kind=="operational_preparedness" else "staging") / identity
             if staging.exists():
                 quarantine = staging.with_name(f"{identity}.failed-{int(time.time())}")
                 os.replace(staging, quarantine)
@@ -342,8 +345,8 @@ def execute_claimed(root: Path, job_path: Path, worker_id: str) -> None:
     job = load_job(job_path)
     kind = job.get("jobKind", "quick_forecast")
     workspace = None if kind in {"approved_forecast", "forecast_outcome", "degradation_evidence", "model_lifecycle", "operational_preparedness"} else require_within(root, root / "workspaces" / job["workspaceId"], "workspace")
-    identity = job["assessmentId"] if kind == "dataset_assessment" else job["outcomeId"] if kind == "forecast_outcome" else job["evidenceId"] if kind == "degradation_evidence" else job["lifecycleDecisionId"] if kind == "model_lifecycle" else job["preparednessId"] if kind == "operational_preparedness" else job["runId"]
-    staging_collection = "assessment-staging" if kind == "dataset_assessment" else "outcome-staging" if kind == "forecast_outcome" else "degradation-staging" if kind == "degradation_evidence" else "lifecycle-staging" if kind == "model_lifecycle" else "operational-preparedness-staging" if kind == "operational_preparedness" else "staging"
+    identity = job["engineAssessmentId"] if kind == "engine_assessment" else job["assessmentId"] if kind == "dataset_assessment" else job["outcomeId"] if kind == "forecast_outcome" else job["evidenceId"] if kind == "degradation_evidence" else job["lifecycleDecisionId"] if kind == "model_lifecycle" else job["preparednessId"] if kind == "operational_preparedness" else job["runId"]
+    staging_collection = "engine-assessment-staging" if kind == "engine_assessment" else "assessment-staging" if kind == "dataset_assessment" else "outcome-staging" if kind == "forecast_outcome" else "degradation-staging" if kind == "degradation_evidence" else "lifecycle-staging" if kind == "model_lifecycle" else "operational-preparedness-staging" if kind == "operational_preparedness" else "staging"
     staging = require_within(root, root / staging_collection / identity, "staging")
     committed, _ = _committed_root(root, job)
     if committed.is_dir():
@@ -364,10 +367,10 @@ def execute_claimed(root: Path, job_path: Path, worker_id: str) -> None:
     (staging / "logs").mkdir(parents=True, exist_ok=False)
     stdout_path, stderr_path = staging / "logs" / "stdout.log", staging / "logs" / "stderr.log"
     started = now()
-    initial_progress = "preparing_assessment" if kind == "dataset_assessment" else "preparing_approved_forecast" if kind == "approved_forecast" else "validating_forecast_commit" if kind == "forecast_outcome" else "verifying_monitoring_snapshot" if kind == "degradation_evidence" else "verifying_lifecycle_sources" if kind == "model_lifecycle" else "verifying_preparedness_authorities" if kind == "operational_preparedness" else "preparing_isolated_run"
+    initial_progress = "preparing_engine_assessment" if kind == "engine_assessment" else "preparing_assessment" if kind == "dataset_assessment" else "preparing_approved_forecast" if kind == "approved_forecast" else "validating_forecast_commit" if kind == "forecast_outcome" else "verifying_monitoring_snapshot" if kind == "degradation_evidence" else "verifying_lifecycle_sources" if kind == "model_lifecycle" else "verifying_preparedness_authorities" if kind == "operational_preparedness" else "preparing_isolated_run"
     job = update_job(job_path, job, status="running", progress=initial_progress, claimedAt=started,
         startedAt=started, heartbeatAt=started, workerId=worker_id, processId=None)
-    script = "runtime_assessment.py" if kind == "dataset_assessment" else "runtime_approved_forecast.py" if kind == "approved_forecast" else "runtime_forecast_outcome.py" if kind == "forecast_outcome" else "runtime_model_degradation_evidence.py" if kind == "degradation_evidence" else "runtime_model_lifecycle.py" if kind == "model_lifecycle" else "runtime_operational_preparedness.py" if kind == "operational_preparedness" else "runtime_quick_forecast.py"
+    script = "runtime_engine_assessment.py" if kind == "engine_assessment" else "runtime_assessment.py" if kind == "dataset_assessment" else "runtime_approved_forecast.py" if kind == "approved_forecast" else "runtime_forecast_outcome.py" if kind == "forecast_outcome" else "runtime_model_degradation_evidence.py" if kind == "degradation_evidence" else "runtime_model_lifecycle.py" if kind == "model_lifecycle" else "runtime_operational_preparedness.py" if kind == "operational_preparedness" else "runtime_quick_forecast.py"
     command = [sys.executable, str(ROOT / "analytics" / script), "--runtime-root", str(root), "--job-record", str(job_path)]
     if kind == "approved_forecast": command.extend(["--assessment", str(root / "assessments" / job["assessmentId"])])
     elif kind not in {"forecast_outcome", "degradation_evidence", "model_lifecycle", "operational_preparedness"}: command.extend(["--workspace", str(workspace)])
@@ -403,24 +406,24 @@ def execute_claimed(root: Path, job_path: Path, worker_id: str) -> None:
         stderr_path.write_bytes(stderr_bytes[-1_000_000:])
     if timed_out:
         finalize_job(job_path, root / "jobs" / "failed" / job_path.name, job, status="timed_out", progress="timed_out", completedAt=now(), processId=None,
-            error={"code": "assessment_timeout" if kind == "dataset_assessment" else "approved_forecast_timeout" if kind == "approved_forecast" else "forecast_outcome_timeout" if kind == "forecast_outcome" else "degradation_evidence_timeout" if kind == "degradation_evidence" else "model_lifecycle_timeout" if kind == "model_lifecycle" else "quick_forecast_timeout",
-                "message": "The dataset assessment exceeded its execution limit." if kind == "dataset_assessment" else "The approved forecast exceeded its execution limit." if kind == "approved_forecast" else "Forecast outcome evaluation exceeded its execution limit." if kind == "forecast_outcome" else "Model-degradation evidence generation exceeded its execution limit." if kind == "degradation_evidence" else "The model lifecycle action exceeded its execution limit." if kind == "model_lifecycle" else "The Quick Forecast exceeded its execution limit.", "retryable": kind not in {"approved_forecast","degradation_evidence","model_lifecycle"}})
+            error={"code": "engine_assessment_timeout" if kind == "engine_assessment" else "assessment_timeout" if kind == "dataset_assessment" else "approved_forecast_timeout" if kind == "approved_forecast" else "forecast_outcome_timeout" if kind == "forecast_outcome" else "degradation_evidence_timeout" if kind == "degradation_evidence" else "model_lifecycle_timeout" if kind == "model_lifecycle" else "quick_forecast_timeout",
+                "message": "The engine assessment exceeded its execution limit." if kind == "engine_assessment" else "The dataset assessment exceeded its execution limit." if kind == "dataset_assessment" else "The approved forecast exceeded its execution limit." if kind == "approved_forecast" else "Forecast outcome evaluation exceeded its execution limit." if kind == "forecast_outcome" else "Model-degradation evidence generation exceeded its execution limit." if kind == "degradation_evidence" else "The model lifecycle action exceeded its execution limit." if kind == "model_lifecycle" else "The Quick Forecast exceeded its execution limit.", "retryable": kind not in {"approved_forecast","degradation_evidence","model_lifecycle"}})
         return
     if process.returncode != 0:
         marker = stderr_bytes.decode("utf-8", errors="ignore").strip().split("outcome_failure:")[-1].splitlines()[0].split(":") if kind == "forecast_outcome" and b"outcome_failure:" in stderr_bytes else []
         outcome_code = marker[0] if marker else "forecast_outcome_failed"; outcome_retryable = bool(marker and len(marker)>1 and marker[1]=="1")
         finalize_job(job_path, root / "jobs" / "failed" / job_path.name, job, status="failed", progress="execution_failed", completedAt=now(), processId=None,
-            error={"code": "assessment_failed" if kind == "dataset_assessment" else "approved_forecast_failed" if kind == "approved_forecast" else outcome_code if kind == "forecast_outcome" else "degradation_evidence_failed" if kind == "degradation_evidence" else "model_lifecycle_failed" if kind == "model_lifecycle" else "quick_forecast_failed",
-                "message": "The isolated dataset assessment did not complete." if kind == "dataset_assessment" else "The approved forecast did not complete." if kind == "approved_forecast" else "Forecast outcome evaluation did not complete." if kind == "forecast_outcome" else "Model-degradation evidence generation did not complete." if kind == "degradation_evidence" else "The model lifecycle action did not complete." if kind == "model_lifecycle" else "The isolated Quick Forecast did not complete.", "retryable": outcome_retryable if kind == "forecast_outcome" else kind not in {"approved_forecast","degradation_evidence","model_lifecycle"}})
+            error={"code": "engine_assessment_failed" if kind == "engine_assessment" else "assessment_failed" if kind == "dataset_assessment" else "approved_forecast_failed" if kind == "approved_forecast" else outcome_code if kind == "forecast_outcome" else "degradation_evidence_failed" if kind == "degradation_evidence" else "model_lifecycle_failed" if kind == "model_lifecycle" else "quick_forecast_failed",
+                "message": "The engine assessment did not complete." if kind == "engine_assessment" else "The isolated dataset assessment did not complete." if kind == "dataset_assessment" else "The approved forecast did not complete." if kind == "approved_forecast" else "Forecast outcome evaluation did not complete." if kind == "forecast_outcome" else "Model-degradation evidence generation did not complete." if kind == "degradation_evidence" else "The model lifecycle action did not complete." if kind == "model_lifecycle" else "The isolated Quick Forecast did not complete.", "retryable": outcome_retryable if kind == "forecast_outcome" else kind not in {"approved_forecast","degradation_evidence","model_lifecycle"}})
         return
     try:
         verify_committed_job_authority(root, job)
     except Exception:
         finalize_job(job_path, root / "jobs" / "failed" / job_path.name, job, status="failed", progress="commit_failed", completedAt=now(), processId=None,
-            error={"code": "assessment_commit_missing" if kind == "dataset_assessment" else "forecast_outcome_commit_missing" if kind == "forecast_outcome" else "degradation_evidence_commit_missing" if kind == "degradation_evidence" else "model_lifecycle_commit_missing" if kind == "model_lifecycle" else "runtime_commit_missing",
+            error={"code": "engine_assessment_commit_missing" if kind == "engine_assessment" else "assessment_commit_missing" if kind == "dataset_assessment" else "forecast_outcome_commit_missing" if kind == "forecast_outcome" else "degradation_evidence_commit_missing" if kind == "degradation_evidence" else "model_lifecycle_commit_missing" if kind == "model_lifecycle" else "runtime_commit_missing",
                 "message": "The process exited without a valid immutable commit.", "retryable": kind != "model_lifecycle"})
         return
-    completion = {"committedAssessmentId": job["assessmentId"]} if kind == "dataset_assessment" else {"committedOutcomeId": job["outcomeId"]} if kind == "forecast_outcome" else {"committedEvidenceId": job["evidenceId"]} if kind == "degradation_evidence" else {"committedLifecycleDecisionId":job["lifecycleDecisionId"]} if kind=="model_lifecycle" else {"committedPreparednessId":job["preparednessId"]} if kind=="operational_preparedness" else {"committedRunId": job["runId"]}
+    completion = {"committedEngineAssessmentId": job["engineAssessmentId"]} if kind == "engine_assessment" else {"committedAssessmentId": job["assessmentId"]} if kind == "dataset_assessment" else {"committedOutcomeId": job["outcomeId"]} if kind == "forecast_outcome" else {"committedEvidenceId": job["evidenceId"]} if kind == "degradation_evidence" else {"committedLifecycleDecisionId":job["lifecycleDecisionId"]} if kind=="model_lifecycle" else {"committedPreparednessId":job["preparednessId"]} if kind=="operational_preparedness" else {"committedRunId": job["runId"]}
     finalize_job(job_path, root / "jobs" / "completed" / job_path.name, job, status="completed", progress="completed", completedAt=now(), heartbeatAt=now(),
         processId=None, error=None, **completion)
     dispatch_downstream(root, job)
