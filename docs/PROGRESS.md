@@ -57,6 +57,15 @@ All five audit items are fixed with new governed versions; v1 documents and the 
 Proof: `analytics/engine/equivalence.py` (v1 vs v2 identical incl. AutoML on real Dhaka and OpenDengue), `tests/test_engine_declared_settings.py`, `tests/test_engine_no_hardcoding.py` (incl. transfer test), `tests/test_runtime_engine_validate.py`, `tests/runtime_engine_validate_route.test.mjs`.
 Significance note for reporting: proposed variant vs the three baselines (own Holm family) p <= 0.023; across all 21 variants only the moving average is significantly worse.
 
+## Preparedness scenario (2026-11-27)
+
+- Owner-approved scope `docs/PREPAREDNESS_SCENARIO_SCOPE.md`; policy `config/engine/preparedness_policy_pp1.json` (schema-governed, manifest-pinned); computation `lib/runtime/preparedness-scenario.ts`; page `/preparedness`.
+- Little's law on the latest approved forecast: occupied beds = weekly admissions / 7 x length of stay (3/5/7 days; DMCH mean 4.9 days, PLoS NTD 2022; severe 6.45 days). City share 0.657 (**unverified assumption**: find the DGHS 2023 year-end release, about 109,743 Dhaka-city admissions, to cite it) and government share 0.74 (TBS, 5 Aug 2026).
+- Reported dengue beds: Mugda 300, DNCC 500; DGHS designations 2021/2023; other dengue beds synthetic at 10% of official beds, labelled. No directives, rankings or supply figures.
+- Data finding: the owner's weekly series is **Dhaka Division including Dhaka city** (matches the Kaggle DGHS division data; 8 divisions sum to national totals). Owner confirmed. The Dhaka South file is legacy and partly approximated.
+- Owner CSVs `dengue_cases (1).csv` + `climate_data (1).csv` pass the contract-driven upload check (249 weeks, 134 test weeks).
+- Next: local run through the Forecasting page with those CSVs; then new GitHub repo (confirm, secrets scan, DGHS redistribution check), profile, paper.
+
 ## Known open items
 
 - **W5**: community tests depend on the untracked `runtime/` folder.
