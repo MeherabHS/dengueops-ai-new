@@ -79,7 +79,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
     if (!items) return <p className="text-sm text-secondary">Loading assessments…</p>;
     if (items.length === 0) return <p className="rounded-md border border-border bg-surface p-5 text-sm text-secondary">No assessment yet. Start one from Forecasting after uploading data.</p>;
     return (
-      <div className="overflow-x-auto rounded-md border border-border bg-surface">
+      <div className="card overflow-x-auto">
         <table className="min-w-full text-sm">
           <caption className="sr-only">Model assessments</caption>
           <thead className="border-b border-border text-left text-xs text-secondary">

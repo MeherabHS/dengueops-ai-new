@@ -25,7 +25,7 @@ export default function EngineForecastList() {
   if (!items) return <p className="text-sm text-secondary">Loading approved forecasts…</p>;
   if (!items.length) return <p className="rounded-md border border-border bg-surface p-5 text-sm text-secondary">No forecast has been approved yet. Approve a model on an assessment to issue one.</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface">
+    <div className="card overflow-x-auto">
       <table className="min-w-full text-sm">
         <caption className="sr-only">Approved forecasts</caption>
         <thead className="border-b border-border text-left text-xs text-secondary">

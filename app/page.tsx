@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BarChart3, CheckCircle2, ClipboardCheck, LineChart, ShieldCheck, Upload } from "lucide-react";
 import { PROJECT_TITLE } from "@/lib/constants";
@@ -25,7 +26,10 @@ export default function HomePage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-16 px-4 py-14 sm:px-6 lg:px-8">
       <section className="grid gap-6">
-        <p className="text-sm font-medium text-accent">Dengue forecasting · Dhaka Division</p>
+        <div className="flex items-center gap-4">
+          <Image src="/logo-mark-192.png" alt="DengueOps AI logo" width={72} height={72} priority className="h-[72px] w-[72px] drop-shadow-sm" />
+          <p className="text-sm font-medium text-accent">Dengue forecasting · Dhaka Division</p>
+        </div>
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-primary sm:text-5xl">
           See next fortnight&apos;s dengue hospitalizations before they arrive.
         </h1>
