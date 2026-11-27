@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dengueops/engine/search_policy/1.0",
+  "title": "DengueOps governed AutoML search policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["search_schema_version", "search_policy_id", "search_policy_version", "description", "registry_version",
+               "strategy", "seed", "trials_per_family", "nested", "selection_metric", "phase_threshold_quantile",
+               "permutation_importance", "complexity_classes", "search_spaces", "adoption", "search_policy_sha256"],
+  "properties": {
+    "search_schema_version": {"const": "1.0"},
+    "search_policy_id": {"const": "dengueops_engine_search"},
+    "search_policy_version": {"type": "string", "pattern": "^a[0-9]+$"},
+    "description": {"type": "string", "minLength": 1},
+    "registry_version": {"type": "string", "pattern": "^e[0-9]+$"},
+    "strategy": {"const": "seeded_random_search_with_default_first"},
+    "seed": {"type": "integer", "minimum": 0},
+    "trials_per_family": {"type": "integer", "minimum": 2, "maximum": 200},
+    "nested": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outer_blocks", "inner_window_folds", "inner_step"],
+      "properties": {
+        "outer_blocks": {"type": "integer", "minimum": 1, "maximum": 52},
+        "inner_window_folds": {"type": "integer", "minimum": 4},
+        "inner_step": {"type": "integer", "minimum": 1}
+      }
+    },
+    "selection_metric": {"const": "mean_absolute_error"},
+    "phase_threshold_quantile": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "permutation_importance": {
+      "type": "object", "additionalProperties": false, "required": ["repeats"],
+      "properties": {"repeats": {"type": "integer", "minimum": 1, "maximum": 100}}
+    },
+    "complexity_classes": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "search_spaces": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object", "additionalProperties": false, "required": ["distribution"],
+          "properties": {
+            "distribution": {"enum": ["log_uniform", "uniform", "int_uniform", "choice"]},
+            "low": {"type": "number"}, "high": {"type": "number"},
+            "values": {"type": "array", "minItems": 1}
+          }
+        }
+      }
+    },
+    "adoption": {"const": "proposal_only_requires_human_decision"},
+    "search_policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

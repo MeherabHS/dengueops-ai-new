@@ -441,6 +441,8 @@ export interface EngineAssessmentJobRecord extends RuntimeJobBase {
   contractSha256: string;
   registryVersion: string;
   registrySha256: string;
+  searchPolicyVersion: string;
+  searchPolicySha256: string;
   committedEngineAssessmentId: string | null;
 }
 

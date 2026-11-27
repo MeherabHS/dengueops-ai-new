@@ -388,6 +388,19 @@
     "current_registry": "e1",
     "runtime_contracts": [
       "dhaka_division_dghs_weekly"
-    ]
+    ],
+    "search_policy_schema": {
+      "file": "config/engine/search_policy.schema.json",
+      "document_sha256": "dcd392ccb28fdd8d4c9d8c7a85ff3f051e6ce19dfc97436d9b0678832d27695d"
+    },
+    "search_policies": {
+      "a1": {
+        "file": "config/engine/search_policy_a1.json",
+        "search_policy_sha256": "18960cc083324d7ee8aade9aecdf0c3beb20f328cf4a8a9a0af19ce54c2d681d",
+        "document_sha256": "98c02c241ffc225bab28685160dcdc363a893383d250bcaa0310f5d9ca65a516",
+        "registry_version": "e1"
+      }
+    },
+    "current_search_policy": "a1"
   }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import AutomlProposalSection, { type AutomlSummary } from "./AutomlProposalSection";
 
 type Metrics = { meanAbsoluteError: number; rootMeanSquaredError: number; weightedIntervalScore: number | null; coverage50: number | null; coverage90: number | null; foldCount: number };
 type Candidate = { modelId: string; role: string; targetTreatment: string; status: string; rank?: number; metrics: Metrics | null; failureReasons: Record<string, number>; beatsEveryBaseline?: boolean; negativeRawPredictionCount?: number };
@@ -26,6 +27,7 @@ const TREATMENT: Record<string, string> = { observed_value: "Observed value", co
 
 export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAssessmentId: string | null }) {
   const [evidence, setEvidence] = useState<Evidence | null>(null);
+  const [automl, setAutoml] = useState<AutomlSummary | null>(null);
   const [items, setItems] = useState<ListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +39,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
         const body = await response.json();
         if (!active) return;
         if (!response.ok || !body.ok) { setError(body?.error?.message ?? "Engine evidence is unavailable."); return; }
-        if (engineAssessmentId) setEvidence(body.evidence as Evidence); else setItems(body.items as ListItem[]);
+        if (engineAssessmentId) { setEvidence(body.evidence as Evidence); setAutoml((body.automl ?? null) as AutomlSummary | null); } else setItems(body.items as ListItem[]);
       })
       .catch(() => active && setError("Engine evidence is unavailable."));
     return () => { active = false; };
@@ -122,6 +124,7 @@ export default function EngineAssessmentPanel({ engineAssessmentId }: { engineAs
         <p className="mt-2">Expanding-window rolling origins with a label embargo; empirical intervals use only errors from earlier folds whose targets were already observed. Weighted interval score per Bracher et al. (2021). Diebold–Mariano tests on absolute error with the Harvey–Leybourne–Newbold correction, Holm-adjusted at level {evidence.significance.level}. {evidence.significance.summaryNote}</p>
         <p className="mt-2 font-mono break-all">Evidence SHA-256: {evidence.evidenceSha256}</p>
       </details>
+      {automl ? <AutomlProposalSection automl={automl} /> : null}
     </div>
   );
 }

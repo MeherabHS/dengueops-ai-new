@@ -21,6 +21,8 @@ interface EngineManifest {
   registries: Record<string, { file: string; registry_sha256: string; document_sha256: string }>;
   current_registry: string;
   runtime_contracts: string[];
+  search_policies: Record<string, { file: string; search_policy_sha256: string; document_sha256: string; registry_version: string }>;
+  current_search_policy: string;
 }
 
 const invalidAuthority = () => new RuntimePublicError("engine_authority_invalid", "configuration", "The engine contract or registry failed verification.", 409);
@@ -34,12 +36,17 @@ async function engineAuthority(repositoryRoot: string, contractId: string) {
   }
   const contract = engine.contracts[contractId];
   const registry = engine.registries[engine.current_registry];
-  const [contractBytes, registryBytes] = await Promise.all([
+  const search = Object.hasOwn(engine.search_policies ?? {}, engine.current_search_policy) ? engine.search_policies[engine.current_search_policy] : null;
+  if (!search || search.registry_version !== engine.current_registry) throw invalidAuthority();
+  const [contractBytes, registryBytes, searchBytes] = await Promise.all([
     readFile(assertContained(repositoryRoot, path.join(repositoryRoot, contract.file))),
     readFile(assertContained(repositoryRoot, path.join(repositoryRoot, registry.file))),
+    readFile(assertContained(repositoryRoot, path.join(repositoryRoot, search.file))),
   ]);
-  if (normalizedSha(contractBytes) !== contract.document_sha256 || normalizedSha(registryBytes) !== registry.document_sha256) throw invalidAuthority();
-  return { contractSha256: contract.contract_sha256, registryVersion: engine.current_registry, registrySha256: registry.registry_sha256 };
+  if (normalizedSha(contractBytes) !== contract.document_sha256 || normalizedSha(registryBytes) !== registry.document_sha256
+    || normalizedSha(searchBytes) !== search.document_sha256) throw invalidAuthority();
+  return { contractSha256: contract.contract_sha256, registryVersion: engine.current_registry, registrySha256: registry.registry_sha256,
+    searchPolicyVersion: engine.current_search_policy, searchPolicySha256: search.search_policy_sha256 };
 }
 
 export interface StartEngineAssessmentBody { workspaceId: string; validationRecordSha256: string; contractId: string }
@@ -85,6 +92,7 @@ export async function startEngineAssessment(config: RuntimeConfig, body: StartEn
     datasetId: String(metadata.datasetId ?? ""), deploymentId: metadata.deploymentId, workflowMode: "engine_assessment",
     validationRecordSha256: body.validationRecordSha256, contractId: body.contractId, contractSha256: authority.contractSha256,
     registryVersion: authority.registryVersion, registrySha256: authority.registrySha256,
+    searchPolicyVersion: authority.searchPolicyVersion, searchPolicySha256: authority.searchPolicySha256,
     status: "queued", progress: "queued", createdAt: now, claimedAt: null, startedAt: null, updatedAt: now, completedAt: null,
     heartbeatAt: null, workerId: null, processId: null, timeoutSeconds: config.assessmentTimeoutSeconds, retryCount: 0,
     error: null, committedEngineAssessmentId: null,
@@ -122,21 +130,26 @@ function engineRoot(runtimeRoot: string): string {
 export async function readEngineAssessment(runtimeRoot: string, engineAssessmentId: string) {
   if (!UUID.test(engineAssessmentId)) throw new RuntimePublicError("invalid_engine_assessment_id", "validation", "The engine assessment identifier is invalid.", 400);
   const directory = assertContained(engineRoot(runtimeRoot), path.join(engineRoot(runtimeRoot), engineAssessmentId));
-  let commit: Json; let evidenceBytes: Buffer;
+  let commit: Json; let evidenceBytes: Buffer; let automlBytes: Buffer;
   try {
     commit = JSON.parse(await readFile(path.join(directory, "metadata", "commit.json"), "utf8")) as Json;
     evidenceBytes = await readFile(path.join(directory, "artifacts", "evidence.json"));
+    automlBytes = await readFile(path.join(directory, "artifacts", "automl.json"));
   } catch {
     throw new RuntimePublicError("engine_assessment_not_found", "validation", "The engine assessment was not found.", 404);
   }
   const hashes = commit.artifactHashes as Record<string, string> | undefined;
   const evidence = JSON.parse(evidenceBytes.toString("utf8")) as Json;
+  const automl = JSON.parse(automlBytes.toString("utf8")) as Json;
+  if (hashes?.["automl.json"] !== sha256(automlBytes) || (commit.automlEvidenceSha256 ?? null) !== (automl.evidenceSha256 ?? null)) {
+    throw new RuntimePublicError("engine_assessment_integrity_failed", "storage", "The engine assessment failed integrity verification.", 409);
+  }
   if (commit.schemaVersion !== "engine-assessment-commit-1.0" || commit.status !== "committed"
     || commit.engineAssessmentId !== engineAssessmentId || hashes?.["evidence.json"] !== sha256(evidenceBytes)
     || commit.evidenceSha256 !== evidence.evidenceSha256 || commit.adoption !== "proposal_only_requires_human_decision") {
     throw new RuntimePublicError("engine_assessment_integrity_failed", "storage", "The engine assessment failed integrity verification.", 409);
   }
-  return { commit, evidence: summarizeEvidence(evidence) };
+  return { commit, evidence: summarizeEvidence(evidence), automl: summarizeAutoml(automl) };
 }
 
 function summarizeEvidence(evidence: Json) {
@@ -149,6 +162,22 @@ function summarizeEvidence(evidence: Json) {
     evidenceSha256: evidence.evidenceSha256, contract: evidence.contract, registry: evidence.registry, dataset: evidence.dataset,
     foldPlan: { ...(evidence.foldPlan as Json), actuals: undefined }, environment: evidence.environment,
     candidates, ranking: evidence.ranking, significance: evidence.significance, recommendation: evidence.recommendation,
+  };
+}
+
+function summarizeAutoml(automl: Json) {
+  if (automl.status === "skipped") return { status: "skipped", reason: automl.reason, searchPolicy: automl.searchPolicy };
+  const variants = (automl.variants as Json[]).map((variant) => {
+    const rest = { ...variant };
+    delete rest.predictions;
+    return rest;
+  });
+  const plan = { ...(automl.nestedPlan as Json) };
+  delete plan.actuals;
+  return {
+    status: "complete", evidenceSha256: automl.evidenceSha256, searchPolicy: automl.searchPolicy, nestedPlan: plan,
+    families: automl.families, variants, ranking: automl.ranking, significance: automl.significance,
+    tuningEffect: automl.tuningEffect, evidenceCard: automl.evidenceCard, proposal: automl.proposal,
   };
 }
 

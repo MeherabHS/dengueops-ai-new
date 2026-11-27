@@ -96,3 +96,15 @@ def test_engine_documents_match_the_manifest():
         assert document["registry_version"] == version and document["registry_sha256"] == entry["registry_sha256"]
         assert _normalized(ROOT / entry["file"]) == entry["document_sha256"]
     assert set(engine["runtime_contracts"]) <= set(engine["contracts"])
+
+
+def test_engine_search_policies_match_the_manifest():
+    engine = pm.load_policy_manifest()["engine"]
+    assert _normalized(ROOT / engine["search_policy_schema"]["file"]) == engine["search_policy_schema"]["document_sha256"]
+    assert engine["current_search_policy"] in engine["search_policies"]
+    for version, entry in engine["search_policies"].items():
+        document = json.loads((ROOT / entry["file"]).read_text(encoding="utf-8"))
+        assert document["search_policy_version"] == version
+        assert document["search_policy_sha256"] == entry["search_policy_sha256"]
+        assert document["registry_version"] == entry["registry_version"] in engine["registries"]
+        assert _normalized(ROOT / entry["file"]) == entry["document_sha256"]

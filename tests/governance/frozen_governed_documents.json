@@ -181,6 +181,14 @@
     {
       "path": "config/engine/candidate_registry_e1.json",
       "sha256": "764c803529a523fb632ea3dd8e48524cc1a42ebcab74a461a55939b26cb2eabb"
+    },
+    {
+      "path": "config/engine/search_policy.schema.json",
+      "sha256": "dcd392ccb28fdd8d4c9d8c7a85ff3f051e6ce19dfc97436d9b0678832d27695d"
+    },
+    {
+      "path": "config/engine/search_policy_a1.json",
+      "sha256": "98c02c241ffc225bab28685160dcdc363a893383d250bcaa0310f5d9ca65a516"
     }
   ],
   "hashing": "SHA-256 of file bytes with CRLF normalized to LF (git storage form)."

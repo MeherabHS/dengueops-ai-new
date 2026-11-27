@@ -16,11 +16,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from policy_manifest import engine_contract_entry, engine_registry_entry, load_policy_manifest
+from policy_manifest import engine_contract_entry, engine_registry_entry, engine_search_policy_entry, load_policy_manifest
 from runtime_commit import atomic_json, patch_running_job
 from runtime_context import ROOT, require_absolute_directory, require_within
 
 from engine.assess import assess
+from engine.automl import load_search_policy, nested_plan, run_automl
+from engine.features import fold_plan
 from engine.candidates import load_registry
 from engine.contract import load_contract, load_dataset
 
@@ -59,18 +61,23 @@ def verify_inputs(job: dict[str, Any], workspace: Path) -> tuple[Path, Path]:
     return dengue, climate
 
 
-def verify_authority(job: dict[str, Any]) -> tuple[Path, Path]:
+def verify_authority(job: dict[str, Any]) -> tuple[Path, Path, Path]:
     contract_entry = engine_contract_entry(job["contractId"])
     if job["contractId"] not in load_policy_manifest()["engine"]["runtime_contracts"]:
         raise ValueError("The dataset contract is not enabled for runtime uploads.")
     registry_entry = engine_registry_entry(job["registryVersion"])
+    search_entry = engine_search_policy_entry(job["searchPolicyVersion"])
     contract_path, registry_path = ROOT / contract_entry["file"], ROOT / registry_entry["file"]
-    if (_normalized_sha(contract_path) != contract_entry["document_sha256"]
+    search_path = ROOT / search_entry["file"]
+    if (_normalized_sha(search_path) != search_entry["document_sha256"]
+            or search_entry["search_policy_sha256"] != job["searchPolicySha256"]
+            or search_entry["registry_version"] != job["registryVersion"]
+            or _normalized_sha(contract_path) != contract_entry["document_sha256"]
             or contract_entry["contract_sha256"] != job["contractSha256"]
             or _normalized_sha(registry_path) != registry_entry["document_sha256"]
             or registry_entry["registry_sha256"] != job["registrySha256"]):
         raise ValueError("The engine contract or registry identity failed verification.")
-    return contract_path, registry_path
+    return contract_path, registry_path, search_path
 
 
 def execute(args: argparse.Namespace) -> dict[str, Any]:
@@ -93,19 +100,30 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
 
     progress("verifying_engine_inputs")
     dengue, climate = verify_inputs(job, workspace)
-    contract_path, registry_path = verify_authority(job)
+    contract_path, registry_path, search_path = verify_authority(job)
     contract = load_contract(contract_path)
     registry, candidates = load_registry(registry_path)
+    search_policy = load_search_policy(search_path, registry, candidates)
     frame = load_dataset(contract, {"dengue": dengue, "climate": climate})
 
     progress("running_engine_candidates")
     evidence = assess(frame, contract, registry, candidates)
+
+    progress("running_governed_automl_search")
+    try:
+        nested_plan(fold_plan(frame, contract), search_policy["nested"])
+        automl = run_automl(frame, contract, registry, candidates, search_policy, workers=max(1, min(6, os.cpu_count() or 1)))
+    except ValueError as exc:
+        automl = {"evidenceSchemaVersion": "engine-automl-evidence-1.0", "status": "skipped", "reason": str(exc),
+                  "searchPolicy": {"version": search_policy["search_policy_version"], "sha256": search_policy["search_policy_sha256"]}}
 
     progress("committing_engine_evidence")
     artifacts = staging / "artifacts"
     artifacts.mkdir(parents=True, exist_ok=True)
     evidence_path = artifacts / "evidence.json"
     evidence_path.write_bytes((json.dumps(evidence, indent=1, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8"))
+    automl_path = artifacts / "automl.json"
+    automl_path.write_bytes((json.dumps(automl, indent=1, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8"))
     commit = {
         "schemaVersion": COMMIT_SCHEMA_VERSION,
         "engineAssessmentId": job["engineAssessmentId"],
@@ -118,7 +136,11 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         "registry": evidence["registry"],
         "evidenceSha256": evidence["evidenceSha256"],
         "technicalWinner": evidence["recommendation"].get("technicalWinner"),
-        "artifactHashes": {"evidence.json": _sha_file(evidence_path)},
+        "searchPolicy": {"version": search_policy["search_policy_version"], "sha256": search_policy["search_policy_sha256"]},
+        "automlStatus": automl.get("status", "complete"),
+        "automlEvidenceSha256": automl.get("evidenceSha256"),
+        "proposedVariant": automl.get("proposal", {}).get("proposedVariant"),
+        "artifactHashes": {"evidence.json": _sha_file(evidence_path), "automl.json": _sha_file(automl_path)},
         "adoption": "proposal_only_requires_human_decision",
         "committedAt": _now(),
     }
