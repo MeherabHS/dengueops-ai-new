@@ -5,6 +5,7 @@ import { CheckCircle2, Circle, Loader2, XCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DatasetUploadPanel from "./DatasetUploadPanel";
 import EngineAssessmentPanel from "@/components/validation/EngineAssessmentPanel";
+import { UploadedDataChart } from "@/components/validation/EngineCharts";
 import { validateRuntimeDatasets } from "@/lib/runtime/client";
 import type { RuntimeValidationResponseSuccess } from "@/lib/runtime/contracts";
 import type { LocalFilePreview } from "@/lib/forecast-workflow-types";
@@ -14,6 +15,7 @@ const CONTRACT = "dhaka_division_dghs_weekly";
 const RESUME_KEY = "dengueops-engine-workflow";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const STAGES = ["verifying_engine_inputs", "running_engine_candidates", "running_governed_automl_search", "committing_engine_evidence"];
 const PROGRESS: Record<string, string> = {
   queued: "Waiting for the analytics worker",
   preparing_engine_assessment: "Preparing",
@@ -49,6 +51,21 @@ export default function EngineWorkflow() {
   const [progress, setProgress] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [scoring, setScoring] = useState<string | null>(null);
+  const [series, setSeries] = useState<{ dates: string[]; cases: number[] }>({ dates: [], cases: [] });
+
+  // Read the uploaded weekly case series for the preview chart (the server check remains authoritative).
+  const readSeries = async (file: File) => {
+    try {
+      const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
+      const head = lines[0].split(",");
+      const di = head.indexOf("date_start"), ci = head.indexOf("cases");
+      if (di < 0 || ci < 0) return;
+      const rows = lines.slice(1).map((l) => l.split(",")).filter((r) => r[di] && r[ci] !== undefined && r[ci] !== "");
+      setSeries({ dates: rows.map((r) => r[di]), cases: rows.map((r) => Number(r[ci])) });
+    } catch {
+      setSeries({ dates: [], cases: [] });
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -72,6 +89,7 @@ export default function EngineWorkflow() {
       const response = await validateRuntimeDatasets({ dengueFile: files.dengue.file, climateFile: files.climate.file, deploymentId: DEPLOYMENT, workflowMode: "assess_dataset" });
       if (!response.ok) throw new Error(response.error.message);
       setValidation(response);
+      if (response.status === "ready") void readSeries(files.dengue.file);
     } catch (reason) {
       setFailure(reason instanceof Error ? reason.message : "The files could not be checked.");
     } finally {
@@ -183,6 +201,21 @@ export default function EngineWorkflow() {
                   <li key={`${issue.code}-${index}`} className={issue.severity === "error" ? "text-destructive" : "text-warning"}>{issue.severity === "error" ? "Error" : "Note"}: {issue.message}</li>
                 ))}
               </ul>
+            ) : null}
+            {validation.status === "ready" && series.dates.length ? <div className="mt-5 border-t border-border pt-4"><UploadedDataChart dates={series.dates} cases={series.cases} /></div> : null}
+            {progress ? (
+              <ol className="mt-5 grid gap-2 border-t border-border pt-4 text-sm" aria-live="polite">
+                {STAGES.map((stage) => {
+                  const index = STAGES.indexOf(progress), mine = STAGES.indexOf(stage);
+                  const state = index < 0 ? "todo" : mine < index ? "done" : mine === index ? "current" : "todo";
+                  return (
+                    <li key={stage} className="flex items-center gap-2">
+                      {state === "done" ? <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" /> : state === "current" ? <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" /> : <Circle className="h-4 w-4 text-muted" aria-hidden="true" />}
+                      <span className={state === "todo" ? "text-muted" : "text-primary"}>{PROGRESS[stage]}</span>
+                    </li>
+                  );
+                })}
+              </ol>
             ) : null}
             {validation.status === "ready" ? (
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">

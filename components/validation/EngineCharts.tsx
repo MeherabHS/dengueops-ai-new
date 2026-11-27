@@ -157,10 +157,38 @@ export function ForecastChart({ chart, forecast, weeks = 26, title = "Recent wee
             <Line type="monotone" dataKey="actual" name="Reported cases" stroke="var(--chart-observed)" strokeWidth={2.25} dot={false} connectNulls={false} isAnimationActive={false} />
             <Line type="monotone" dataKey="past" name="Model's past forecasts" stroke="var(--chart-forecast)" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="4 4" dot={false} animationDuration={500} />
             <Scatter dataKey="forecast" name="Forecast with 50% and 90% ranges" fill="var(--chart-forecast)" shape="circle" isAnimationActive={false}>
-              <ErrorBar dataKey="e90" width={10} strokeWidth={1.5} stroke="var(--chart-forecast)" direction="y" />
-              <ErrorBar dataKey="e50" width={0} strokeWidth={8} stroke="var(--chart-forecast)" strokeOpacity={0.45} direction="y" />
+              <ErrorBar dataKey="e90" width={10} strokeWidth={1.5} stroke="var(--chart-forecast)" direction="y" isAnimationActive={false} />
+              <ErrorBar dataKey="e50" width={0} strokeWidth={8} stroke="var(--chart-forecast)" strokeOpacity={0.45} direction="y" isAnimationActive={false} />
             </Scatter>
           </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    </figure>
+  );
+}
+
+/** The uploaded weekly series, shown while the data is checked and assessed. */
+export function UploadedDataChart({ dates, cases }: { dates: string[]; cases: number[] }) {
+  if (!dates.length) return null;
+  const data = dates.map((date, i) => ({ date, cases: cases[i] }));
+  let peak = 0;
+  cases.forEach((c, i) => { if (c > cases[peak]) peak = i; });
+  const description = `${dates.length} weeks from ${day(dates[0])} to ${day(dates[dates.length - 1])}. The highest week was ${day(dates[peak])} with ${fmt(cases[peak])} hospitalizations; the latest week had ${fmt(cases[cases.length - 1])}.`;
+  return (
+    <figure className="grid gap-3">
+      <figcaption>
+        <p className="font-semibold text-primary">Your uploaded data</p>
+        <p className="mt-1 text-sm text-secondary">{description}</p>
+      </figcaption>
+      <div className="h-56 w-full" role="img" aria-label={description}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+            <XAxis dataKey="date" tickFormatter={month} minTickGap={48} tick={axis} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={fmt} tick={axis} axisLine={false} tickLine={false} width={56} />
+            <Tooltip contentStyle={tooltipStyle} labelFormatter={(v) => `Week of ${day(String(v))}`} formatter={(v) => [fmt(Number(v)), "Hospitalizations"]} />
+            <Line type="monotone" dataKey="cases" stroke="var(--chart-observed)" strokeWidth={2} dot={false} isAnimationActive={false} />
+          </LineChart>
         </ResponsiveContainer>
       </div>
     </figure>

@@ -22,7 +22,7 @@ export default function PageTabs({ label, sections }: { label: string; sections:
   const current = sections.find((s) => s.id === active) ?? sections[0];
   return (
     <div className="grid gap-6">
-      <div className="sticky top-16 z-10 -mx-1 overflow-x-auto px-1 py-1">
+      <div className="sticky top-16 z-10 min-w-0 max-w-full overflow-x-auto py-1">
         <SegmentedControl label={label} idPrefix="page" options={sections.map((s) => ({ value: s.id, label: s.label }))} value={current.id} onChange={choose} />
       </div>
       <div key={current.id} role="tabpanel" id={`page-panel-${current.id}`} aria-labelledby={`page-tab-${current.id}`} className="panel-in min-w-0">

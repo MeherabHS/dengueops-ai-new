@@ -13,13 +13,21 @@ const fmtDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(
 
 /** The main message of the Overview: the latest approved real-data forecast, in one glance. */
 export default function LatestForecastHero() {
-  const [state, setState] = useState<{ status: "loading" | "none" | "hidden" } | { status: "ready"; forecast: EngineForecast; assessmentId: string; chart: ChartSeries | null }>({ status: "loading" });
+  const [state, setState] = useState<{ status: "loading" | "none" | "hidden" } | { status: "ready"; forecast: EngineForecast; assessmentId: string | null; chart: ChartSeries | null }>({ status: "loading" });
   useEffect(() => {
     let active = true;
     (async () => {
       try {
         const list = await fetch("/api/runtime/engine-forecasts", { cache: "no-store" });
-        if (list.status === 401 || list.status === 403) { if (active) setState({ status: "hidden" }); return; }
+        if (list.status === 401 || list.status === 403) {
+          const pub = await (await fetch("/api/public/latest-forecast", { cache: "no-store" })).json().catch(() => null);
+          if (!active) return;
+          if (!pub?.ok || !pub.forecast) { setState({ status: "hidden" }); return; }
+          const o = pub.forecast.outcome;
+          const forecast = { ...pub.forecast, monitoring: o ? [{ monitorId: "public", committedAt: "", outcome: o, revisions: { overlappingPeriods: 0, revisedPeriods: 0, maxAbsoluteRevision: 0 }, drift: { variables: [], interpretation: "" } }] : [] } as unknown as EngineForecast;
+          setState({ status: "ready", forecast, assessmentId: null, chart: pub.chart });
+          return;
+        }
         const body = await list.json();
         const latest: Item | undefined = body.ok ? body.items[0] : undefined;
         if (!latest) { if (active) setState({ status: "none" }); return; }
@@ -61,7 +69,9 @@ export default function LatestForecastHero() {
         <div className="grid gap-1 text-sm sm:text-right">
           <span className="text-secondary">Model</span>
           <span className="font-medium text-primary">{modelName(forecast.variantId)}</span>
-          <Link href={`/validation?engineAssessmentId=${assessmentId}`} className="mt-2 font-medium text-accent hover:underline">See the evidence</Link>
+          {assessmentId
+            ? <Link href={`/validation?engineAssessmentId=${assessmentId}`} className="mt-2 font-medium text-accent hover:underline">See the evidence</Link>
+            : <Link href="/methodology" className="mt-2 font-medium text-accent hover:underline">How forecasts are made</Link>}
         </div>
       </div>
       {chart ? <ForecastChart chart={chart} forecast={forecast} /> : null}
