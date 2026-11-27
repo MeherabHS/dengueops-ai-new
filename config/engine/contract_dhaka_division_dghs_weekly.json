@@ -1,0 +1,87 @@
+{
+  "contract_schema_version": "1.0",
+  "contract_id": "dhaka_division_dghs_weekly",
+  "contract_version": "dc-v1",
+  "description": "Weekly hospitalized dengue cases for Dhaka Division (DGHS), two weeks ahead, with weekly climate covariates.",
+  "input": {
+    "adapter": "dengueops_canonical",
+    "source": "Owner-supplied Dhaka Division weekly DGHS hospitalized-case compilation with NASA POWER weekly climate, in the DengueOps canonical upload format.",
+    "license": "Owner-supplied; redistribution not assessed."
+  },
+  "time": {
+    "frequency": "weekly",
+    "season_length": 52
+  },
+  "target": {
+    "column": "cases",
+    "kind": "count"
+  },
+  "geography": {
+    "level": "division",
+    "id": "BGD-DHAKA-DIVISION"
+  },
+  "horizon_periods": 2,
+  "features": {
+    "target_lags": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rolling_windows": [
+      8
+    ],
+    "target_feature_transform": "log1p",
+    "fourier_order": 2,
+    "covariates": [
+      {
+        "column": "rainfall_mm",
+        "lags": [
+          0,
+          4,
+          8
+        ]
+      },
+      {
+        "column": "avg_temp_c",
+        "lags": [
+          0,
+          4,
+          8
+        ]
+      },
+      {
+        "column": "humidity_pct",
+        "lags": [
+          0,
+          4
+        ]
+      }
+    ]
+  },
+  "baselines": {
+    "moving_average_window": 4
+  },
+  "folds": {
+    "minimum_training_periods": 104,
+    "step_periods": 1
+  },
+  "intervals": {
+    "method": "empirical_prior_fold_errors",
+    "minimum_prior_errors": 20,
+    "alphas": [
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ]
+  },
+  "contract_sha256": "564f421ac8dc37268eccbe12d86d5bdbdfbd03024292e346c8c70e2d7a3e7c55"
+}
