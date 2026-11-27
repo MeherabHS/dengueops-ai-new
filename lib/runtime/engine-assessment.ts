@@ -17,7 +17,7 @@ const sha256 = (value: Buffer | string) => createHash("sha256").update(value).di
 const normalizedSha = (value: Buffer) => sha256(value.toString("utf8").replace(/\r\n/g, "\n"));
 
 interface EngineManifest {
-  contracts: Record<string, { file: string; contract_sha256: string; document_sha256: string }>;
+  contracts: Record<string, { current_version: string; versions: Record<string, { file: string; contract_sha256: string; document_sha256: string }> }>;
   registries: Record<string, { file: string; registry_sha256: string; document_sha256: string }>;
   current_registry: string;
   runtime_contracts: string[];
@@ -30,11 +30,12 @@ const invalidAuthority = () => new RuntimePublicError("engine_authority_invalid"
 async function engineAuthority(repositoryRoot: string, contractId: string) {
   const manifest = await loadPolicyManifest(repositoryRoot) as unknown as { engine?: EngineManifest };
   const engine = manifest.engine;
-  if (!engine || !engine.runtime_contracts.includes(contractId) || !Object.hasOwn(engine.contracts, contractId)
+  const record = engine && Object.hasOwn(engine.contracts, contractId) ? engine.contracts[contractId] : null;
+  if (!engine || !record || !engine.runtime_contracts.includes(contractId) || !Object.hasOwn(record.versions ?? {}, record.current_version)
     || !Object.hasOwn(engine.registries, engine.current_registry)) {
     throw new RuntimePublicError("engine_contract_unavailable", "validation", "The dataset contract is not enabled for runtime engine assessments.", 400);
   }
-  const contract = engine.contracts[contractId];
+  const contract = record.versions[record.current_version];
   const registry = engine.registries[engine.current_registry];
   const search = Object.hasOwn(engine.search_policies ?? {}, engine.current_search_policy) ? engine.search_policies[engine.current_search_policy] : null;
   if (!search || search.registry_version !== engine.current_registry) throw invalidAuthority();

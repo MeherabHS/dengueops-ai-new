@@ -14,17 +14,14 @@ from typing import Any, Callable, Mapping
 
 import numpy as np
 import pandas as pd
-from jsonschema import Draft202012Validator
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import ExtraTreesRegressor, GradientBoostingRegressor, HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import ElasticNet, PoissonRegressor, Ridge
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import SplineTransformer, StandardScaler
 
-from .contract import ROOT, ContractError, DatasetContract, canonical_sha256
+from .contract import ContractError, DatasetContract, canonical_sha256, validate_document
 from .features import Fold
-
-REGISTRY_SCHEMA_PATH = ROOT / "config" / "engine" / "candidate_registry.schema.json"
 
 
 class CandidateFailure(RuntimeError):
@@ -46,10 +43,9 @@ class Candidate:
 
 def load_registry(path: Path) -> tuple[Mapping[str, Any], list[Candidate]]:
     document = json.loads(Path(path).read_text(encoding="utf-8"))
-    schema = json.loads(REGISTRY_SCHEMA_PATH.read_text(encoding="utf-8"))
-    errors = sorted(error.message for error in Draft202012Validator(schema).iter_errors(document))
-    if errors:
-        raise ContractError("Engine registry schema violation: " + "; ".join(errors))
+    if not isinstance(document, dict):
+        raise ContractError("The engine registry must be a JSON object.")
+    validate_document("registry", document, "registry_schema_version", "Engine registry")
     if canonical_sha256(document, "registry_sha256") != document["registry_sha256"]:
         raise ContractError("The engine registry hash does not match its content.")
     candidates = [Candidate(c["model_id"], c["role"], c["estimator"], c["target_treatment"], c["parameters"])
