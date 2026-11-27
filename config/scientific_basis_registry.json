@@ -1,5 +1,5 @@
 {
-  "registryVersion": "s-v3",
+  "registryVersion": "s-v4",
   "createdAt": "2026-11-28",
   "purpose": "Records the published scientific basis (or its absence) for every formula in config/formulas.json and every forecasting/evaluation method used by the engine. config/formulas.json is byte-pinned by governed policies and is not edited; this registry complements it.",
   "verificationNote": "Sources were identified by web search on 2026-11-27. 'web_summary_only' means the full text has not yet been read; such entries must be verified against the full text before being cited in a publication.",
@@ -230,10 +230,9 @@
       "kind": "formula",
       "evidenceClass": "no_validated_method",
       "scientificClaimsAllowed": false,
-      "basis": "Groundable as admissions x length of stay (Little's law) with Dhaka length-of-stay studies; requires retrospective validation against observed occupancy (CHIME is the cautionary precedent).",
+      "basis": "Groundable as admissions x length of stay (Little's law) with Dhaka length-of-stay studies; requires retrospective validation against observed occupancy (CHIME is the cautionary precedent). Superseded for the engine by SCENARIO.BED.OCCUPANCY_LITTLE (pp1). Correction 2026-11-27: PMC10088995 was removed; full-text check showed it is a Nepal (Kathmandu) study, not Dhaka.",
       "sources": [
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154050/",
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10088995/",
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC7925989/"
       ],
       "verification": "web_summary_only"
@@ -552,6 +551,18 @@
         "https://www.risk.net/journal-of-risk-model-validation/7725371/statistical-properties-of-the-population-stability-index"
       ],
       "verification": "web_summary_only"
+    },
+    {
+      "id": "SCENARIO.BED.OCCUPANCY_LITTLE",
+      "kind": "method",
+      "evidenceClass": "standard_method",
+      "scientificClaimsAllowed": true,
+      "basis": "Little's law (L = lambda * W; Little 1961) applied to forecast weekly hospital admissions and published Dhaka length of stay (DMCH mean 4.9 days, PLoS NTD 2022; severe cases 6.45 days). The method is standard; its local accuracy is not validated against observed occupancy, so outputs are labelled planning scenarios (policy pp1).",
+      "sources": [
+        "https://doi.org/10.1371/journal.pntd.0010297",
+        "https://banglajol.info/index.php/BJMED/article/view/89326"
+      ],
+      "verification": "full_text_verified"
     }
   ]
 }

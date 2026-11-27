@@ -392,6 +392,12 @@
           "file": "config/engine/forecast_decision_policy.schema.json",
           "document_sha256": "16ed1375cf65e521bf33f4ed4820276608dcd02d454965ca5c3bd9ec92007729"
         }
+      },
+      "preparedness_policy": {
+        "1.0": {
+          "file": "config/engine/preparedness_policy.schema.json",
+          "document_sha256": "020255a5f3834046ec22d62c2c282144e6c0d6b14330ff004539384502a76a78"
+        }
       }
     },
     "contracts": {
@@ -476,6 +482,14 @@
         "document_sha256": "0bb4cae86ae88f3141a31f579f1a89467bed6af0149fc46347a34b6b2508f636"
       }
     },
-    "current_forecast_decision_policy": "ed1"
+    "current_forecast_decision_policy": "ed1",
+    "preparedness_policies": {
+      "pp1": {
+        "file": "config/engine/preparedness_policy_pp1.json",
+        "policy_sha256": "c4ffdb1e5c1548af4b0894646cb00345377938c308e8fa800240b7efd451947c",
+        "document_sha256": "aaf1bc9209092cd6b883ef91b7e47d935f1b8c2a97c545e00ffd2dd5a3d7742e"
+      }
+    },
+    "current_preparedness_policy": "pp1"
   }
 }

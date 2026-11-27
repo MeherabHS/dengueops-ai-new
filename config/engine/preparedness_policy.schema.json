@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dengueops/engine/preparedness_policy/1.0",
+  "title": "DengueOps bed-occupancy planning scenario policy",
+  "description": "Little's law planning scenario from the latest approved engine forecast. Outputs are planning scenarios, never directives.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "policy_version",
+    "description",
+    "scope_record",
+    "data_scope",
+    "method",
+    "length_of_stay_days",
+    "forecast_range_coverage",
+    "city_share",
+    "public_hospital_share",
+    "synthetic_dengue_bed_share",
+    "capacity_reference",
+    "hospitals",
+    "prohibited_outputs",
+    "policy_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "policy_id": {
+      "const": "dengueops_bed_occupancy_scenario"
+    },
+    "policy_version": {
+      "type": "string",
+      "pattern": "^pp[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope_record": {
+      "type": "string",
+      "pattern": "^docs/[A-Za-z0-9_./-]+\\.md$"
+    },
+    "data_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "geography_id",
+        "geography_label",
+        "forecast_unit"
+      ],
+      "properties": {
+        "geography_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geography_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forecast_unit": {
+          "const": "hospital_admissions_per_week"
+        }
+      }
+    },
+    "method": {
+      "enum": [
+        "littles_law_occupancy"
+      ]
+    },
+    "length_of_stay_days": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "low",
+        "central",
+        "high",
+        "sources"
+      ],
+      "properties": {
+        "low": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "central": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "high": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    },
+    "forecast_range_coverage": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "city_share": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "basis",
+        "verification",
+        "sources"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification": {
+          "enum": [
+            "verified_source",
+            "unverified_assumption"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    },
+    "public_hospital_share": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "basis",
+        "sources"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    },
+    "synthetic_dengue_bed_share": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "capacity_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "document_sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^config/[A-Za-z0-9_./-]+\\.json$"
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "hospitals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "capacity_reference_id",
+          "within_scope",
+          "dengue_designation",
+          "reported_dengue_beds"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capacity_reference_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "within_scope": {
+            "type": "boolean"
+          },
+          "dengue_designation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "year",
+                  "source"
+                ],
+                "properties": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  }
+                }
+              }
+            ]
+          },
+          "reported_dengue_beds": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "confidence",
+                  "source"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "confidence": {
+                    "enum": [
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "prohibited_outputs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z_]+$"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "const": "directives"
+          }
+        },
+        {
+          "contains": {
+            "const": "priority_rankings"
+          }
+        },
+        {
+          "contains": {
+            "const": "supply_stock"
+          }
+        }
+      ]
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citation",
+        "url",
+        "date",
+        "kind"
+      ],
+      "properties": {
+        "citation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+        },
+        "kind": {
+          "enum": [
+            "peer_reviewed",
+            "government",
+            "news_report",
+            "official_registry"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

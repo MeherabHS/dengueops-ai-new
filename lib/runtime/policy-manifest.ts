@@ -7,7 +7,7 @@ import { RuntimePublicError } from "./errors";
 // config/policy_manifest.json is the single source of governed policy identities.
 // Its normalized SHA-256 is pinned here and in analytics/policy_manifest.py, so a
 // policy document edited together with its manifest entry still fails closed.
-export const POLICY_MANIFEST_SHA256 = "42cc267a90eb9190783769d4c6cf6c00d8194eb3099c52708fdabd0ca4c6ecd8";
+export const POLICY_MANIFEST_SHA256 = "b5dce9e2d2597ba9a43f4a07663280f482d857208abb50bf1aea220b7f56b3e4";
 
 export interface PolicyManifestVersion {
   file: string;
