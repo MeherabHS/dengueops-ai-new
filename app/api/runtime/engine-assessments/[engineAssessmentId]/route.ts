@@ -11,8 +11,8 @@ export async function GET(request: Request, context: RouteContext<"/api/runtime/
   try {
     await requireSuperUser(request);
     const { engineAssessmentId } = await context.params;
-    const { commit, evidence } = await readEngineAssessment(loadRuntimeConfig().runtimeRoot, engineAssessmentId);
-    return Response.json({ ok: true, engineAssessmentId, committedAt: commit.committedAt, evidence }, { headers: { "Cache-Control": "no-store" } });
+    const { commit, evidence, automl } = await readEngineAssessment(loadRuntimeConfig().runtimeRoot, engineAssessmentId);
+    return Response.json({ ok: true, engineAssessmentId, committedAt: commit.committedAt, evidence, automl }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const failure = errorResponse(error, correlationId);
     return Response.json(failure.body, { status: failure.status });

@@ -14,8 +14,10 @@ How to resume: see [CHECKPOINT.md](CHECKPOINT.md).
 | 2.5 | Engine E1–E7: dataset contract, count losses, NB fix, baselines, SARIMAX, DM/HLN + Holm, WIS/coverage; evidence on Dhaka DGHS weekly + OpenDengue monthly; governed engine_assessment job, routes, UI | ✅ Done (`5bc665d`, `6c19ec6`) |
 | 3 | 🔄 **Current.** Governed AutoML (nested rolling-origin, committed search evidence, human approval) | ⏳ |
 | 4 | Real-data forecasting and monitoring, then **screenshots and final report to the owner** | ⏳ |
-| 5 | Technical paper and wrap-up, then the paper workflow (see memory: paper writing only after Phase 5) | ⏳ |
+| 5 | Vector classification extension: expert annotation, hashed labelled-dataset snapshots, pretrained fine-tuning baseline; analyst-reviewed suggestions only. Blocked until a reviewed labelled dataset exists (guardrail 4). Datasets: `docs/VECTOR_CLASSIFICATION_AND_HEATMAP_PLAN.md` | ⏳ |
+| P | Technical paper: staged workflow with owner approval, only after Phase 5 (memory: paper-writing-workflow) | ⏳ |
 | Later | Heavy UI and application redesign (owner-planned; keep UI changes minimal until then) | ⏳ |
+| Later | DGHS ingestion from the owner's existing Python scraper (Dhaka only, permit, paced); after Phase 5 and the UI redesign. See `docs/DGHS_INGESTION_NOTES.md` | ⏳ |
 
 ## Phase 2 detail
 

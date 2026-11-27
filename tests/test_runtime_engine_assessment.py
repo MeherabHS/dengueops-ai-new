@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "analytics"))
 
 import runtime_engine_assessment as job_script  # noqa: E402
 import runtime_worker  # noqa: E402
-from policy_manifest import engine_contract_entry, engine_registry_entry  # noqa: E402
+from policy_manifest import engine_contract_entry, engine_registry_entry, engine_search_policy_entry  # noqa: E402
 
 
 def _sha(path: Path) -> str:
@@ -51,6 +51,7 @@ def _runtime(tmp_path: Path, rows: int = 132) -> tuple[Path, dict, Path]:
            "workspaceId": workspace_id, "datasetId": "0" * 64, "deploymentId": "dhaka_south", "workflowMode": "engine_assessment",
            "validationRecordSha256": _sha(workspace / "metadata/validation.json"), "contractId": "dhaka_division_dghs_weekly",
            "contractSha256": contract["contract_sha256"], "registryVersion": "e1", "registrySha256": registry["registry_sha256"],
+           "searchPolicyVersion": "a1", "searchPolicySha256": engine_search_policy_entry("a1")["search_policy_sha256"],
            "status": "running", "progress": "preparing_engine_assessment", "createdAt": now, "claimedAt": now, "startedAt": now,
            "updatedAt": now, "completedAt": None, "heartbeatAt": now, "workerId": "test", "processId": None,
            "timeoutSeconds": 1800, "retryCount": 0, "error": None, "committedEngineAssessmentId": None}
@@ -75,6 +76,8 @@ def test_engine_job_commits_verifiable_evidence(tmp_path):
     evidence = json.loads((committed / "artifacts/evidence.json").read_text(encoding="utf-8"))
     assert commit["evidenceSha256"] == evidence["evidenceSha256"]
     assert commit["adoption"] == "proposal_only_requires_human_decision"
+    automl = json.loads((committed / "artifacts/automl.json").read_text(encoding="utf-8"))
+    assert commit["automlStatus"] == "skipped" and automl["status"] == "skipped", "132 weekly rows are too few for the a1 nested plan"
     assert evidence["significance"]["comparisons"]
     assert not (root / "engine-assessment-staging" / job["engineAssessmentId"]).exists()
     assert runtime_worker.verify_committed_job_authority(root, job) == committed
@@ -88,6 +91,14 @@ def test_engine_job_refuses_inputs_changed_after_validation(tmp_path):
     with pytest.raises(ValueError, match="Canonical inputs changed"):
         job_script.execute(_args(root, job, job_path))
     assert not (root / "engine-assessments" / job["engineAssessmentId"]).exists()
+
+
+def test_engine_job_refuses_a_search_policy_identity_mismatch(tmp_path):
+    root, job, job_path = _runtime(tmp_path)
+    job["searchPolicySha256"] = "e" * 64
+    job_path.write_text(json.dumps(job), encoding="utf-8")
+    with pytest.raises(ValueError, match="contract or registry"):
+        job_script.execute(_args(root, job, job_path))
 
 
 def test_engine_job_refuses_a_contract_identity_mismatch(tmp_path):

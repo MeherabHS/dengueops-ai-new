@@ -13,7 +13,7 @@ const python = findPython().command;
 
 // Phase 2.5: the governed engine assessment is started by a Super User, executed by the worker,
 // committed with hashes, and read back only after integrity verification. It never adopts a model.
-test("engine assessment: guarded start, worker commit, verified read, tamper refusal", { timeout: 420_000 }, async () => {
+test("engine assessment: guarded start, worker commit, verified read, tamper refusal", { timeout: 1_200_000 }, async () => {
   const base = await mkdtemp(path.join(tmpdir(), "engine-assessment-"));
   try {
     const built = await runFile(python, ["-c", String.raw`
@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0,"analytics")
 from tests.assessment_scope_fixtures import division_upload
 from tests.test_runtime_assessment_commit import build_ready_assessment_runtime
-cases,climate=division_upload()
+cases,climate=division_upload(180)
 runtime,workspace,pending,job=build_ready_assessment_runtime(Path(sys.argv[1]),assessment_policy_version="p2-v4",dengue_bytes=cases,climate_bytes=climate)
 pending.unlink()
 print(json.dumps(dict(runtime=str(runtime),workspaceId=job["workspaceId"],validationRecordSha256=job["validationRecordSha256"])))
@@ -68,7 +68,7 @@ assert run_once(runtime,"engine-node-test")
 failed=list((runtime/"jobs/failed").glob("*.json"))
 assert not failed, failed[0].read_text() if failed else ""
 assert len(list((runtime/"jobs/completed").glob("*.json")))==1
-`, fixture.runtime], { cwd: root, timeout: 300_000, windowsHide: true, env });
+`, fixture.runtime], { cwd: root, timeout: 900_000, windowsHide: true, env });
 
     const read = await runFile(process.execPath, ["--conditions=react-server", "--import", "tsx", "-e", String.raw`
 const detail=await import("./app/api/runtime/engine-assessments/[engineAssessmentId]/route.ts");
@@ -95,6 +95,12 @@ console.log(JSON.stringify({verified,listBody,afterTamper,listAfter}));
     assert.ok(evidence.significance.comparisons.length >= 1, "DM comparisons present");
     assert.equal(evidence.recommendation.adoption, "proposal_only_requires_human_decision");
     assert.ok(evidence.candidates.every((c) => !("predictions" in c)), "per-fold predictions are not exposed");
+    const automl = result.verified.body.automl;
+    assert.equal(automl.status, "complete", JSON.stringify(automl).slice(0, 300));
+    assert.equal(automl.proposal.adoption, "proposal_only_requires_human_decision");
+    assert.equal(automl.proposal.proposedVariant, automl.ranking[0]);
+    assert.ok(automl.tuningEffect.length > 0 && automl.evidenceCard.interpretability.length > 0);
+    assert.ok(automl.variants.every((v) => !("predictions" in v)));
     assert.equal(result.listBody.items.length, 1);
     assert.equal(result.afterTamper.status, 409);
     assert.equal(result.afterTamper.body.error.code, "engine_assessment_integrity_failed");

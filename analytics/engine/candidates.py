@@ -224,3 +224,43 @@ def predict(candidate: Candidate, frame: pd.DataFrame, X: pd.DataFrame, label: p
     if kind == "nb":
         return _negative_binomial(candidate, X_train, y_train, x_test)
     return _fit_predict_sklearn(candidate, X_train, y_train, x_test)
+
+
+def fitted_predictor(candidate: Candidate, X_train: pd.DataFrame, y_train: np.ndarray):
+    """Fit a feature-based candidate once; return (predict_fn, model) or None for baselines/SARIMAX.
+
+    Used for interpretability evidence (permutation importance, rate ratios); never for adoption.
+    """
+    kind = BUILDERS[candidate.estimator][1]
+    if kind == "sklearn":
+        model = SKLEARN[candidate.estimator][1](candidate.parameters)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            model.fit(X_train, y_train)
+        return (lambda X: np.asarray(model.predict(X), dtype=float)), model
+    if kind == "nb":
+        import statsmodels.api as sm
+        from statsmodels.discrete.discrete_model import NegativeBinomial
+
+        p = candidate.parameters
+        scaler = StandardScaler().fit(X_train)
+        exog = sm.add_constant(scaler.transform(X_train), has_constant="add")
+        start = np.zeros(exog.shape[1])
+        start[0] = math.log(max(float(np.mean(y_train)), 1e-6))
+        start = np.append(start, p["initial_alpha"])
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            for method in p["optimizers"]:
+                try:
+                    result = NegativeBinomial(y_train, exog, loglike_method="nb2").fit(
+                        start_params=start, method=method, maxiter=p["max_iter"], disp=False)
+                except Exception:  # noqa: BLE001
+                    continue
+                params = np.asarray(result.params)
+                if result.mle_retvals.get("converged") and np.all(np.isfinite(params)):
+                    def predict_fn(X: pd.DataFrame, _p=params, _s=scaler) -> np.ndarray:
+                        design = sm.add_constant(_s.transform(X), has_constant="add")
+                        return np.exp(np.clip(design @ _p[:-1], -50, 50))
+                    return predict_fn, {"scaler": scaler, "params": params}
+        return None
+    return None
