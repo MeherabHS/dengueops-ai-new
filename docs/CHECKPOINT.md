@@ -46,8 +46,8 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRIT
 .venv/Scripts/python.exe -B -m pytest tests -q -n 6 --dist=loadfile -p no:cacheprovider     # ~19 min
 node --conditions=react-server --import=tsx --test --test-concurrency=1 \
   tests/product_v2_cross_version_routing.test.mjs tests/runtime_active_model_resolver.test.mjs \
-  tests/runtime_degradation_cross_version.test.mjs tests/request_body_security.test.mjs
-node --import=tsx --test --test-concurrency=1 $(ls tests/*.test.mjs | grep -v -e product_v2_cross_version_routing -e runtime_active_model_resolver -e runtime_degradation_cross_version -e request_body_security)
+  tests/runtime_degradation_cross_version.test.mjs tests/request_body_security.test.mjs tests/preparedness_scenario.test.mjs
+node --import=tsx --test --test-concurrency=1 $(ls tests/*.test.mjs | grep -v -e product_v2_cross_version_routing -e runtime_active_model_resolver -e runtime_degradation_cross_version -e request_body_security -e preparedness_scenario)
 npm run typecheck && npx eslint . && npm run build
 ```
 

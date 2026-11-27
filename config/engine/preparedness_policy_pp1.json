@@ -1,0 +1,293 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "dengueops_bed_occupancy_scenario",
+  "policy_version": "pp1",
+  "description": "Bed-occupancy planning scenario from the latest approved Dhaka Division forecast (Little's law), with Dhaka city public hospitals as the capacity comparison. Planning scenarios only; never directives.",
+  "scope_record": "docs/PREPAREDNESS_SCENARIO_SCOPE.md",
+  "data_scope": {
+    "geography_id": "BGD-DHAKA-DIVISION",
+    "geography_label": "Dhaka Division (including Dhaka city)",
+    "forecast_unit": "hospital_admissions_per_week"
+  },
+  "method": "littles_law_occupancy",
+  "length_of_stay_days": {
+    "low": 3,
+    "central": 5,
+    "high": 7,
+    "sources": [
+      {
+        "citation": "Prattay KMR et al. A retrospective study on the socio-demographic factors and clinical parameters of dengue disease ... PLoS Negl Trop Dis 2022;16(4):e0010297",
+        "url": "https://doi.org/10.1371/journal.pntd.0010297",
+        "date": "2022-04-04",
+        "kind": "peer_reviewed",
+        "note": "Dhaka Medical College Hospital, Jul-Aug 2019, n=336 confirmed inpatients: mean stay 4.9 days (SD 1.652), range 2-9."
+      },
+      {
+        "citation": "Khan AH et al. Clinical and Laboratory Dynamics of Severe Dengue Patients During the 2025 Outbreak in Bangladesh. Bangladesh J Med 2026;37(2) Suppl (abstract)",
+        "url": "https://banglajol.info/index.php/BJMED/article/view/89326",
+        "date": "2026-07-26",
+        "kind": "peer_reviewed",
+        "note": "DNCC COVID-19 Dedicated Hospital, Sep-Nov 2025, n=150 severe dengue: mean 6.45 days (SD 1.4), range 4-11. Conference abstract."
+      },
+      {
+        "citation": "Dengue in Dhaka, Bangladesh: Hospital-based cross-sectional KAP assessment. PLOS ONE 2021",
+        "url": "https://doi.org/10.1371/journal.pone.0249135",
+        "date": "2021-03-30",
+        "kind": "peer_reviewed",
+        "note": "Five Dhaka hospitals, Aug-Sep 2019, n=242: almost everyone stayed seven nights or fewer (categorical only)."
+      }
+    ]
+  },
+  "forecast_range_coverage": 0.9,
+  "city_share": {
+    "value": 0.657,
+    "verification": "unverified_assumption",
+    "sources": [],
+    "basis": "Share of Dhaka Division admissions treated in Dhaka city hospitals. 0.657 is the factor used in the owner's DGHS compilation; a DGHS year-end 2023 figure of about 109,743 Dhaka-city admissions against 168,633 for the division implies about 0.65, but that release has not been located for citation, so the value is an assumption."
+  },
+  "public_hospital_share": {
+    "value": 0.74,
+    "basis": "Share of Dhaka's hospitalized dengue patients in government hospitals on one dated DGHS report; unstable across years (about 21-74%).",
+    "sources": [
+      {
+        "citation": "The Business Standard: Dengue admissions top 500 daily (DGHS figures)",
+        "url": "https://www.tbsnews.net/bangladesh/health/dengue-admissions-top-500-daily-hospitals-ready-open-dedicated-wards-1507031",
+        "date": "2026-08-05",
+        "kind": "news_report",
+        "note": "218 patients in government and 76 in private hospitals in Dhaka on that day (74% government). DGHS covers a limited number of reporting hospitals."
+      },
+      {
+        "citation": "The Daily Star: about 70 percent of dengue patients treated in public hospitals (ministerial estimate, national)",
+        "url": "https://www.thedailystar.net/news/bangladesh/news/dengue-outbreak-tk-50000-spent-patient-3404846",
+        "date": "2023-08-27",
+        "kind": "news_report",
+        "note": "Other dated splits range from about 21% to 74% public depending on year and counting; treat as a scenario setting."
+      }
+    ]
+  },
+  "synthetic_dengue_bed_share": 0.1,
+  "capacity_reference": {
+    "file": "config/deployments/dhaka_south/dhaka_government_hospital_capacity_reference.json",
+    "document_sha256": "4fdb6cb0482e7afe8a944a4c820c296b9d20776c55b94077b5f10ff1ed590a60"
+  },
+  "hospitals": [
+    {
+      "key": "dmch",
+      "name": "Dhaka Medical College Hospital",
+      "capacity_reference_id": "dhaka-medical-college-hospital",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "mugda",
+      "name": "Mugda Medical College Hospital",
+      "capacity_reference_id": "mugda-medical-college-hospital",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": {
+        "value": 300,
+        "confidence": "medium",
+        "source": {
+          "citation": "The Financial Express: Major Dhaka hospitals face rising dengue patient load",
+          "url": "https://thefinancialexpress.com.bd/health/major-dhaka-hospitals-face-rising-dengue-patient-load",
+          "date": "2026-10-09",
+          "kind": "news_report",
+          "note": "222 of its 300 beds dedicated to dengue patients were occupied."
+        }
+      }
+    },
+    {
+      "key": "dncc",
+      "name": "DNCC Dedicated Hospital, Mohakhali",
+      "capacity_reference_id": "dncc-dedicated-specialized-hospital",
+      "within_scope": true,
+      "dengue_designation": {
+        "year": 2023,
+        "source": {
+          "citation": "The Daily Star: DNCC hospital dengue beds",
+          "url": "https://www.thedailystar.net/node/3374381",
+          "date": "2023-07-20",
+          "kind": "news_report",
+          "note": "Declared dengue-dedicated on 12 Jul 2023; 500 beds incl. 49 ICU dedicated to dengue (Financial Express 14 Jul 2023: may be increased to 800)."
+        }
+      },
+      "reported_dengue_beds": {
+        "value": 500,
+        "confidence": "medium",
+        "source": {
+          "citation": "The Daily Star: DNCC hospital dengue beds",
+          "url": "https://www.thedailystar.net/node/3374381",
+          "date": "2023-07-20",
+          "kind": "news_report",
+          "note": "Declared dengue-dedicated on 12 Jul 2023; 500 beds incl. 49 ICU dedicated to dengue (Financial Express 14 Jul 2023: may be increased to 800)."
+        }
+      }
+    },
+    {
+      "key": "mitford",
+      "name": "Sir Salimullah Medical College Mitford Hospital",
+      "capacity_reference_id": "sir-salimullah-medical-college-mitford-hospital",
+      "within_scope": true,
+      "dengue_designation": {
+        "year": 2021,
+        "source": {
+          "citation": "New Age: Six dengue-dedicated hospitals in Dhaka (DGHS notification)",
+          "url": "https://www.newagebd.net/article/147072/six-dengue-dedicated-hospitals-in-dhaka",
+          "date": "2021-08-23",
+          "kind": "news_report",
+          "note": "Same list in The Daily Star, 23 Aug 2021."
+        }
+      },
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "suhrawardy",
+      "name": "Shaheed Suhrawardy Medical College Hospital",
+      "capacity_reference_id": "shaheed-suhrawardy-medical-college-hospital",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "kurmitola",
+      "name": "Kurmitola General Hospital",
+      "capacity_reference_id": "kurmitola-general-hospital",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "kuwait_bangladesh",
+      "name": "Kuwait Bangladesh Friendship Govt. Hospital",
+      "capacity_reference_id": "kuwait-bangladesh-friendship-hospital",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "shishu",
+      "name": "Bangladesh Shishu Hospital and Institute",
+      "capacity_reference_id": "bangladesh-shishu-hospital-institute",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "infectious_disease",
+      "name": "Dhaka Infectious Disease Hospital",
+      "capacity_reference_id": "dhaka-infectious-disease-hospital",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "bmu",
+      "name": "Bangladesh Medical University (BMU)",
+      "capacity_reference_id": "bangladesh-medical-university",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "icmh_matuail",
+      "name": "Institute of Child and Mother Health, Matuail",
+      "capacity_reference_id": "institute-child-mother-health-matuail",
+      "within_scope": true,
+      "dengue_designation": null,
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "railway_general",
+      "name": "Railway General Hospital, Kamalapur",
+      "capacity_reference_id": "railway-general-hospital-kamalapur",
+      "within_scope": true,
+      "dengue_designation": {
+        "year": 2021,
+        "source": {
+          "citation": "New Age: Six dengue-dedicated hospitals in Dhaka (DGHS notification)",
+          "url": "https://www.newagebd.net/article/147072/six-dengue-dedicated-hospitals-in-dhaka",
+          "date": "2021-08-23",
+          "kind": "news_report",
+          "note": "Same list in The Daily Star, 23 Aug 2021."
+        }
+      },
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "lalkuthi",
+      "name": "Lalkuthi Hospital (Maternal & Child Health Training & Research Institute), Mirpur",
+      "capacity_reference_id": "lalkuthi-maternal-child-health-institute",
+      "within_scope": true,
+      "dengue_designation": {
+        "year": 2021,
+        "source": {
+          "citation": "New Age: Six dengue-dedicated hospitals in Dhaka (DGHS notification)",
+          "url": "https://www.newagebd.net/article/147072/six-dengue-dedicated-hospitals-in-dhaka",
+          "date": "2021-08-23",
+          "kind": "news_report",
+          "note": "Same list in The Daily Star, 23 Aug 2021."
+        }
+      },
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "kamrangirchar",
+      "name": "Kamrangirchar 31-bed Hospital",
+      "capacity_reference_id": "kamrangirchar-31-bed-hospital",
+      "within_scope": true,
+      "dengue_designation": {
+        "year": 2021,
+        "source": {
+          "citation": "New Age: Six dengue-dedicated hospitals in Dhaka (DGHS notification)",
+          "url": "https://www.newagebd.net/article/147072/six-dengue-dedicated-hospitals-in-dhaka",
+          "date": "2021-08-23",
+          "kind": "news_report",
+          "note": "Same list in The Daily Star, 23 Aug 2021."
+        }
+      },
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "aminbazar",
+      "name": "Aminbazar 20-bed Hospital (Savar, outside the city corporations)",
+      "capacity_reference_id": "aminbazar-20-bed-government-hospital",
+      "within_scope": false,
+      "dengue_designation": {
+        "year": 2021,
+        "source": {
+          "citation": "New Age: Six dengue-dedicated hospitals in Dhaka (DGHS notification)",
+          "url": "https://www.newagebd.net/article/147072/six-dengue-dedicated-hospitals-in-dhaka",
+          "date": "2021-08-23",
+          "kind": "news_report",
+          "note": "Same list in The Daily Star, 23 Aug 2021."
+        }
+      },
+      "reported_dengue_beds": null
+    },
+    {
+      "key": "tongi",
+      "name": "Shaheed Ahsan Ullah Master General Hospital, Tongi (Gazipur, outside Dhaka city)",
+      "capacity_reference_id": null,
+      "within_scope": false,
+      "dengue_designation": {
+        "year": 2021,
+        "source": {
+          "citation": "New Age: Six dengue-dedicated hospitals in Dhaka (DGHS notification)",
+          "url": "https://www.newagebd.net/article/147072/six-dengue-dedicated-hospitals-in-dhaka",
+          "date": "2021-08-23",
+          "kind": "news_report",
+          "note": "Same list in The Daily Star, 23 Aug 2021."
+        }
+      },
+      "reported_dengue_beds": null
+    }
+  ],
+  "prohibited_outputs": [
+    "directives",
+    "priority_rankings",
+    "supply_stock",
+    "automatic_actions"
+  ],
+  "policy_sha256": "c4ffdb1e5c1548af4b0894646cb00345377938c308e8fa800240b7efd451947c"
+}
