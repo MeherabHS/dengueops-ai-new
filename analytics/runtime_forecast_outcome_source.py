@@ -12,24 +12,25 @@ from forecast_outcome_metrics import parse_target_period
 from model_factory import load_and_validate_candidate_registry
 from runtime_commit import sha256_file
 from runtime_context import ROOT
+from policy_manifest import candidate_registry_sha256, policy_identity
 
-QUICK_POLICY = ("RUNTIME.QUICK_FORECAST.COMPATIBILITY", "p1.4f-v1", "5e6bcb68e5f29a50f8d377892d7786cc1932b3435e8a0b709a363d6c2e42bb9a")
-QUICK_P2_POLICY_OLD = ("RUNTIME.QUICK_FORECAST.COMPATIBILITY", "p2-v1", "4a6f166d037ab4c69df980549626d993db473bcec325fa2a68dbe5f8485a757e")
-QUICK_P2_POLICY = ("RUNTIME.QUICK_FORECAST.COMPATIBILITY", "p2-v2", "09c338d56737ba35b5a0db82c97a7e26222297dfbb07cba36bf0e5f831b9adc2")
-LIFECYCLE_P2_V2 = ("RUNTIME.MODEL_LIFECYCLE.DECISION", "p2-v2", "294b7949adecc39b284adaa198db47109ee4b1cc39259e87bc9073e1bff93b64")
-LIFECYCLE_P2_V3 = ("RUNTIME.MODEL_LIFECYCLE.DECISION", "p2-v3", "ae50f6e29ab0caba16401b5314c7d26c75658887d78a36c0b0d7c029a5b6a86a")
-ASSESSMENT_P1 = ("RUNTIME.DATASET_ASSESSMENT.GOVERNANCE", "p1.4d-1-v1", "dbf9d4cc4713bbb9d114b2dab916d0f20b3004ac14b37ca663c3caecefcea0af")
-ASSESSMENT_P2 = ("RUNTIME.DATASET_ASSESSMENT.GOVERNANCE", "p2-v1", "04c620ebe42526a74f1fe7054e3281df36bb587b363c027a3a675a86ee70efff")
-ASSESSMENT_P2_V2 = ("RUNTIME.DATASET_ASSESSMENT.GOVERNANCE", "p2-v2", "569faeca27a4715e72085ac97c78b00f83351bd7783fc156f5bd8f626cab28b8")
-ASSESSMENT_P2_V3 = ("RUNTIME.DATASET_ASSESSMENT.GOVERNANCE", "p2-v3", "16856b96ea22f378fd619e0485ce3448c7d676250b9025625d2551724f05f1e7")
-DECISION_P1 = ("RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION", "p1.4d-3-e-v1", "8fece340b85951d3bee8b037c4ac79ae82636ee371a934e9371bcb4a633491a4")
-DECISION_P2 = ("RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION", "p2-v1", "aaef2ed2afd3afe03a0aec91889f144a3274cad21aa8cef8ef772bb90cfdcb4a")
-DECISION_P2_V2 = ("RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION", "p2-v2", "6f643f01e7e01353986af52f395b2c71cb05dc162ba7f71127c1397ce2adcf1d")
-DECISION_P2_V3 = ("RUNTIME.INTERNAL_ONE_RUN_MODEL_DECISION", "p2-v3", "9ad6570be27c425368ac6650687c9b2f3b4741575e8081e9f86b073613b59dba")
-REGISTRY_SHA = "2e627f8a368a7e92cebd4ad62139b1050c7614559affd620e9a41738fd6a25d4"
+QUICK_POLICY = policy_identity("quick_forecast_policy", "p1.4f-v1")
+QUICK_P2_POLICY_OLD = policy_identity("quick_forecast_policy", "p2-v1")
+QUICK_P2_POLICY = policy_identity("quick_forecast_policy", "p2-v2")
+LIFECYCLE_P2_V2 = policy_identity("model_lifecycle_policy", "p2-v2")
+LIFECYCLE_P2_V3 = policy_identity("model_lifecycle_policy", "p2-v3")
+ASSESSMENT_P1 = policy_identity("assessment_policy", "p1.4d-1-v1")
+ASSESSMENT_P2 = policy_identity("assessment_policy", "p2-v1")
+ASSESSMENT_P2_V2 = policy_identity("assessment_policy", "p2-v2")
+ASSESSMENT_P2_V3 = policy_identity("assessment_policy", "p2-v3")
+DECISION_P1 = policy_identity("decision_policy", "p1.4d-3-e-v1")
+DECISION_P2 = policy_identity("decision_policy", "p2-v1")
+DECISION_P2_V2 = policy_identity("decision_policy", "p2-v2")
+DECISION_P2_V3 = policy_identity("decision_policy", "p2-v3")
+REGISTRY_SHA = candidate_registry_sha256("p1.2a-v1")
 FEATURE_SHA = "aeccbe517da452e1132f08c02599418523fb003280b11ff9cda66cfb3aa55a85"
-CURRENT_REGISTRY_SHA = "74cb3635c5e211874ee5ad23196fc95bfdfbdb5c6438cc3d060f0b9ff49acfa0"
-CURRENT_REGISTRY_V2_SHA = "e6fd8aff5d092f7a9e112647515349d7aed43b21f5d78d97b8f988d492ab0226"
+CURRENT_REGISTRY_SHA = candidate_registry_sha256("p2-v1")
+CURRENT_REGISTRY_V2_SHA = candidate_registry_sha256("p2-v2")
 MODEL_FAMILIES = {"ridge_regression":"Ridge", "poisson_regression":"PoissonRegressor", "random_forest":"RandomForestRegressor", "gradient_boosting":"GradientBoostingRegressor"}
 
 

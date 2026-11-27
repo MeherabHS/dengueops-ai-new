@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "config" / "policy_manifest.json"
-MANIFEST_SHA256 = "0d0bc8da4e155b968725e0a2d4de9b5653e89b5fc7804da25a03a99d7ea7f86d"
+MANIFEST_SHA256 = "ed78d217b04c15639453b199872900376e354f9228ce4534f93a85801e550c0d"
 
 
 class PolicyManifestError(ValueError):
@@ -85,3 +85,23 @@ def resolve_forecast_authorizing_decision(
         if identity == decision_identity(version, assessment_policy_id, decision_policy_id):
             return entry
     return None
+
+
+def policy_identity(family: str, version: str) -> tuple[str, str, str]:
+    """(policyId, policyVersion, canonical SHA-256) of a governed policy version."""
+    return (policy_family(family)["policy_id"], version, policy_entry(family, version)["canonical_sha256"])
+
+
+def policy_sha256(family: str, version: str) -> str:
+    return policy_entry(family, version)["canonical_sha256"]
+
+
+def candidate_registry(version: str) -> Mapping[str, Any]:
+    registries = load_policy_manifest().get("candidate_registries", {})
+    if version not in registries:
+        raise PolicyManifestError("Unknown candidate registry version.")
+    return registries[version]
+
+
+def candidate_registry_sha256(version: str) -> str:
+    return candidate_registry(version)["raw_sha256"]

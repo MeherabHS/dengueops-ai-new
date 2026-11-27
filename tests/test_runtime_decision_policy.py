@@ -41,13 +41,24 @@ class DecisionPolicyTests(unittest.TestCase):
         Draft202012Validator(json.loads((ROOT / "config/runtime_decision_policy.schema.json").read_text())).validate(policy)
 
     def test_loader_routes_only_immutable_phase_one_and_phase_two_identities(self):
+        # Routing moved to the hashed policy manifest (Phase 2): the loader may only
+        # resolve a decision policy through an exact manifest assessment binding.
         source = (ROOT / "lib/runtime/decision-policy.ts").read_text()
-        self.assertIn('filename = "decision_policy_p1.4d-3-e-v1.json"', source)
-        self.assertIn('filename = "decision_policy.json"', source)
-        self.assertIn("PHASE_ONE_ASSESSMENT_SHA", source)
-        self.assertIn("PHASE_TWO_ASSESSMENT_SHA", source)
+        self.assertIn('policyFamily(repositoryRoot, "decision_policy")', source)
+        self.assertIn("assessment.policySha256 === assessmentFamily.versions[bound.version].canonical_sha256", source)
         self.assertIn("decision_policy_mismatch", source)
         self.assertNotIn("fallback", source.lower())
+        manifest = json.loads((ROOT / "config/policy_manifest.json").read_text(encoding="utf-8"))
+        decisions = manifest["families"]["decision_policy"]["versions"]
+        assessments = manifest["families"]["assessment_policy"]["versions"]
+        self.assertEqual(decisions["p1.4d-3-e-v1"]["file"], "config/deployments/dhaka_south/decision_policy_p1.4d-3-e-v1.json")
+        self.assertEqual(decisions["p1.4d-3-e-v1"]["assessment_binding"], {"version": "p1.4d-1-v1", "schema_version": "1.0"})
+        self.assertEqual(assessments["p1.4d-1-v1"]["canonical_sha256"], "dbf9d4cc4713bbb9d114b2dab916d0f20b3004ac14b37ca663c3caecefcea0af")
+        self.assertEqual(decisions["p2-v1"]["assessment_binding"], {"version": "p2-v1", "schema_version": "2.0"})
+        self.assertEqual(assessments["p2-v1"]["canonical_sha256"], "04c620ebe42526a74f1fe7054e3281df36bb587b363c027a3a675a86ee70efff")
+        self.assertEqual(decisions["p2-v3"]["file"], "config/deployments/dhaka_south/decision_policy.json")
+        bindings = [entry["assessment_binding"]["version"] for entry in decisions.values()]
+        self.assertEqual(len(bindings), len(set(bindings)), "each assessment version must route to exactly one decision policy")
 
 
 if __name__ == "__main__":

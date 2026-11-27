@@ -7,12 +7,13 @@ from pathlib import Path
 from typing import Any, Literal, Mapping
 
 from jsonschema import Draft202012Validator, FormatChecker
+from policy_manifest import policy_sha256
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY_SCHEMA_PATH = ROOT / "config" / "runtime_model_lifecycle_policy.schema.json"
 POLICY_ID = "RUNTIME.MODEL_LIFECYCLE.DECISION"
 POLICY_VERSION = "p2-v1"
-POLICY_SHA256 = "570a931bc2e98ca5cada78c5fe891e699e43e7c9f513b8df2257c06f1261b7bb"
+POLICY_SHA256 = policy_sha256("model_lifecycle_policy", "p2-v1")
 
 
 class ModelLifecyclePolicyError(ValueError):

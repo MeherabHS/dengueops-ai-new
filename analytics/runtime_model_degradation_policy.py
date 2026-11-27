@@ -8,15 +8,16 @@ from typing import Any, Mapping
 from jsonschema import Draft202012Validator, FormatChecker
 
 from runtime_context import ROOT
+from policy_manifest import policy_sha256
 
 POLICY_ID = "RUNTIME.MODEL_DEGRADATION.EVIDENCE"
 POLICY_VERSION = "p2-v3"
-POLICY_SHA = "2c132daecd0a0f8579de101a540be52bff063da9cd96600419bd55331f30b9a7"
-MONITORING_SHA = "cc3b533b7cfc16b841401b7a60f6308632526f58d5685578d7f368dec96a09d9"
-PREVIOUS_POLICY_SHA = "69db63b59f6e0dbbd5d45e98868ce0cafae1a9407d23595c89ec52491b713c98"
-PREVIOUS_MONITORING_SHA = "5c3e1f7f14ab6a0a2fbc28639411a0269224b6f71746a315b9c6e159a6eacca6"
-HISTORICAL_POLICY_SHA = "bb13b8ec1991c0587656bf4f202334dddb115135d3ac055fee21b5f5e44f3321"
-HISTORICAL_MONITORING_SHA = "c73461e211e334733309232806fa2d41c2e5fdce7aa5e096d065e13e7525eaab"
+POLICY_SHA = policy_sha256("model_degradation_evidence_policy", "p2-v3")
+MONITORING_SHA = policy_sha256("forecast_outcome_policy", "p2-v3")
+PREVIOUS_POLICY_SHA = policy_sha256("model_degradation_evidence_policy", "p2-v2")
+PREVIOUS_MONITORING_SHA = policy_sha256("forecast_outcome_policy", "p2-v2")
+HISTORICAL_POLICY_SHA = policy_sha256("model_degradation_evidence_policy", "p2-v1")
+HISTORICAL_MONITORING_SHA = policy_sha256("forecast_outcome_policy", "p2-v1")
 
 
 class ModelDegradationPolicyError(ValueError):

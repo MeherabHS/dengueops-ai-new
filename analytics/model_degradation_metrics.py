@@ -6,6 +6,7 @@ import json
 import math
 from datetime import datetime, timedelta
 from typing import Any, Mapping, Sequence
+from policy_manifest import policy_sha256
 
 
 class ModelDegradationMetricError(ValueError):
@@ -120,7 +121,7 @@ def historical_strict_cohort_identity(record: Mapping[str, Any]) -> dict[str, An
         {
             "policyId": "RUNTIME.FORECAST_OUTCOME.MONITORING",
             "policyVersion": "p1.4g-v1",
-            "policySha256": "0121c2fad28b7b8e9080df52698593d1cab677febf4fa668e11f6f19541fb249",
+            "policySha256": policy_sha256("forecast_outcome_policy", "p1.4g-v1"),
         }
         if record.get("schemaVersion") == "1.0"
         else None

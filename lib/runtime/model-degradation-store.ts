@@ -8,11 +8,12 @@ import {readVerifiedForecastOutcome} from "./outcome-store";
 import {ACCEPTED_MONITORING_POLICY_SHA,loadModelDegradationPolicy,MODEL_DEGRADATION_POLICY_SHA} from "./model-degradation-policy";
 import {validateStrictJsonSchema} from "./strict-json-schema";
 import type {ModelDegradationEvidence,ModelDegradationSummary} from "./contracts";
+import { manifestPolicySha256 } from "./policy-manifest";
 
-const HISTORICAL_POLICY_SHA="bb13b8ec1991c0587656bf4f202334dddb115135d3ac055fee21b5f5e44f3321";
-const HISTORICAL_MONITORING_SHA="c73461e211e334733309232806fa2d41c2e5fdce7aa5e096d065e13e7525eaab";
-const PREVIOUS_POLICY_SHA="69db63b59f6e0dbbd5d45e98868ce0cafae1a9407d23595c89ec52491b713c98";
-const PREVIOUS_MONITORING_SHA="5c3e1f7f14ab6a0a2fbc28639411a0269224b6f71746a315b9c6e159a6eacca6";
+const HISTORICAL_POLICY_SHA=manifestPolicySha256("model_degradation_evidence_policy", "p2-v1");
+const HISTORICAL_MONITORING_SHA=manifestPolicySha256("forecast_outcome_policy", "p2-v1");
+const PREVIOUS_POLICY_SHA=manifestPolicySha256("model_degradation_evidence_policy", "p2-v2");
+const PREVIOUS_MONITORING_SHA=manifestPolicySha256("forecast_outcome_policy", "p2-v2");
 type JsonObject=Record<string,unknown>;
 const sha256=(value:Buffer|string)=>createHash("sha256").update(value).digest("hex");
 function canonical(value:unknown):string{if(Array.isArray(value))return`[${value.map(canonical).join(",")}]`;if(value&&typeof value==="object")return`{${Object.entries(value as Record<string,unknown>).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,v])=>`${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;return JSON.stringify(value)}
