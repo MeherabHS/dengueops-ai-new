@@ -46,15 +46,16 @@ Phase 2 is complete; see MASTER_PLAN_V2 §4e. 14 data-contract hashes stay pinne
 - Known flake: `test_product_v2_quick_forecast::test_p2_commit_rejects_...` fails with WinError 5 under 6 workers (file lock), passes alone.
 - Owner reminder: re-enable NetGuard gatekeeper (`netguard.cmd gate on`).
 
-## Hardcoding audit (2026-11-27)
+## Hardcoding audit (2026-11-27): resolved
 
-Engine settings (contract, registry, search policy) are schema- and hash-verified config. Still in code, planned to move into new versioned rules (never edit frozen ones):
-1. Upload validator (`analytics/runtime_validate.py`): canonical column list, `epi_week` 1–52 and `year*52+week` ordering (ISO week-53 years would fail), `INITIAL_TRAINING_WINDOW=104` not cross-checked against the policy. The engine inherits it because it needs a `ready` workspace.
-2. Ranking is always MAE then RMSE (`analytics/engine/assess.py`, `automl.py`); `primary_metric`/`selection_metric` and `significance.test` fields are not read.
-3. Minimum 10 folds and the reported 50%/90% coverage levels are literals in `assess.py`.
-4. `forecast_decision_policy_ed1.json` has no schema; `interval_method`, `forecasts_per_decision`, `geography_id`, `alternative_requires_acknowledgement` are not read (behaviour matches by design).
-5. `dhaka_south` / BGD-DHAKA-SOUTH literals in `lib/runtime/contracts.ts`, `active-model.ts`, `analytics/input_validation.py`.
-Significance note for reporting: proposed variant vs the three baselines (own Holm family) p ≤ 0.023; across all 21 variants only the moving average is significantly worse.
+All five audit items are fixed with new governed versions; v1 documents and the legacy workflow are untouched.
+1. Upload checking for the engine is contract-driven (`analytics/runtime_engine_validate.py`, route `/api/runtime/engine-validate`, contract dc-v2: column mapping, place rule, filters, calendar labels 1-53, value ranges, minimum test periods). Assessments only accept uploads validated against the current contract.
+2. Ranking metrics, DM test, loss and Holm/Bonferroni come from registry e2; the tuning selection metric from search policy a2 (`analytics/engine/settings.py`).
+3. Minimum folds and coverage levels come from the contract (`evaluation`).
+4. `config/engine/forecast_decision_policy.schema.json` governs ed1 (unchanged file); every field is enforced in TS and Python.
+5. No place or source literal in engine-path code; the default deployment is inferred from the single governed profile.
+Proof: `analytics/engine/equivalence.py` (v1 vs v2 identical incl. AutoML on real Dhaka and OpenDengue), `tests/test_engine_declared_settings.py`, `tests/test_engine_no_hardcoding.py` (incl. transfer test), `tests/test_runtime_engine_validate.py`, `tests/runtime_engine_validate_route.test.mjs`.
+Significance note for reporting: proposed variant vs the three baselines (own Holm family) p <= 0.023; across all 21 variants only the moving average is significantly worse.
 
 ## Known open items
 

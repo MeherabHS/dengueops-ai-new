@@ -42,10 +42,12 @@ def _runtime(tmp_path: Path, rows: int = 132) -> tuple[Path, dict, Path]:
         workspace / "inputs/canonical/dengue_cases.csv", index=False)
     pd.DataFrame({**base, "rainfall_mm": rng.gamma(2, 20, rows).round(2), "avg_temp_c": (27 + 3 * np.sin(t / 8)).round(2),
                   "humidity_pct": (75 + 5 * np.cos(t / 8)).round(2)}).to_csv(workspace / "inputs/canonical/climate_data.csv", index=False)
-    validation = {"files": {"canonical": {"dengueSha256": _sha(workspace / "inputs/canonical/dengue_cases.csv"),
+    contract, registry = engine_contract_entry("dhaka_division_dghs_weekly"), engine_registry_entry("e1")
+    validation = {"schemaVersion": "engine-validation-1.0", "workflowMode": "engine_assessment", "status": "ready",
+                  "contract": {"id": "dhaka_division_dghs_weekly", "version": contract["version"], "sha256": contract["contract_sha256"]},
+                  "files": {"canonical": {"dengueSha256": _sha(workspace / "inputs/canonical/dengue_cases.csv"),
                                           "climateSha256": _sha(workspace / "inputs/canonical/climate_data.csv")}}}
     (workspace / "metadata/validation.json").write_text(json.dumps(validation), encoding="utf-8")
-    contract, registry = engine_contract_entry("dhaka_division_dghs_weekly"), engine_registry_entry("e1")
     now = "2026-11-27T00:00:00Z"
     job = {"schemaVersion": "1.0", "jobKind": "engine_assessment", "jobId": job_id, "engineAssessmentId": assessment_id,
            "workspaceId": workspace_id, "datasetId": "0" * 64, "deploymentId": "dhaka_south", "workflowMode": "engine_assessment",
@@ -113,3 +115,15 @@ def test_worker_accepts_engine_job_records(tmp_path):
     root, job, job_path = _runtime(tmp_path)
     assert runtime_worker.load_job(job_path)["jobKind"] == "engine_assessment"
     assert runtime_worker.COLLECTIONS["engine_assessment"] == ("engine-assessments", "engineAssessmentId")
+
+
+def test_engine_job_refuses_an_upload_not_validated_against_its_contract(tmp_path):
+    root, job, job_path = _runtime(tmp_path)
+    validation_path = root / "workspaces" / job["workspaceId"] / "metadata" / "validation.json"
+    record = json.loads(validation_path.read_text(encoding="utf-8"))
+    record["contract"]["sha256"] = "e" * 64
+    validation_path.write_text(json.dumps(record), encoding="utf-8")
+    job["validationRecordSha256"] = _sha(validation_path)
+    job_path.write_text(json.dumps(job), encoding="utf-8")
+    with pytest.raises(ValueError, match="not validated against this dataset contract"):
+        job_script.execute(_args(root, job, job_path))

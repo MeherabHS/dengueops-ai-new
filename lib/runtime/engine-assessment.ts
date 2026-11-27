@@ -68,12 +68,17 @@ export async function startEngineAssessment(config: RuntimeConfig, body: StartEn
   if (Date.now() - Date.parse(metadata.updatedAt) > config.workspaceMaxAgeSeconds * 1000) throw new RuntimePublicError("workspace_expired", "validation", "The validated workspace has expired.", 410);
   const validationBytes = await readFile(workspace.validation);
   if (sha256(validationBytes) !== body.validationRecordSha256) throw new RuntimePublicError("validation_record_mismatch", "validation", "The validation record has changed.", 409);
-  const validation = JSON.parse(validationBytes.toString("utf8")) as { files?: { canonical?: { dengueSha256?: string; climateSha256?: string } } };
+  const validation = JSON.parse(validationBytes.toString("utf8")) as { schemaVersion?: string; workflowMode?: string; status?: string; contract?: { id?: string; sha256?: string }; files?: { canonical?: { dengueSha256?: string; climateSha256?: string } } };
   const [dengue, climate] = await Promise.all([readFile(workspace.dengueCanonical), readFile(workspace.climateCanonical)]);
   if (sha256(dengue) !== validation.files?.canonical?.dengueSha256 || sha256(climate) !== validation.files?.canonical?.climateSha256) {
     throw new RuntimePublicError("canonical_input_tampered", "validation", "Canonical uploaded data changed after validation.", 409);
   }
   const authority = await engineAuthority(config.repositoryRoot, body.contractId);
+  // Only uploads checked against the current version of this contract by the contract-driven validator qualify.
+  if (validation.schemaVersion !== "engine-validation-1.0" || validation.workflowMode !== "engine_assessment" || validation.status !== "ready"
+    || validation.contract?.id !== body.contractId || validation.contract?.sha256 !== authority.contractSha256) {
+    throw new RuntimePublicError("validation_contract_mismatch", "validation", "These files were not checked against the current dataset contract. Check them again.", 409);
+  }
 
   const marker = assertContained(workspace.metadata, path.join(workspace.metadata, `engine_assessment_${body.contractId}_${authority.registryVersion}.json`));
   const existing = await readMarker(marker, body);

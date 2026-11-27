@@ -1,4 +1,14 @@
-import type { CurrentModelAssignmentResponse, DatasetAssessmentResponse, DecisionChoice, DecisionResponse, JobStatusResponse, LatestDashboardResponse, ModelDegradationResponse, ModelLifecycleResponse, MonitoringSummaryResponse, RecordDecisionRequest, RuntimeValidationResponse, StartApprovedForecastRequest, StartApprovedForecastResponse, StartAssessmentRequest, StartAssessmentResponse, StartModelAssignmentRequest, StartModelAssignmentResponse, StartOperationalPreparednessResponse, StartQuickForecastRequest, StartQuickForecastResponse, WorkflowMode } from "./contracts";
+import type { EngineValidationResponse, RuntimeErrorResponse, CurrentModelAssignmentResponse, DatasetAssessmentResponse, DecisionChoice, DecisionResponse, JobStatusResponse, LatestDashboardResponse, ModelDegradationResponse, ModelLifecycleResponse, MonitoringSummaryResponse, RecordDecisionRequest, RuntimeValidationResponse, StartApprovedForecastRequest, StartApprovedForecastResponse, StartAssessmentRequest, StartAssessmentResponse, StartModelAssignmentRequest, StartModelAssignmentResponse, StartOperationalPreparednessResponse, StartQuickForecastRequest, StartQuickForecastResponse, WorkflowMode } from "./contracts";
+
+/** Contract-driven upload check for the forecasting engine; the contract decides which files and columns are needed. */
+export async function validateEngineDatasets(input: { contractId: string; dengueFile: File; climateFile?: File | null; signal?: AbortSignal }): Promise<EngineValidationResponse | RuntimeErrorResponse> {
+  const form = new FormData();
+  form.append("contractId", input.contractId);
+  form.append("dengueFile", input.dengueFile);
+  if (input.climateFile) form.append("climateFile", input.climateFile);
+  const response = await fetch("/api/runtime/engine-validate", { method: "POST", body: form, signal: input.signal });
+  return await response.json() as EngineValidationResponse | RuntimeErrorResponse;
+}
 
 export async function validateRuntimeDatasets(input: {
   dengueFile: File;

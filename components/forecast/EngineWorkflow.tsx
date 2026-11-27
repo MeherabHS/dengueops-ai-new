@@ -6,12 +6,11 @@ import Button from "@/components/ui/Button";
 import DatasetUploadPanel from "./DatasetUploadPanel";
 import EngineAssessmentPanel from "@/components/validation/EngineAssessmentPanel";
 import { UploadedDataChart } from "@/components/validation/EngineCharts";
-import { validateRuntimeDatasets } from "@/lib/runtime/client";
-import type { RuntimeValidationResponseSuccess } from "@/lib/runtime/contracts";
+import { validateEngineDatasets } from "@/lib/runtime/client";
+import type { EngineValidationResponse } from "@/lib/runtime/contracts";
+import type { RuntimeEngineContract } from "@/lib/runtime/engine-contract";
 import type { LocalFilePreview } from "@/lib/forecast-workflow-types";
 
-const DEPLOYMENT = "dhaka_south";
-const CONTRACT = "dhaka_division_dghs_weekly";
 const RESUME_KEY = "dengueops-engine-workflow";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -26,7 +25,7 @@ const PROGRESS: Record<string, string> = {
 };
 
 type Step = "upload" | "assess" | "review";
-type Validation = RuntimeValidationResponseSuccess;
+type Validation = EngineValidationResponse;
 
 function StepMarker({ state, label, detail }: { state: "done" | "current" | "todo"; label: string; detail: string }) {
   const Icon = state === "done" ? CheckCircle2 : Circle;
@@ -43,7 +42,10 @@ function StepMarker({ state, label, detail }: { state: "done" | "current" | "tod
   );
 }
 
-export default function EngineWorkflow() {
+/** The upload expectations come from the governed dataset contract passed in by the page (no column or place literals here). */
+export default function EngineWorkflow({ contract }: { contract: RuntimeEngineContract }) {
+  const needsClimate = contract.requiredColumns.climate !== null;
+  const unit = contract.frequency === "weekly" ? "Weeks" : "Months";
   const [files, setFiles] = useState<{ dengue?: LocalFilePreview; climate?: LocalFilePreview }>({});
   const [validation, setValidation] = useState<Validation | null>(null);
   const [validating, setValidating] = useState(false);
@@ -58,7 +60,7 @@ export default function EngineWorkflow() {
     try {
       const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
       const head = lines[0].split(",");
-      const di = head.indexOf("date_start"), ci = head.indexOf("cases");
+      const di = head.indexOf(contract.periodColumn), ci = head.indexOf(contract.targetColumn);
       if (di < 0 || ci < 0) return;
       const rows = lines.slice(1).map((l) => l.split(",")).filter((r) => r[di] && r[ci] !== undefined && r[ci] !== "");
       setSeries({ dates: rows.map((r) => r[di]), cases: rows.map((r) => Number(r[ci])) });
@@ -80,13 +82,13 @@ export default function EngineWorkflow() {
   }, []);
 
   const step: Step = assessmentId && !progress ? "review" : validation?.status === "ready" ? "assess" : "upload";
-  const ready = Boolean(files.dengue && files.climate && !files.dengue.missingColumns.length && !files.climate.missingColumns.length);
+  const ready = Boolean(files.dengue && !files.dengue.missingColumns.length && (!needsClimate || (files.climate && !files.climate.missingColumns.length)));
 
   const validate = async () => {
-    if (!files.dengue || !files.climate) return;
+    if (!files.dengue || (needsClimate && !files.climate)) return;
     setValidating(true); setFailure(null); setValidation(null);
     try {
-      const response = await validateRuntimeDatasets({ dengueFile: files.dengue.file, climateFile: files.climate.file, deploymentId: DEPLOYMENT, workflowMode: "assess_dataset" });
+      const response = await validateEngineDatasets({ contractId: contract.contractId, dengueFile: files.dengue.file, climateFile: needsClimate ? files.climate?.file : null });
       if (!response.ok) throw new Error(response.error.message);
       setValidation(response);
       if (response.status === "ready") void readSeries(files.dengue.file);
@@ -103,7 +105,7 @@ export default function EngineWorkflow() {
     try {
       const response = await fetch("/api/runtime/engine-assessments", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workspaceId: validation.workspaceId, validationRecordSha256: validation.validationRecordSha256, contractId: CONTRACT }),
+        body: JSON.stringify({ workspaceId: validation.workspaceId, validationRecordSha256: validation.validationRecordSha256, contractId: contract.contractId }),
       });
       const body = await response.json();
       if (!response.ok || !body.ok) throw new Error(body?.error?.message ?? "The assessment could not be started.");
@@ -157,7 +159,7 @@ export default function EngineWorkflow() {
     <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside aria-label="Workflow steps">
         <ol className="grid gap-4 lg:sticky lg:top-20">
-          <StepMarker state={step === "upload" ? "current" : "done"} label="1. Upload data" detail="Weekly dengue cases and climate for Dhaka Division" />
+          <StepMarker state={step === "upload" ? "current" : "done"} label="1. Upload data" detail={`${contract.frequency === "weekly" ? "Weekly" : "Monthly"} dengue cases${needsClimate ? " and climate" : ""}`} />
           <StepMarker state={step === "assess" ? "current" : step === "review" ? "done" : "todo"} label="2. Assess models" detail="13 models compared and tuned; significance tested" />
           <StepMarker state={step === "review" ? "current" : "todo"} label="3. Review and approve" detail="You approve one model; it issues one forecast" />
           <StepMarker state={step === "review" ? "current" : "todo"} label="4. Monitor" detail="Score forecasts when newer data arrives" />
@@ -175,10 +177,10 @@ export default function EngineWorkflow() {
         {step !== "review" ? (
           <section aria-labelledby="upload-heading" className="rounded-md border border-border bg-surface p-5">
             <h2 id="upload-heading" className="text-lg font-semibold text-primary">Upload data</h2>
-            <p className="mt-1 text-sm text-secondary">Use the DengueOps weekly format: one file of dengue hospitalizations and one of climate, for the same weeks.</p>
+            <p className="mt-1 text-sm text-secondary">{needsClimate ? "One file of dengue cases and one of climate, for the same periods." : "One file of dengue cases."} The dataset contract ({contract.version}) lists the columns each file needs: {contract.requiredColumns.dengue.join(", ")}{contract.requiredColumns.climate ? `; climate: ${contract.requiredColumns.climate.join(", ")}` : ""}.</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <DatasetUploadPanel kind="dengue" preview={files.dengue} onChange={(preview) => { setFiles((f) => ({ ...f, dengue: preview })); setValidation(null); }} onRemove={() => { setFiles((f) => ({ ...f, dengue: undefined })); setValidation(null); }} />
-              <DatasetUploadPanel kind="climate" preview={files.climate} onChange={(preview) => { setFiles((f) => ({ ...f, climate: preview })); setValidation(null); }} onRemove={() => { setFiles((f) => ({ ...f, climate: undefined })); setValidation(null); }} />
+              <DatasetUploadPanel kind="dengue" requiredColumns={contract.requiredColumns.dengue} preview={files.dengue} onChange={(preview) => { setFiles((f) => ({ ...f, dengue: preview })); setValidation(null); }} onRemove={() => { setFiles((f) => ({ ...f, dengue: undefined })); setValidation(null); }} />
+              {contract.requiredColumns.climate ? <DatasetUploadPanel kind="climate" requiredColumns={contract.requiredColumns.climate} preview={files.climate} onChange={(preview) => { setFiles((f) => ({ ...f, climate: preview })); setValidation(null); }} onRemove={() => { setFiles((f) => ({ ...f, climate: undefined })); setValidation(null); }} /> : null}
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Button onClick={validate} disabled={!ready || validating}>{validating ? "Checking files…" : "Check files"}</Button>
@@ -191,8 +193,8 @@ export default function EngineWorkflow() {
             <h2 id="check-heading" className="text-lg font-semibold text-primary">Data check</h2>
             <dl className="mt-3 grid gap-4 text-sm sm:grid-cols-4">
               <div><dt className="text-secondary">Result</dt><dd className={validation.status === "ready" ? "font-semibold text-success" : "font-semibold text-destructive"}>{validation.status === "ready" ? "Accepted" : "Not accepted"}</dd></div>
-              <div><dt className="text-secondary">Weeks</dt><dd className="font-semibold tabular-nums text-primary">{validation.counts.caseRows}</dd></div>
-              <div><dt className="text-secondary">Weeks with outcomes</dt><dd className="font-semibold tabular-nums text-primary">{validation.counts.labelledRows}</dd></div>
+              <div><dt className="text-secondary">{unit}</dt><dd className="font-semibold tabular-nums text-primary">{validation.counts.caseRows}</dd></div>
+              <div><dt className="text-secondary">Test {unit.toLowerCase()}</dt><dd className="font-semibold tabular-nums text-primary">{validation.counts.testPeriods} <span className="text-xs font-normal text-secondary">(needs {validation.eligibility.engineAssessment.minimumTestPeriods})</span></dd></div>
               <div><dt className="text-secondary">Period</dt><dd className="font-semibold text-primary">{validation.acceptedPeriod ? `${validation.acceptedPeriod.start} to ${validation.acceptedPeriod.end}` : "—"}</dd></div>
             </dl>
             {errors.length || warnings.length ? (

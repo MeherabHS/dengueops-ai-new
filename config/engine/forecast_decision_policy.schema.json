@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dengueops/engine/forecast_decision_policy/1.0",
+  "title": "DengueOps engine forecast decision policy",
+  "description": "Every field is read and enforced by the decision route (TypeScript) and the forecast runtime (Python).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "policy_id", "policy_version", "description", "data_scope", "allowed_decisions", "reason_min_length",
+               "alternative_requires_acknowledgement", "forecasts_per_decision", "interval_method", "monitoring", "prohibited_uses",
+               "automatic_adoption", "policy_sha256"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "policy_id": {"const": "dengueops_engine_forecast_decision"},
+    "policy_version": {"type": "string", "pattern": "^ed[0-9]+$"},
+    "description": {"type": "string", "minLength": 1},
+    "data_scope": {
+      "type": "object", "additionalProperties": false, "required": ["assessment_data_class", "geography_id", "scope_record"],
+      "properties": {
+        "assessment_data_class": {"enum": ["real_retrospective_surveillance"]},
+        "geography_id": {"type": "string", "minLength": 1},
+        "scope_record": {"type": "string", "pattern": "^docs/[A-Za-z0-9_./-]+\\.md$"}
+      }
+    },
+    "allowed_decisions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["approve_proposal", "approve_alternative"]}},
+    "reason_min_length": {"type": "integer", "minimum": 0, "maximum": 2000},
+    "alternative_requires_acknowledgement": {"type": "boolean"},
+    "forecasts_per_decision": {"const": 1},
+    "interval_method": {"enum": ["empirical_outer_fold_errors"]},
+    "monitoring": {
+      "type": "object", "additionalProperties": false, "required": ["recent_window_periods", "psi_bins", "psi_interpretation"],
+      "properties": {
+        "recent_window_periods": {"type": "integer", "minimum": 4, "maximum": 260},
+        "psi_bins": {"type": "integer", "minimum": 2, "maximum": 50},
+        "psi_interpretation": {"const": "descriptive_only_thresholds_not_validated"}
+      }
+    },
+    "prohibited_uses": {
+      "type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z_]+$"},
+      "allOf": [
+        {"contains": {"const": "automatic_model_adoption"}},
+        {"contains": {"const": "bed_demand_or_deficit_directives"}},
+        {"contains": {"const": "clinical_guidance"}}
+      ]
+    },
+    "automatic_adoption": {"const": false},
+    "policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

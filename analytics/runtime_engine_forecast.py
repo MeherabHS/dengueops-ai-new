@@ -25,13 +25,13 @@ from runtime_context import ROOT, require_absolute_directory, require_within
 from runtime_engine_assessment import verify_authority
 
 from engine.candidates import load_registry
-from engine.contract import canonical_sha256, load_contract, load_dataset
+from engine.contract import canonical_sha256, load_contract, load_dataset, validate_document
 from engine.forecast import make_forecast, monitor_forecast, resolve_variant, sealed
 
 FORECAST_SCHEMA = "engine-forecast-1.0"
 MONITOR_SCHEMA = "engine-forecast-monitoring-1.0"
 LIMITATIONS = [
-    "Research forecast from real retrospective DGHS surveillance; not clinical or operational guidance.",
+    "Research forecast from real retrospective surveillance data (source named in the dataset contract); not clinical or operational guidance.",
     "Intervals are empirical (earlier out-of-sample errors) and were under-covering in retrospective evaluation.",
     "Retrospective data may later be revised; monitoring reports revisions to overlapping weeks.",
     "No bed-demand or supply directive is derived from this forecast (no validated method).",
@@ -66,8 +66,11 @@ def _forecast_policy() -> dict[str, Any]:
     if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != entry["document_sha256"]:
         raise ValueError("The forecast decision policy failed verification.")
     policy = _json(path)
+    validate_document("forecast_decision_policy", policy, "schema_version", "Forecast decision policy")
     if canonical_sha256(policy, "policy_sha256") != policy["policy_sha256"] or policy["policy_sha256"] != entry["policy_sha256"]:
         raise ValueError("The forecast decision policy hash is invalid.")
+    if policy["automatic_adoption"] is not False or policy["forecasts_per_decision"] != 1:
+        raise ValueError("The forecast decision policy permits behaviour this runtime does not implement.")
     return policy
 
 
@@ -118,7 +121,9 @@ def run_forecast(root: Path, engine_assessment_id: str) -> dict[str, Any]:
     policy = _forecast_policy()
     if (decision.get("engineAssessmentId") != engine_assessment_id or decision.get("decision") not in policy["allowed_decisions"]
             or decision.get("policy", {}).get("sha256") != policy["policy_sha256"] or decision.get("forecastAuthorized") is not True
-            or len(str(decision.get("reason", "")).strip()) < policy["reason_min_length"]):
+            or len(str(decision.get("reason", "")).strip()) < policy["reason_min_length"]
+            or (decision.get("decision") == "approve_alternative" and policy["alternative_requires_acknowledgement"]
+                and decision.get("acknowledgeAlternative") is not True)):
         raise ValueError("The decision is outside the forecast decision policy.")
     forecast_id = str(uuid.UUID(decision["forecastId"]))
     destination = require_within(root, root / "engine-forecasts" / forecast_id, "forecast")
@@ -129,9 +134,11 @@ def run_forecast(root: Path, engine_assessment_id: str) -> dict[str, Any]:
             or decision["assessment"]["automlEvidenceSha256"] != commit.get("automlEvidenceSha256")):
         raise ValueError("The decision is bound to different engine evidence.")
     contract, registry, candidates = _authority(commit)
+    if contract.document["geography"]["id"] != policy["data_scope"]["geography_id"]:
+        raise ValueError("The assessment's place is outside the forecast decision policy's data scope.")
     frame = _training_frame(root, commit, contract)
     candidate, predictions, actuals, source = resolve_variant(decision["variantId"], automl, evidence, candidates)
-    result = make_forecast(frame, contract, candidate, predictions, actuals)
+    result = make_forecast(frame, contract, candidate, predictions, actuals, policy["interval_method"])
     forecast = sealed({
         "schemaVersion": FORECAST_SCHEMA, "forecastId": forecast_id, "decisionId": decision["decisionId"],
         "engineAssessmentId": engine_assessment_id, "variantId": decision["variantId"], "decision": decision["decision"],

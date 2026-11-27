@@ -11,22 +11,22 @@ const contracts = {
   climate: ["epi_year", "epi_week", "date_start", "geography_level", "geography_id", "geography_name", "latitude", "longitude", "rainfall_mm", "avg_temp_c", "humidity_pct", "coverage_days", "source_type", "aggregation_method", "is_approximated"],
 } as const;
 
-function parse(file: File, key: "dengue" | "climate"): Promise<LocalFilePreview> {
+function parse(file: File, key: "dengue" | "climate", required?: readonly string[]): Promise<LocalFilePreview> {
   return file.text().then(text => {
     const lines = text.trim().split(/\r?\n/).filter(Boolean);
     const detectedColumns = (lines[0] ?? "").split(",").map(value => value.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
-    return { key, file, detectedColumns, missingColumns: contracts[key].filter(column => !detectedColumns.includes(column)), approximateRowCount: Math.max(0, lines.length - 1), headerPreviewComplete: true };
+    return { key, file, detectedColumns, missingColumns: (required ?? contracts[key]).filter(column => !detectedColumns.includes(column)), approximateRowCount: Math.max(0, lines.length - 1), headerPreviewComplete: true };
   });
 }
 
-export default function DatasetUploadPanel({ kind, preview, onChange, onRemove, workflow = "assessment" }: { kind: "dengue" | "climate"; preview?: LocalFilePreview; onChange: (preview: LocalFilePreview) => void; onRemove: () => void; workflow?: "assessment" | "operational" }) {
+export default function DatasetUploadPanel({ kind, preview, onChange, onRemove, workflow = "assessment", requiredColumns }: { kind: "dengue" | "climate"; preview?: LocalFilePreview; onChange: (preview: LocalFilePreview) => void; onRemove: () => void; workflow?: "assessment" | "operational"; requiredColumns?: readonly string[] }) {
   const input = useRef<HTMLInputElement>(null); const [dragging,setDragging] = useState(false); const [reading, setReading] = useState(false);
   const label = kind === "dengue" ? "Dengue case data" : "Climate data";
   const accept = async (file?: File) => {
     if (!file || reading) return;
     setReading(true);
     try {
-      onChange(await parse(file, kind));
+      onChange(await parse(file, kind, requiredColumns));
     } finally {
       setReading(false);
     }

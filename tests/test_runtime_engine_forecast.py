@@ -94,7 +94,8 @@ def test_monitoring_scores_outcome_revisions_and_drift(tmp_path):
     new_climate = pd.read_csv(workspace / "inputs/canonical/climate_data.csv")
     new_climate.loc[: len(old_climate) - 1, ["rainfall_mm", "avg_temp_c", "humidity_pct"]] = old_climate[["rainfall_mm", "avg_temp_c", "humidity_pct"]].to_numpy()
     new_climate.to_csv(workspace / "inputs/canonical/climate_data.csv", index=False)
-    validation = {"files": {"canonical": {"dengueSha256": _sha(workspace / "inputs/canonical/dengue_cases.csv"),
+    validation = {"schemaVersion": "engine-validation-1.0", "workflowMode": "engine_assessment", "status": "ready",
+                  "files": {"canonical": {"dengueSha256": _sha(workspace / "inputs/canonical/dengue_cases.csv"),
                                           "climateSha256": _sha(workspace / "inputs/canonical/climate_data.csv")}}}
     (workspace / "metadata/validation.json").write_text(json.dumps(validation), encoding="utf-8")
     report = forecast_job.run_monitor(root, decision["forecastId"], newer_job["workspaceId"],
@@ -103,3 +104,45 @@ def test_monitoring_scores_outcome_revisions_and_drift(tmp_path):
     assert report["revisions"]["revisedPeriods"] == 1 and report["revisions"]["maxAbsoluteRevision"] == 5
     assert {v["variable"] for v in report["drift"]["variables"]} == {"target", "rainfall_mm", "avg_temp_c", "humidity_pct"}
     assert report["drift"]["interpretation"] == "descriptive_only_thresholds_not_validated"
+
+
+# --- the forecast decision policy is schema-validated and every field is enforced ------------------------
+
+def test_the_decision_policy_matches_its_governed_schema_and_unsupported_values_are_refused():
+    from engine.contract import ContractError, validate_document
+    policy = _policy()
+    validate_document("forecast_decision_policy", policy, "schema_version", "Forecast decision policy")
+    for field, value in (("forecasts_per_decision", 2), ("automatic_adoption", True), ("interval_method", "gaussian"),
+                         ("allowed_decisions", ["adopt_automatically"])):
+        with pytest.raises(ContractError, match="schema violation"):
+            validate_document("forecast_decision_policy", {**policy, field: value}, "schema_version", "Forecast decision policy")
+
+
+def test_an_unacknowledged_alternative_is_refused(tmp_path):
+    root, job, commit = _committed_assessment(tmp_path)
+    decision = _decide(root, job, commit, commit["technicalWinner"])
+    path = root / "engine-decisions" / job["engineAssessmentId"]
+    decision.update(decision="approve_alternative", acknowledgeAlternative=False)
+    raw = (json.dumps(decision, indent=2) + "\n").encode()
+    (path / "decision.json").write_bytes(raw)
+    (path / "commit.json").write_text(json.dumps({"decisionSha256": hashlib.sha256(raw).hexdigest()}), encoding="utf-8")
+    assert _policy()["alternative_requires_acknowledgement"] is True
+    with pytest.raises(ValueError, match="outside the forecast decision policy"):
+        forecast_job.run_forecast(root, job["engineAssessmentId"])
+
+
+def test_an_assessment_outside_the_policy_data_scope_is_refused(tmp_path, monkeypatch):
+    root, job, commit = _committed_assessment(tmp_path)
+    _decide(root, job, commit, commit["technicalWinner"])
+    policy = _policy()
+    scoped = {**policy, "data_scope": {**policy["data_scope"], "geography_id": "SOMEWHERE-ELSE"}}
+    monkeypatch.setattr(forecast_job, "_forecast_policy", lambda: scoped)
+    with pytest.raises(ValueError, match="data scope"):
+        forecast_job.run_forecast(root, job["engineAssessmentId"])
+
+
+def test_the_interval_method_is_read_from_the_policy_and_unknown_methods_fail_closed():
+    from engine.forecast import INTERVAL_METHODS, make_forecast
+    assert _policy()["interval_method"] in INTERVAL_METHODS
+    with pytest.raises(ValueError, match="Unsupported interval method"):
+        make_forecast(None, None, None, [], [], interval_method="gaussian")  # refused before any computation

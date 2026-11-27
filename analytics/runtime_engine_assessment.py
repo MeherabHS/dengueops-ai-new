@@ -53,6 +53,9 @@ def verify_inputs(job: dict[str, Any], workspace: Path) -> tuple[Path, Path]:
     if _sha_file(validation_path) != job["validationRecordSha256"]:
         raise ValueError("The validation record changed after the engine assessment was requested.")
     validation = _json(validation_path)
+    if (validation.get("schemaVersion") != "engine-validation-1.0" or validation.get("status") != "ready"
+            or validation.get("contract", {}).get("sha256") != job["contractSha256"]):
+        raise ValueError("The upload was not validated against this dataset contract.")
     dengue = workspace / "inputs" / "canonical" / "dengue_cases.csv"
     climate = workspace / "inputs" / "canonical" / "climate_data.csv"
     canonical = validation.get("files", {}).get("canonical", {})
@@ -102,8 +105,8 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         patch_running_job(job_path, {"progress": step, "updatedAt": _now()}, expected_job_id=str(job["jobId"]))
 
     progress("verifying_engine_inputs")
-    dengue, climate = verify_inputs(job, workspace)
     contract_path, registry_path, search_path = verify_authority(job)
+    dengue, climate = verify_inputs(job, workspace)
     contract = load_contract(contract_path)
     registry, candidates = load_registry(registry_path)
     search_policy = load_search_policy(search_path, registry, candidates)

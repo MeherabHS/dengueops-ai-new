@@ -38,8 +38,16 @@ def resolve_variant(variant_id: str, automl: Mapping[str, Any], evidence: Mappin
     raise ValueError("The approved variant is not a complete candidate of this engine assessment.")
 
 
+# Interval methods a decision policy may name. Only implemented methods can be selected (fail-closed).
+INTERVAL_METHODS = {"empirical_outer_fold_errors": empirical_interval}
+
+
 def make_forecast(frame: pd.DataFrame, contract: DatasetContract, candidate: Candidate,
-                  outer_predictions: Sequence[float], outer_actuals: Sequence[float]) -> dict[str, Any]:
+                  outer_predictions: Sequence[float], outer_actuals: Sequence[float],
+                  interval_method: str = "empirical_outer_fold_errors") -> dict[str, Any]:
+    if interval_method not in INTERVAL_METHODS:
+        raise ValueError(f"Unsupported interval method: {interval_method}.")
+    interval = INTERVAL_METHODS[interval_method]
     X, label = build_design(frame, contract)
     n, h = len(frame), contract.horizon
     first_valid = contract.max_lookback
@@ -60,8 +68,8 @@ def make_forecast(frame: pd.DataFrame, contract: DatasetContract, candidate: Can
         "pointForecast": _r(point),
         "median": _r(max(0.0, point + float(np.quantile(errors, 0.5)))),
         "intervals": [{"alpha": a, "coverage": round(1 - a, 4), "lower": _r(lo), "upper": _r(hi)}
-                      for a, (lo, hi) in ((a, empirical_interval(point, errors, a)) for a in alphas)],
-        "intervalMethod": "empirical_outer_fold_errors",
+                      for a, (lo, hi) in ((a, interval(point, errors, a)) for a in alphas)],
+        "intervalMethod": interval_method,
         "errorSampleSize": int(errors.size),
         "datasetSha256": dataset_sha256(frame),
     }

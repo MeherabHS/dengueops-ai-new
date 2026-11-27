@@ -380,6 +380,18 @@
           "file": "config/engine/search_policy_v2.schema.json",
           "document_sha256": "f0667b2b8f3ba5c7390b7377ed7e5b0eee4cb2a16a98d3341f5b89d27fffb41c"
         }
+      },
+      "engine_validation": {
+        "1.0": {
+          "file": "config/engine/engine_validation.schema.json",
+          "document_sha256": "706fb94fd7325d3e71cfb1cc6ae5a5476dbd15de9a0d08990657447ff1fa52c0"
+        }
+      },
+      "forecast_decision_policy": {
+        "1.0": {
+          "file": "config/engine/forecast_decision_policy.schema.json",
+          "document_sha256": "16ed1375cf65e521bf33f4ed4820276608dcd02d454965ca5c3bd9ec92007729"
+        }
       }
     },
     "contracts": {

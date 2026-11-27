@@ -1,4 +1,4 @@
-export type WorkflowMode = "quick_forecast" | "assess_dataset" | "forecast_outcome_monitoring";
+export type WorkflowMode = "quick_forecast" | "assess_dataset" | "forecast_outcome_monitoring" | "engine_assessment";
 
 export type ValidationIssueCategory =
   | "file"
@@ -133,6 +133,22 @@ export interface RuntimeValidationResponseSuccess {
   issues: ValidationIssue[];
   eligibility: RuntimeEligibility;
   activeModelAuthority?:CurrentActiveModelAuthority;
+}
+
+/** Contract-driven upload check for the forecasting engine (POST /api/runtime/engine-validate). */
+export interface EngineValidationResponse {
+  ok: true;
+  status: "ready" | "invalid";
+  workflowMode: "engine_assessment";
+  workspaceId: string;
+  datasetId: string;
+  deploymentId: string;
+  validationRecordSha256: string;
+  contract: { id: string; version: string; sha256: string };
+  acceptedPeriod?: { start: string; end: string };
+  counts: { caseRows: number; climateRows: number; overlapWeeks: number; labelledRows: number; testPeriods: number };
+  issues: Array<{ code: string; category: "file" | "contract" | "eligibility"; severity: "error" | "warning"; message: string; field?: string }>;
+  eligibility: { engineAssessment: { eligible: boolean; testPeriods: number; minimumTestPeriods: number; tuningSearchPossible: boolean } };
 }
 
 export interface RuntimeValidationAuthorityBinding {
