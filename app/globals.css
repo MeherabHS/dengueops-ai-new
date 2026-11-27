@@ -2,7 +2,7 @@
 
 /* Design tokens. Light is the default; dark follows the system setting unless the user picks a theme
    (data-theme on <html>). iOS-inspired palette: grouped grey backgrounds, white or layered-grey cards,
-   one blue accent, system status colours reserved for states and always paired with text. */
+   one teal accent from the logo (coral only as a sparing brand highlight), system status colours reserved for states and always paired with text. */
 :root {
   --page-background: #f2f2f7;
   --surface-elevated: #ffffff;
@@ -13,24 +13,32 @@
   --text-primary: #1d1d1f;
   --text-secondary: #515154;
   --text-muted: #6e6e73;
-  --accent: #0066cc;
-  --accent-strong: #0055aa;
+  --accent: #00747c;
+  --accent-strong: #005e65;
   --on-accent: #ffffff;
-  --focus: #0071e3;
+  --focus: #00838c;
   --success: #1f8a3b;
   --warning: #b25c00;
   --destructive: #d70015;
-  --informational: #0066cc;
+  --informational: #00747c;
   --chart-observed: #3a3a3c;
-  --chart-forecast: #0066cc;
-  --chart-range: #cfe2f7;
+  --chart-forecast: #00747c;
+  --chart-range: #c9e8e7;
   --chart-grid: #ececf0;
   --navy: #1d1d1f;
   --navy-mid: #3a3a3c;
-  --cyan: #0066cc;
+  --cyan: #00747c;
   --slate: #6e6e73;
   --bg: var(--page-background);
   --card: var(--surface-elevated);
+  --brand-coral: #d6402f;
+  --on-brand-coral: #ffffff;
+  --wash-a: rgb(0 150 160 / 0.22);
+  --wash-b: rgb(248 120 96 / 0.14);
+  --wash-c: rgb(0 130 140 / 0.14);
+  --glass-opacity: 66%;
+  --glass-edge: rgb(190 200 206 / 0.55);
+  --glass-highlight: rgb(255 255 255 / 0.85);
   color-scheme: light;
 }
 
@@ -45,22 +53,30 @@
     --text-primary: #f5f5f7;
     --text-secondary: #aeaeb2;
     --text-muted: #8e8e93;
-    --accent: #3b9bff;
-    --accent-strong: #64b0ff;
-    --on-accent: #06192e;
-    --focus: #4aa3ff;
+    --accent: #3cc7c9;
+    --accent-strong: #62d6d7;
+    --on-accent: #00262a;
+    --focus: #4fd0d2;
     --success: #32d74b;
     --warning: #ff9f0a;
     --destructive: #ff453a;
-    --informational: #3b9bff;
+    --informational: #3cc7c9;
     --chart-observed: #e5e5ea;
-    --chart-forecast: #3b9bff;
-    --chart-range: #0b3a66;
+    --chart-forecast: #3cc7c9;
+    --chart-range: #0b3d40;
     --chart-grid: #2c2c2e;
     --navy: #f5f5f7;
     --navy-mid: #aeaeb2;
-    --cyan: #3b9bff;
+    --cyan: #3cc7c9;
     --slate: #8e8e93;
+    --brand-coral: #ff7a66;
+    --on-brand-coral: #2a0703;
+    --wash-a: rgb(0 160 170 / 0.22);
+    --wash-b: rgb(255 110 90 / 0.10);
+    --wash-c: rgb(0 130 140 / 0.16);
+    --glass-opacity: 72%;
+    --glass-edge: rgb(255 255 255 / 0.10);
+    --glass-highlight: rgb(255 255 255 / 0.06);
     color-scheme: dark;
   }
 }
@@ -75,22 +91,30 @@
   --text-primary: #f5f5f7;
   --text-secondary: #aeaeb2;
   --text-muted: #8e8e93;
-  --accent: #3b9bff;
-  --accent-strong: #64b0ff;
-  --on-accent: #06192e;
-  --focus: #4aa3ff;
+  --accent: #3cc7c9;
+  --accent-strong: #62d6d7;
+  --on-accent: #00262a;
+  --focus: #4fd0d2;
   --success: #32d74b;
   --warning: #ff9f0a;
   --destructive: #ff453a;
-  --informational: #3b9bff;
+  --informational: #3cc7c9;
   --chart-observed: #e5e5ea;
-  --chart-forecast: #3b9bff;
-  --chart-range: #0b3a66;
+  --chart-forecast: #3cc7c9;
+  --chart-range: #0b3d40;
   --chart-grid: #2c2c2e;
   --navy: #f5f5f7;
   --navy-mid: #aeaeb2;
-  --cyan: #3b9bff;
+  --cyan: #3cc7c9;
   --slate: #8e8e93;
+  --brand-coral: #ff7a66;
+  --on-brand-coral: #2a0703;
+  --wash-a: rgb(0 160 170 / 0.22);
+  --wash-b: rgb(255 110 90 / 0.10);
+  --wash-c: rgb(0 130 140 / 0.16);
+  --glass-opacity: 72%;
+  --glass-edge: rgb(255 255 255 / 0.10);
+  --glass-highlight: rgb(255 255 255 / 0.06);
   color-scheme: dark;
 }
 
@@ -205,9 +229,6 @@ table { font-variant-numeric: tabular-nums; }
 .panel-in { animation: panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(16px) scale(0.99); } to { opacity: 1; transform: none; } }
 .sheet-in { animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.card { background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02); }
-:root[data-theme="dark"] .card { box-shadow: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .panel-in, .sheet-in { animation: none !important; } }
 
 /* No all-caps "eyebrow" capsules: small labels read as normal sentence-case text. */
@@ -215,3 +236,36 @@ table { font-variant-numeric: tabular-nums; }
   text-transform: none;
   letter-spacing: normal;
 }
+
+/* Glass surfaces. A faint teal and coral wash sits behind the page; cards, tables and the forecast
+   chart card are translucent with a soft blur, a fine edge and a light top highlight. Text always sits
+   on at least ~72% opaque surface, so contrast holds. Users who ask for less transparency get solid
+   surfaces. */
+body {
+  background-image:
+    radial-gradient(60rem 40rem at 8% -8%, var(--wash-a), transparent 65%),
+    radial-gradient(50rem 36rem at 100% 8%, var(--wash-b), transparent 60%),
+    radial-gradient(56rem 40rem at 50% 110%, var(--wash-c), transparent 65%);
+  background-attachment: fixed;
+}
+.card {
+  background: color-mix(in srgb, var(--surface-elevated) var(--glass-opacity), transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 40 44 / 0.12);
+}
+/* Cards nested in cards stay light: no second blur layer. */
+.card .card { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 var(--glass-highlight); }
+:root[data-theme="dark"] .card { box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px -12px rgb(0 0 0 / 0.5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px -12px rgb(0 0 0 / 0.5); } }
+.card table thead { background: color-mix(in srgb, var(--surface-muted) 55%, transparent); }
+@media (prefers-reduced-transparency: reduce) {
+  body { background-image: none; }
+  .card { background: var(--surface-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media print { body { background-image: none; } .card { background: #fff; backdrop-filter: none; } }
+
+/* Coral is the brand highlight: used sparingly (the "AI" badge, a single emphasis), never for status. */
+.brand-badge { background: var(--brand-coral); color: var(--on-brand-coral); }

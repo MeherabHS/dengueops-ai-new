@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { AutomlSummary } from "./AutomlProposalSection";
 import { BacktestChart, type ChartSeries } from "./EngineCharts";
@@ -59,7 +60,9 @@ export default function ModelDetailCard({ modelId, candidate, automl, tuning, ch
   const heldOut = Boolean(complete && best);
   const metrics = heldOut ? best?.metrics : candidate?.metrics;
 
-  return (
+  // Rendered at the document body: glass cards use backdrop-filter, which would otherwise trap a
+  // fixed-position overlay inside the card it was opened from.
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="model-card-title"
         className="sheet-in max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-surface shadow-2xl ring-1 ring-border sm:max-w-3xl sm:rounded-2xl">
@@ -152,6 +155,7 @@ export default function ModelDetailCard({ modelId, candidate, automl, tuning, ch
           </section>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

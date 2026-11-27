@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Menu, X } from "lucide-react";
+import Image from "next/image";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { clsx } from "clsx";
-import { NAV_LINKS, PROJECT_TITLE, PUBLIC_NAV_LINKS } from "@/lib/constants";
+import { NAV_LINKS, PUBLIC_NAV_LINKS } from "@/lib/constants";
 import ThemeToggle from "./ThemeToggle";
 
 function isActive(pathname: string, href: string) {
@@ -36,9 +37,11 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/80 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md">
-          <Activity className="h-5 w-5 text-accent" aria-hidden="true" />
-          <span className="text-base font-semibold text-primary">{PROJECT_TITLE}</span>
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md" aria-label="DengueOps AI home">
+          <Image src="/logo-mark-64.png" alt="" width={30} height={30} priority className="h-[30px] w-[30px]" />
+          <span className="flex items-center gap-1.5 text-base font-semibold tracking-tight text-primary">
+            DengueOps<span className="brand-badge rounded-md px-1.5 py-px text-[0.8rem] font-bold leading-5">AI</span>
+          </span>
           <span className="hidden border-l border-border pl-2 text-sm text-muted sm:inline">Dhaka</span>
         </Link>
         <nav aria-label="Primary navigation" className="hidden h-full items-stretch gap-1 md:flex">
