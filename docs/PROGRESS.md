@@ -16,7 +16,7 @@ How to resume: see [CHECKPOINT.md](CHECKPOINT.md).
 | 4 | Human decision authorizes exactly one real-data forecast; empirical intervals; monitoring (outcome, revisions, PSI drift); screenshots + report delivered | ✅ Done (`fc25925`) |
 | 5 | Vector classification extension: expert annotation, hashed labelled-dataset snapshots, pretrained fine-tuning baseline; analyst-reviewed suggestions only. Blocked until a reviewed labelled dataset exists (guardrail 4). Datasets: `docs/VECTOR_CLASSIFICATION_AND_HEATMAP_PLAN.md` | ⏳ |
 | P | Technical paper: staged workflow with owner approval, only after Phase 5 (memory: paper-writing-workflow) | ⏳ |
-| Next | **Complete UI and application redesign** (owner: right after Phase 4; design references in memory ui-redesign-planned). Bring real-data engine forecasts to the Overview dashboard; lead with governed forecasting, preparedness as extension | 🔄 Next |
+| UI | Complete UI redesign. Milestones 1–2 done (`02d2361`, `f27b620`, `55bcf9e`): iOS-style light/dark tokens, no capsules, one engine workflow (/forecast), tabbed assessment evidence with per-run chart captions, Overview led by the latest approved forecast, tabbed content pages, /archive for legacy. Remaining: preparedness/vector page internals, legacy components' wording inside archive, mobile pass | 🔄 In progress |
 | Later | DGHS ingestion from the owner's existing Python scraper (Dhaka only, permit, paced); after Phase 5 and the UI redesign. See `docs/DGHS_INGESTION_NOTES.md` | ⏳ |
 
 ## Phase 2 detail
