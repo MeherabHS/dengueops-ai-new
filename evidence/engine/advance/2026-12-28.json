@@ -1,0 +1,151 @@
+{
+ "saved_at": "2026-12-25T15:46:43+00:00",
+ "target_week_start": "2026-12-28",
+ "weeks_ahead": 2,
+ "area": "Dhaka Division, dengue admissions reported by DGHS",
+ "last_week_in_data": "2026-12-14",
+ "data_sha256": "cc911752da9af8235a9f01a71d4061547133340538bacffcbcb6ae250d563437",
+ "versions": {
+  "current": {
+   "model": "gradient_boosting_log1p__tuned",
+   "forecast": 284.807767,
+   "median": 291.797267,
+   "ranges": [
+    [
+     0.02,
+     0.0,
+     1378.216917
+    ],
+    [
+     0.05,
+     0.0,
+     1035.342092
+    ],
+    [
+     0.1,
+     0.0,
+     867.549337
+    ],
+    [
+     0.2,
+     0.0,
+     766.645967
+    ],
+    [
+     0.3,
+     77.067817,
+     669.298777
+    ],
+    [
+     0.4,
+     214.948527,
+     481.540767
+    ],
+    [
+     0.5,
+     237.106817,
+     415.100817
+    ],
+    [
+     0.6,
+     256.063787,
+     342.528907
+    ],
+    [
+     0.7,
+     266.473987,
+     306.295347
+    ],
+    [
+     0.8,
+     277.691967,
+     300.974167
+    ],
+    [
+     0.9,
+     288.042567,
+     295.491637
+    ]
+   ]
+  },
+  "new": {
+   "model": "all_models_mean",
+   "range_scale": "square_root",
+   "adaptive": true,
+   "development_sha256": "616b76b6debb18ecf927c4d6aec1b15ceb872f873d534373c78f95bea574c916",
+   "forecast": 448.7229,
+   "median": 465.4828,
+   "ranges": [
+    [
+     0.02,
+     138.7943,
+     1005.016
+    ],
+    [
+     0.05,
+     159.8366,
+     880.8619
+    ],
+    [
+     0.1,
+     215.1525,
+     811.6559
+    ],
+    [
+     0.2,
+     292.2443,
+     732.2279
+    ],
+    [
+     0.3,
+     329.5139,
+     668.3169
+    ],
+    [
+     0.4,
+     334.9004,
+     650.2875
+    ],
+    [
+     0.5,
+     369.1911,
+     612.3223
+    ],
+    [
+     0.6,
+     385.1896,
+     550.7523
+    ],
+    [
+     0.7,
+     397.2916,
+     541.344
+    ],
+    [
+     0.8,
+     422.2584,
+     499.1551
+    ],
+    [
+     0.9,
+     448.4689,
+     481.7465
+    ]
+   ]
+  }
+ },
+ "simple_methods": {
+  "previous_period_naive": 1275.0,
+  "moving_average": 2173.0,
+  "seasonal_naive": 246.0
+ },
+ "code_sha256": {
+  "candidates.py": "701e0d0828e341f0192edcdfe43ba1a7d6dacc9f8e5e761a360bdd6e070686fe",
+  "features.py": "65714860b21c2c668bc3eb97cc0383547e3b64c571f3a846ecb86c33d81f638b",
+  "forecast.py": "5a81d7baa3892c9d06613c5d01dd5a0c2452475f8e5b509c55d1478415917fea",
+  "forecast_v2.py": "39377bdb3ab2f2b65b5d25ba8fdc3fbc8441c286323d07f0276fde7f6d2b48a1",
+  "advance_forecast.py": "fade2f5a24bc2dbd0f314779614938f118f44b70681adea897e97224244bd5e0"
+ },
+ "previous_forecast_sha256": null,
+ "forecast_sha256": "a0dfd1faca4ba573149f535091826c30436362af2b75aa760ace74d35407a7f9"
+}
